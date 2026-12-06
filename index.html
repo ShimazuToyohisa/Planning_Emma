@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -754,7 +755,8 @@
     const LS_SEEDED = 'emma_renfort_v5_seeded';
     const LS_AUTH_SESSION = 'emma_renfort_v5_session';
     const LS_SYNC_ID = 'emma_renfort_v5_sync_id';
-    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
+    const JSONSTORAGE_API = 'https://api.jsonstorage.net/v1/json';
+    const NTFY_SYNC_BASE = 'https://ntfy.sh';
 
     // --- ÉTAT GLOBAL ---
     const now = new Date();
@@ -1278,75 +1280,155 @@
       return true;
     }
 
+    function generateFallbackNtfySyncId() {
+      const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
+      return 'ntfy:emma_sync_' + rand;
+    }
+
+    async function pushSnapshotToRemote(syncId, snapshot) {
+      if (!syncId) return false;
+      if (syncId.indexOf('js:') === 0) {
+        const path = syncId.slice(3);
+        const res = await fetch(JSONSTORAGE_API + '/' + path, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snapshot)
+        });
+        return res.ok;
+      }
+      if (syncId.indexOf('ntfy:') === 0) {
+        const topic = syncId.slice(5);
+        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic), {
+          method: 'POST',
+          headers: { 'Title': 'sync', 'Priority': 'min' },
+          body: JSON.stringify(snapshot)
+        });
+        return res.ok;
+      }
+      return false;
+    }
+
+    async function fetchSnapshotFromRemote(syncId) {
+      if (!syncId) return { ok: false, notFound: false, data: null };
+      if (syncId.indexOf('js:') === 0) {
+        const path = syncId.slice(3);
+        const res = await fetch(JSONSTORAGE_API + '/' + path, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (res.status === 404) return { ok: false, notFound: true, data: null };
+        if (!res.ok) return { ok: false, notFound: false, data: null };
+        const data = await res.json();
+        return { ok: true, notFound: false, data: data };
+      }
+      if (syncId.indexOf('ntfy:') === 0) {
+        const topic = syncId.slice(5);
+        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic) + '/json?poll=1&since=latest', {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) return { ok: false, notFound: false, data: null };
+        const rawText = await res.text();
+        const lines = rawText.trim().split('\n').filter(Boolean);
+        if (lines.length === 0) return { ok: true, notFound: false, data: null };
+        const lastEnvelope = JSON.parse(lines[lines.length - 1]);
+        if (!lastEnvelope || !lastEnvelope.message) return { ok: true, notFound: false, data: null };
+        const data = JSON.parse(lastEnvelope.message);
+        return { ok: true, notFound: false, data: data };
+      }
+      return { ok: false, notFound: true, data: null };
+    }
+
     async function ensureCloudSyncBlob() {
-      if (state.syncBlobId) {
+      if (state.syncBlobId && (state.syncBlobId.indexOf('js:') === 0 || state.syncBlobId.indexOf('ntfy:') === 0)) {
         persistSyncIdInUrl();
         return state.syncBlobId;
       }
+
+      setSyncIndicator('syncing');
+      const snapshot = buildCloudSnapshot();
+
+      // 1. Création via jsonstorage.net (retourne l'URI directement dans le JSON)
       try {
-        setSyncIndicator('syncing');
-        const res = await fetch(JSONBLOB_API, {
+        const res = await fetch(JSONSTORAGE_API, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(buildCloudSnapshot())
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snapshot)
         });
-        if (!res.ok) {
-          setSyncIndicator('local');
-          return '';
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.uri) {
+            const marker = '/v1/json/';
+            const idx = data.uri.indexOf(marker);
+            const path = idx !== -1 ? data.uri.slice(idx + marker.length).replace(/^\/+/, '') : '';
+            if (path) {
+              state.syncBlobId = 'js:' + path;
+              state.cloudSyncReady = true;
+              safeStorageSet(localStorage, LS_SYNC_ID, state.syncBlobId);
+              persistSyncIdInUrl();
+              setSyncIndicator('connected');
+              renderSettingsUI();
+              return state.syncBlobId;
+            }
+          }
         }
-        const xHeader = res.headers.get('X-jsonblob') || res.headers.get('x-jsonblob') || '';
-        const locHeader = res.headers.get('Location') || res.headers.get('location') || '';
-        const extractedId = xHeader.trim() || locHeader.trim().split('/').filter(Boolean).pop() || '';
-        if (extractedId) {
-          state.syncBlobId = extractedId;
+      } catch (e) {
+        console.warn('jsonstorage indisponible, bascule sur relais ntfy :', e);
+      }
+
+      // 2. Secours universel via relais ntfy.sh
+      try {
+        const fallbackId = generateFallbackNtfySyncId();
+        const pushed = await pushSnapshotToRemote(fallbackId, snapshot);
+        if (pushed) {
+          state.syncBlobId = fallbackId;
           state.cloudSyncReady = true;
-          safeStorageSet(localStorage, LS_SYNC_ID, extractedId);
+          safeStorageSet(localStorage, LS_SYNC_ID, fallbackId);
           persistSyncIdInUrl();
           setSyncIndicator('connected');
           renderSettingsUI();
-          return extractedId;
+          return fallbackId;
         }
-      } catch (e) {
-        console.warn('Création synchro cloud impossible :', e);
+      } catch (e2) {
+        console.warn('Relais ntfy indisponible :', e2);
       }
+
       setSyncIndicator('local');
       return '';
     }
 
     async function pullCloudState(silent, showFeedbackToast) {
       if (state.isSyncing) return false;
-      if (!state.syncBlobId) {
+      if (!state.syncBlobId || (state.syncBlobId.indexOf('js:') !== 0 && state.syncBlobId.indexOf('ntfy:') !== 0)) {
+        state.syncBlobId = '';
         await ensureCloudSyncBlob();
         if (!state.syncBlobId) {
-          if (showFeedbackToast) showToast('Mode hors-ligne : synchronisation indisponible.', true);
+          if (showFeedbackToast) showToast('Mode hors-ligne : vérifiez votre connexion internet.', true);
           return false;
         }
+        if (showFeedbackToast) showToast('Synchronisation activée !');
+        return true;
       }
 
       state.isSyncing = true;
       setSyncIndicator('syncing');
       try {
-        const res = await fetch(JSONBLOB_API + '/' + encodeURIComponent(state.syncBlobId), {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          cache: 'no-store'
-        });
-        if (res.ok) {
-          const remoteData = await res.json();
+        const fetched = await fetchSnapshotFromRemote(state.syncBlobId);
+        if (fetched.ok) {
           state.cloudSyncReady = true;
-          applyCloudSnapshot(remoteData, silent);
+          if (fetched.data) {
+            applyCloudSnapshot(fetched.data, silent);
+          }
           setSyncIndicator('connected');
           if (showFeedbackToast) showToast('Planning synchronisé !');
           return true;
-        } else if (res.status === 404) {
+        } else if (fetched.notFound) {
           state.syncBlobId = '';
           safeStorageSet(localStorage, LS_SYNC_ID, '');
           await ensureCloudSyncBlob();
         } else {
           setSyncIndicator('local');
+          if (showFeedbackToast) showToast('Serveur temporairement indisponible.', true);
         }
       } catch (e) {
         console.warn('Lecture synchro cloud :', e);
@@ -1363,50 +1445,31 @@
       saveToLocalStorage();
       refreshAllViews();
 
-      if (!state.syncBlobId) {
+      if (!state.syncBlobId || (state.syncBlobId.indexOf('js:') !== 0 && state.syncBlobId.indexOf('ntfy:') !== 0)) {
         await ensureCloudSyncBlob();
       }
       if (!state.syncBlobId) return;
 
       setSyncIndicator('syncing');
       try {
-        const getRes = await fetch(JSONBLOB_API + '/' + encodeURIComponent(state.syncBlobId), {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          cache: 'no-store'
-        });
-
+        const fetched = await fetchSnapshotFromRemote(state.syncBlobId);
         let baseSnapshot = buildCloudSnapshot();
-        if (getRes.ok) {
-          const remoteData = await getRes.json();
-          if (remoteData && typeof remoteData === 'object') {
-            baseSnapshot = {
-              updatedAt: Date.now(),
-              bookings: (remoteData.bookings && typeof remoteData.bookings === 'object') ? remoteData.bookings : {},
-              confreres: Array.isArray(remoteData.confreres) ? remoteData.confreres : [],
-              invitations: Array.isArray(remoteData.invitations) ? remoteData.invitations : [],
-              notifications: Array.isArray(remoteData.notifications) ? remoteData.notifications : [],
-              settings: Object.assign({}, state.settings, (remoteData.settings && typeof remoteData.settings === 'object') ? remoteData.settings : {})
-            };
-            mutatorFn(baseSnapshot);
-          }
+        if (fetched.ok && fetched.data && typeof fetched.data === 'object') {
+          const remoteData = fetched.data;
+          baseSnapshot = {
+            updatedAt: Date.now(),
+            bookings: (remoteData.bookings && typeof remoteData.bookings === 'object') ? remoteData.bookings : {},
+            confreres: Array.isArray(remoteData.confreres) ? remoteData.confreres : [],
+            invitations: Array.isArray(remoteData.invitations) ? remoteData.invitations : [],
+            notifications: Array.isArray(remoteData.notifications) ? remoteData.notifications : [],
+            settings: Object.assign({}, state.settings, (remoteData.settings && typeof remoteData.settings === 'object') ? remoteData.settings : {})
+          };
+          mutatorFn(baseSnapshot);
         }
 
         baseSnapshot.updatedAt = Date.now();
-        const putRes = await fetch(JSONBLOB_API + '/' + encodeURIComponent(state.syncBlobId), {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(baseSnapshot)
-        });
-
-        if (putRes.status === 404) {
-          state.syncBlobId = '';
-          safeStorageSet(localStorage, LS_SYNC_ID, '');
-          await ensureCloudSyncBlob();
-        } else if (putRes.ok) {
+        const pushed = await pushSnapshotToRemote(state.syncBlobId, baseSnapshot);
+        if (pushed) {
           state.cloudSyncReady = true;
           applyCloudSnapshot(baseSnapshot, true);
           setSyncIndicator('connected');
@@ -1419,22 +1482,26 @@
       }
     }
 
+    let lastAutoPullTs = 0;
     function startCloudAutoPolling() {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(function () {
         if (!document.hidden && state.syncBlobId) {
+          lastAutoPullTs = Date.now();
           pullCloudState(false, false);
         }
-      }, 8000);
+      }, 45000);
 
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && state.syncBlobId) {
+        if (!document.hidden && state.syncBlobId && (Date.now() - lastAutoPullTs > 12000)) {
+          lastAutoPullTs = Date.now();
           pullCloudState(false, false);
         }
       });
 
       window.addEventListener('focus', function () {
-        if (state.syncBlobId) {
+        if (state.syncBlobId && (Date.now() - lastAutoPullTs > 12000)) {
+          lastAutoPullTs = Date.now();
           pullCloudState(false, false);
         }
       });
@@ -1820,11 +1887,11 @@
           const isToday = ds === todayStr;
           const booking = state.bookings[ds];
 
-          let cardClass = 'min-w-0 w-full overflow-hidden rounded-2xl border p-1 sm:p-1.5 flex flex-col justify-between min-h-[62px] sm:min-h-[68px] text-left transition active:scale-95 ';
-          let numClass = 'text-xs font-extrabold leading-none ';
+          let cardClass = 'min-w-0 w-full overflow-hidden rounded-2xl border px-0.5 py-1 sm:p-1.5 flex flex-col justify-between min-h-[62px] sm:min-h-[68px] text-left transition active:scale-95 ';
+          let numClass = 'text-xs font-extrabold leading-none pl-0.5 ';
           let topSub = '';
           let statusLabel = 'Libre';
-          let statusClass = 'text-[9px] sm:text-[10px] font-extrabold truncate block w-full ';
+          let statusClass = 'text-[8px] sm:text-[10px] font-extrabold tracking-tighter sm:tracking-normal truncate block w-full ';
 
           if (!cell.inCurrentMonth) {
             cardClass += 'opacity-45 ';
@@ -3104,3 +3171,4 @@
   </script>
 </body>
 </html>
+```
