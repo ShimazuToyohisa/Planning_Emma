@@ -87,8 +87,8 @@
           </button>
 
           <!-- Bouton Connexion / Compte actif -->
-          <button id="btn-auth-toggle" type="button" class="h-10 px-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
-            <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <button id="btn-auth-toggle" type="button" class="h-10 px-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
+            <svg id="auth-btn-icon" class="w-3.5 h-3.5 text-slate-950 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             <span id="auth-btn-label">Connexion</span>
@@ -122,8 +122,8 @@
             <p id="visitor-card-title" class="text-xs font-extrabold text-slate-900">Besoin d'Emma en renfort ?</p>
             <p id="visitor-card-sub" class="text-[11px] text-slate-500 leading-snug mt-0.5">Accès confrère sur invitation uniquement. Connectez-vous pour réserver un jour libre.</p>
           </div>
-          <button id="btn-quick-account" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm transition">
-            Se connecter
+          <button id="btn-quick-account" type="button" class="hidden shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm transition">
+            Mon compte
           </button>
         </div>
 
@@ -172,14 +172,6 @@
           <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <!-- Bouton Copier les prochaines disponibilités (SMS / WhatsApp) -->
-        <button id="btn-copy-dispos" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 shadow-sm text-slate-800 font-bold text-sm flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-          </svg>
-          <span>Copier les prochaines dispos (SMS)</span>
-        </button>
-
         <!-- Compteurs rapides du mois -->
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3 text-center shadow-sm">
@@ -208,19 +200,28 @@
 
       <!-- VUE 2 : CONFRÈRES SUR INVITATION (EMMA & ROBIN) -->
       <section id="view-confreres" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">Confrères (Sur invitation)</h2>
-            <p class="text-xs text-slate-500">Créez les comptes invités et partagez leurs identifiants.</p>
+            <p class="text-xs text-slate-500">Envoyez un lien par SMS pour qu'ils créent leur compte.</p>
           </div>
-          <button id="btn-emma-add-confrere" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-sm">
-            + Inviter
+          <button id="btn-emma-add-confrere" type="button" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
+            + Inviter par SMS
           </button>
         </div>
 
-        <!-- Liste des confrères invités -->
+        <!-- Invitations SMS en attente d'activation -->
+        <div id="pending-invites-box" class="hidden bg-amber-50/70 rounded-2xl border border-amber-200/90 p-4 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Liens d'invitation en attente</h3>
+            <span id="pending-invites-count" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950">0</span>
+          </div>
+          <div id="pending-invites-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Liste des confrères inscrits -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3 shadow-sm">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Confrères invités</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Confrères inscrits</h3>
           <div id="approved-confreres-list" class="space-y-2.5"></div>
         </div>
       </section>
@@ -233,32 +234,57 @@
 
           <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-bold text-slate-900">Alertes sur ce téléphone</div>
-              <div class="text-xs text-slate-500">Notification sonore et bannière dès qu'un confrère pose une demande.</div>
+              <p class="text-sm font-bold text-slate-900">Alertes navigateur téléphone</p>
+              <p class="text-xs text-slate-500">Afficher une bannière dès qu'un confrère pose une demande.</p>
             </div>
-            <button id="btn-enable-browser-notif" type="button" class="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0">
+            <button id="btn-enable-browser-notif" type="button" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold">
               Activer
             </button>
           </div>
 
-          <div class="pt-3 border-t border-slate-100 space-y-2.5">
-            <label for="input-ntfy-topic" class="block text-xs font-bold text-slate-800">Notification Push mobile (canal ntfy.sh)</label>
-            <p class="text-xs text-slate-500 leading-relaxed">Indiquez un nom de canal privé (ex: <span class="font-mono text-slate-700">emma-renfort-94</span>) et abonnez-vous dans l'application ntfy sur votre téléphone.</p>
-            <div class="flex gap-2">
-              <input id="input-ntfy-topic" type="text" placeholder="ex: emma-marechal-alerte" class="flex-1 py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
-              <button id="btn-save-settings" type="button" class="px-4 py-3 rounded-2xl bg-slate-900 text-white font-bold text-xs">Enregistrer</button>
-            </div>
-            <button id="btn-test-notif" type="button" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-bold text-xs border border-slate-200">
-              Tester une alerte maintenant
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <label for="input-ntfy-topic" class="block text-xs font-bold text-slate-700">Notification Push mobile (Canal ntfy.sh optionnel)</label>
+            <input id="input-ntfy-topic" type="text" placeholder="Ex: emma-marechal-alerte-928" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
+            <p class="text-[11px] text-slate-400">Installez l'application gratuite <strong>ntfy</strong> sur votre téléphone et abonnez-vous à ce nom de canal pour recevoir les push même appli fermée.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-save-settings" type="button" class="py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+              Enregistrer
+            </button>
+            <button id="btn-test-notif" type="button" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+              Tester l'alerte
             </button>
           </div>
         </div>
 
-        <!-- Identifiants Emma -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-1.5 shadow-sm">
-          <h3 class="text-base font-extrabold text-slate-900">Accès privé Emma</h3>
-          <p class="text-xs text-slate-600">Identifiant : <span class="font-mono font-bold text-slate-900">emma</span> • Mot de passe : <span class="font-mono font-bold text-slate-900">marechal2026</span></p>
-        </div>
+        <!-- Identifiants & Profil Emma -->
+        <form id="form-emma-profile" class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 shadow-sm">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Profil &amp; Accès privé Emma</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Votre numéro sera pré-rempli lorsqu'un confrère vous envoie un SMS depuis le planning.</p>
+          </div>
+
+          <div>
+            <label for="input-emma-phone" class="block text-xs font-bold text-slate-700 mb-1">Numéro de téléphone d'Emma</label>
+            <input id="input-emma-phone" type="tel" placeholder="Ex: 06 12 34 56 78" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="input-emma-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant *</label>
+              <input id="input-emma-username" type="text" required class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="input-emma-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe *</label>
+              <input id="input-emma-password" type="text" required class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            Enregistrer mes infos et accès
+          </button>
+        </form>
 
         <!-- ENCART EXCLUSIF ROBIN (STYLE FIDÈLE À LA CAPTURE) -->
         <div id="robin-maintenance-card" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 shadow-sm">
@@ -357,7 +383,10 @@
           </div>
 
           <!-- Action Confrère sur sa propre demande -->
-          <div id="detail-confrere-actions" class="hidden pt-1">
+          <div id="detail-confrere-actions" class="hidden space-y-2.5 pt-1">
+            <a id="btn-confrere-detail-sms" href="sms:" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center">
+              Envoyer un SMS à Emma
+            </a>
             <button id="btn-confrere-cancel-own" type="button" class="w-full py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm">
               Annuler ma demande
             </button>
@@ -455,32 +484,120 @@
         </div>
 
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
-          Les accès confrères se font <strong>uniquement sur invitation</strong>. Demandez vos identifiants directement à Emma.
+          Les accès confrères se font <strong>uniquement sur invitation</strong>. Ouvrez le lien SMS envoyé par Emma pour créer votre compte.
         </div>
 
         <!-- Formulaire Connexion -->
-        <form id="form-login" class="space-y-3.5">
+        <form id="form-login" class="space-y-3">
           <div>
-            <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant</label>
-            <input id="login-username" type="text" required autocomplete="username" placeholder="Votre identifiant" class="w-full py-3.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant *</label>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="Votre identifiant" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
           </div>
           <div>
-            <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe</label>
-            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Votre mot de passe" class="w-full py-3.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe *</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Votre mot de passe" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
           </div>
-          <div id="login-feedback" class="hidden p-3.5 rounded-2xl text-xs font-semibold"></div>
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">
+          <div id="login-feedback" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-sm transition">
             Se connecter
           </button>
         </form>
       </div>
     </div>
 
-    <!-- ================= MODALE 3 : INVITER / ÉDITER UN CONFRÈRE ================= -->
+    <!-- ================= MODALE 3 : ENVOYER UNE INVITATION PAR SMS ================= -->
+    <div id="modal-invite-sms" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 animate-sheet space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Inviter un confrère</h3>
+            <p class="text-xs text-slate-500">Le confrère choisira lui-même son identifiant et mot de passe.</p>
+          </div>
+          <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-invite-sms">✕</button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="invite-sms-name" class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom (optionnel)</label>
+              <input id="invite-sms-name" type="text" placeholder="Ex: Marc" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="invite-sms-phone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone (pour SMS)</label>
+              <input id="invite-sms-phone" type="tel" placeholder="06 00 00 00 00" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <span class="block text-[11px] font-bold text-slate-500">Lien personnel généré :</span>
+            <p id="invite-sms-url-preview" class="text-xs font-mono text-slate-800 break-all select-all"></p>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <a id="btn-send-invite-sms" href="sms:" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+              <span>Envoyer le lien par SMS</span>
+            </a>
+            <button id="btn-copy-invite-link" type="button" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+              Copier le message et le lien (WhatsApp / SMS)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODALE 3B : CRÉATION DE COMPTE VIA LIEN D'INVITATION ================= -->
+    <div id="modal-accept-invite" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 max-h-[92vh] overflow-y-auto animate-sheet space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 mb-1">Invitation Emma</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Créer mon compte confrère</h3>
+          </div>
+          <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-accept-invite">✕</button>
+        </div>
+
+        <div id="accept-invite-invalid" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold leading-relaxed">
+          Ce lien d'invitation a déjà été utilisé ou n'est plus valide. Demandez un nouveau lien à Emma.
+        </div>
+
+        <form id="form-accept-invite" class="space-y-3">
+          <div>
+            <label for="accept-inv-name" class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom *</label>
+            <input id="accept-inv-name" type="text" required placeholder="Ex: Julien Moreau" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="accept-inv-phone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone *</label>
+              <input id="accept-inv-phone" type="tel" required placeholder="06 12 34 56 78" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="accept-inv-sector" class="block text-xs font-bold text-slate-700 mb-1">Secteur de la tournée *</label>
+              <input id="accept-inv-sector" type="text" required placeholder="Ex: Chantilly" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="accept-inv-username" class="block text-xs font-bold text-slate-700 mb-1">Choisir un identifiant *</label>
+              <input id="accept-inv-username" type="text" required autocomplete="username" placeholder="Ex: julien" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="accept-inv-password" class="block text-xs font-bold text-slate-700 mb-1">Choisir un mot de passe *</label>
+              <input id="accept-inv-password" type="text" required autocomplete="new-password" placeholder="Mot de passe" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+          </div>
+          <div id="accept-invite-feedback" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-sm">
+            Valider et accéder au planning
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= MODALE 3C : MODIFIER UN CONFRÈRE EXISTANT ================= -->
     <div id="modal-emma-confrere" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 animate-sheet space-y-4 shadow-2xl">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 id="modal-emma-confrere-title" class="text-lg font-extrabold text-slate-900">Inviter un confrère</h3>
+          <h3 id="modal-emma-confrere-title" class="text-lg font-extrabold text-slate-900">Modifier le confrère</h3>
           <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-emma-confrere">✕</button>
         </div>
 
@@ -511,7 +628,7 @@
             </div>
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm">
-            Enregistrer l'invitation
+            Enregistrer les modifications
           </button>
         </form>
       </div>
@@ -531,6 +648,46 @@
       </div>
     </div>
 
+    <!-- ================= MODALE 5 : MON COMPTE CONFRÈRE ================= -->
+    <div id="modal-confrere-account" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 animate-sheet space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Mon compte confrère</h3>
+          <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-confrere-account">✕</button>
+        </div>
+
+        <form id="form-confrere-account" class="space-y-3">
+          <div>
+            <label for="conf-acc-name" class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom</label>
+            <input id="conf-acc-name" type="text" readonly class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-100 text-slate-600 text-sm font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="conf-acc-phone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone</label>
+              <input id="conf-acc-phone" type="tel" placeholder="06 00 00 00 00" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="conf-acc-sector" class="block text-xs font-bold text-slate-700 mb-1">Secteur de la tournée</label>
+              <input id="conf-acc-sector" type="text" placeholder="Ex: Chantilly" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="conf-acc-username" class="block text-xs font-bold text-slate-700 mb-1">Mon identifiant *</label>
+              <input id="conf-acc-username" type="text" required class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="conf-acc-password" class="block text-xs font-bold text-slate-700 mb-1">Mon mot de passe *</label>
+              <input id="conf-acc-password" type="text" required class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">
+            Enregistrer mes modifications
+          </button>
+        </form>
+      </div>
+    </div>
+
     <!-- ================= TOAST MESSAGE ================= -->
     <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700 text-center"></div>
   </div>
@@ -540,12 +697,13 @@
     const NL = String.fromCharCode(10);
 
     // --- COMPTES PRIVÉS ---
-    const EMMA_CREDS = { username: 'emma', password: 'marechal2026' };
+    const DEFAULT_EMMA_CREDS = { username: 'emma', password: 'marechal2026' };
     const ROBIN_CREDS = { username: 'robin', password: 'robin2026' };
 
     // --- CLÉS STOCKAGE ---
     const LS_BOOKINGS = 'emma_renfort_v5_bookings';
     const LS_CONFRERES = 'emma_renfort_v5_confreres';
+    const LS_INVITES = 'emma_renfort_v5_invites';
     const LS_NOTIFS = 'emma_renfort_v5_notifs';
     const LS_SETTINGS = 'emma_renfort_v5_settings';
     const LS_SEEDED = 'emma_renfort_v5_seeded';
@@ -560,34 +718,78 @@
       role: 'visitor', // 'visitor' | 'confrere' | 'emma' | 'robin'
       confrereId: null,
       selectedDate: null,
+      draftInviteToken: null,
+      activeInviteToken: null,
       bookings: {},
       confreres: [],
+      invitations: [],
       notifications: [],
       knownNotifIds: new Set(),
       initialNotifsLoaded: false,
       firestoreReady: false,
       settings: {
-        ntfyTopic: ''
+        ntfyTopic: '',
+        emmaPhone: '',
+        emmaUsername: DEFAULT_EMMA_CREDS.username,
+        emmaPassword: DEFAULT_EMMA_CREDS.password
       }
     };
 
-    // --- UTILITAIRES SÉCURISÉS ---
-    function safeStorageGet(store, key) {
-      try { return store.getItem(key); } catch (e) { return null; }
+    function getBaseAppUrl() {
+      return window.location.href.split('#')[0].split('?')[0];
     }
 
-    function safeStorageSet(store, key, val) {
-      try { store.setItem(key, val); return true; } catch (e) { return false; }
+    function buildInviteUrl(token) {
+      return getBaseAppUrl() + '?invite=' + encodeURIComponent(token);
+    }
+
+    function readInviteTokenFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qToken = params.get('invite');
+        if (qToken) return qToken.trim();
+        if (window.location.hash && window.location.hash.indexOf('invite=') !== -1) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const hToken = hashParams.get('invite');
+          if (hToken) return hToken.trim();
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function clearInviteFromUrl() {
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, getBaseAppUrl());
+        }
+      } catch (e) {}
+    }
+
+    // --- UTILITAIRES GÉNÉRAUX ---
+    function safeStorageGet(storage, key) {
+      try {
+        return storage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(storage, key, value) {
+      try {
+        storage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
     function toISODate(dateObj) {
@@ -597,29 +799,6 @@
       return y + '-' + m + '-' + d;
     }
 
-    function parseISODate(isoStr) {
-      const parts = isoStr.split('-').map(Number);
-      return new Date(parts[0], parts[1] - 1, parts[2]);
-    }
-
-    function formatLongDateFR(isoStr) {
-      return parseISODate(isoStr).toLocaleDateString('fr-FR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-    }
-
-    function formatShortDateFR(isoStr) {
-      return parseISODate(isoStr).toLocaleDateString('fr-FR', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short'
-      });
-    }
-
-    // Calcul du numéro de semaine ISO-8601 (ex: Semaine 51, 52, 53)
     function getISOWeekNumber(dateObj) {
       const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
       const dayNum = d.getUTCDay() || 7;
@@ -628,17 +807,31 @@
       return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
     }
 
-    // Format compact d'une heure HH:MM -> ex: 8h ou 8h30
-    function formatTimeCompact(hhmm) {
-      if (!hhmm || hhmm.indexOf(':') === -1) return hhmm || '';
-      const parts = hhmm.split(':');
-      const h = parseInt(parts[0], 10);
-      const m = parts[1];
-      return m === '00' ? (h + 'h') : (h + 'h' + m);
+    function parseISODateLocal(isoStr) {
+      const parts = String(isoStr).split('-');
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+
+    function formatShortDateFR(isoStr) {
+      const d = parseISODateLocal(isoStr);
+      return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function formatLongDateFR(isoStr) {
+      const d = parseISODateLocal(isoStr);
+      return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     function isPartialRest(entry) {
       return Boolean(entry && entry.status === 'rest' && entry.partialAvail && entry.availFrom && entry.availTo);
+    }
+
+    function formatTimeCompact(timeStr) {
+      if (!timeStr) return '';
+      const parts = String(timeStr).split(':');
+      if (parts.length < 2) return timeStr;
+      const h = String(Number(parts[0]));
+      return parts[1] === '00' ? (h + 'h') : (h + 'h' + parts[1]);
     }
 
     function isAdminRole() {
@@ -646,13 +839,21 @@
     }
 
     function getCurrentConfrere() {
-      if (state.role !== 'confrere' || !state.confrereId) return null;
-      return state.confreres.find(function (c) {
-        return c.id === state.confrereId;
-      }) || null;
+      if (!state.confrereId) return null;
+      return state.confreres.find(function (c) { return c.id === state.confrereId; }) || null;
     }
 
-    // --- TOAST ---
+    function getEmmaCreds() {
+      return {
+        username: (state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username).trim().toLowerCase(),
+        password: (state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password).trim()
+      };
+    }
+
+    function getEmmaCleanPhone() {
+      return (state.settings.emmaPhone || '').replace(/[^\d+]/g, '');
+    }
+
     let toastTimer = null;
     function showToast(msg, isError) {
       const box = document.getElementById('toast-box');
@@ -660,31 +861,10 @@
       box.textContent = msg;
       box.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-3 rounded-2xl text-xs font-bold shadow-xl border text-center ' +
         (isError ? 'bg-rose-900 text-white border-rose-700' : 'bg-slate-900 text-white border-slate-700');
-      box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(function () {
         box.classList.add('hidden');
-      }, 3200);
-    }
-
-    // --- NOTIFICATIONS AUDIO & SYSTÈME ---
-    function playNotificationChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, ctx.currentTime);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
-      } catch (e) {}
+      }, 3400);
     }
 
     function ringBellIcon() {
@@ -693,6 +873,25 @@
       bell.classList.remove('animate-bell');
       void bell.offsetWidth;
       bell.classList.add('animate-bell');
+    }
+
+    function playNotificationChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
     }
 
     function triggerDeviceNotification(title, body) {
@@ -714,6 +913,11 @@
         const rawC = safeStorageGet(localStorage, LS_CONFRERES);
         if (rawC) state.confreres = JSON.parse(rawC) || [];
       } catch (e) { state.confreres = []; }
+
+      try {
+        const rawI = safeStorageGet(localStorage, LS_INVITES);
+        if (rawI) state.invitations = JSON.parse(rawI) || [];
+      } catch (e) { state.invitations = []; }
 
       try {
         const rawN = safeStorageGet(localStorage, LS_NOTIFS);
@@ -743,6 +947,7 @@
     function saveToLocalStorage() {
       const ok = safeStorageSet(localStorage, LS_BOOKINGS, JSON.stringify(state.bookings));
       safeStorageSet(localStorage, LS_CONFRERES, JSON.stringify(state.confreres));
+      safeStorageSet(localStorage, LS_INVITES, JSON.stringify(state.invitations));
       safeStorageSet(localStorage, LS_NOTIFS, JSON.stringify(state.notifications));
       safeStorageSet(localStorage, LS_SETTINGS, JSON.stringify(state.settings));
       const diagLs = document.getElementById('diag-ls-status');
@@ -884,6 +1089,15 @@
         refreshAllViews();
       }, onErr);
 
+      onSnapshot(collection(db, basePath + '/invitations'), function (snap) {
+        const list = [];
+        snap.forEach(function (d) { list.push(Object.assign({ token: d.id }, d.data())); });
+        state.invitations = list;
+        saveToLocalStorage();
+        refreshAllViews();
+        if (state.activeInviteToken) checkAndOpenInviteModal(state.activeInviteToken);
+      }, onErr);
+
       onSnapshot(collection(db, basePath + '/notifications'), function (snap) {
         const list = [];
         let hasNew = false;
@@ -954,6 +1168,26 @@
       }
     }
 
+    async function persistInvitation(invObj) {
+      const idx = state.invitations.findIndex(function (i) { return i.token === invObj.token; });
+      if (idx >= 0) state.invitations[idx] = invObj;
+      else state.invitations.push(invObj);
+      saveToLocalStorage();
+      refreshAllViews();
+      if (state.firestoreReady && db && fbFirestore) {
+        try { await fbFirestore.setDoc(fbFirestore.doc(db, basePath + '/invitations/' + invObj.token), invObj); } catch (e) {}
+      }
+    }
+
+    async function removeInvitation(token) {
+      state.invitations = state.invitations.filter(function (i) { return i.token !== token; });
+      saveToLocalStorage();
+      refreshAllViews();
+      if (state.firestoreReady && db && fbFirestore) {
+        try { await fbFirestore.deleteDoc(fbFirestore.doc(db, basePath + '/invitations/' + token)); } catch (e) {}
+      }
+    }
+
     async function persistSettings(newSettings) {
       state.settings = Object.assign({}, state.settings, newSettings);
       saveToLocalStorage();
@@ -965,11 +1199,11 @@
 
     async function dispatchNotificationToEmma(payload) {
       const id = 'notif_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-      const title = payload.type === 'register'
-        ? 'Nouveau compte confrère à valider'
+      const title = payload.type === 'invite_accepted'
+        ? 'Nouveau confrère inscrit'
         : 'Nouvelle option de renfort';
-      const body = payload.type === 'register'
-        ? payload.farrierName + ' (' + (payload.sector || 'Secteur non précisé') + ') demande la validation de son compte.'
+      const body = payload.type === 'invite_accepted'
+        ? payload.farrierName + ' (' + (payload.sector || 'Secteur non précisé') + ') a créé son compte via votre lien d\'invitation.'
         : payload.farrierName + ' demande le ' + formatShortDateFR(payload.dateStr) + ' (' + (payload.slot || 'Journée') + ' • ' + (payload.sector || '') + ').';
 
       const notifObj = { id: id, title: title, body: body, createdAt: Date.now(), read: false };
@@ -1025,15 +1259,16 @@
 
     function applyRoleUI() {
       const authBtn = document.getElementById('btn-auth-toggle');
+      const authIcon = document.getElementById('auth-btn-icon');
       const authLabel = document.getElementById('auth-btn-label');
       const headerSub = document.getElementById('header-role-sub');
       const btnNotifs = document.getElementById('btn-open-notifs');
       const adminNav = document.getElementById('admin-nav-bar');
-      const robinCard = document.getElementById('robin-maintenance-card');
       const visitorCard = document.getElementById('visitor-info-card');
       const visitorTitle = document.getElementById('visitor-card-title');
       const visitorSub = document.getElementById('visitor-card-sub');
       const quickBtn = document.getElementById('btn-quick-account');
+      const robinCard = document.getElementById('robin-maintenance-card');
       const privacyTag = document.getElementById('upcoming-privacy-tag');
 
       btnNotifs.classList.add('hidden');
@@ -1044,6 +1279,7 @@
       if (state.role === 'emma') {
         authLabel.textContent = 'Emma • Quitter';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition';
+        if (authIcon) authIcon.className = 'w-3.5 h-3.5 text-amber-400 shrink-0';
         headerSub.textContent = 'Espace privé Emma • Accès complet';
         btnNotifs.classList.remove('hidden');
         adminNav.classList.remove('hidden');
@@ -1053,6 +1289,7 @@
       } else if (state.role === 'robin') {
         authLabel.textContent = 'Robin • Quitter';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition';
+        if (authIcon) authIcon.className = 'w-3.5 h-3.5 text-amber-400 shrink-0';
         headerSub.textContent = 'Compte Maintenance Robin';
         btnNotifs.classList.remove('hidden');
         adminNav.classList.remove('hidden');
@@ -1068,20 +1305,24 @@
         }
         authLabel.textContent = 'Quitter';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition';
+        if (authIcon) authIcon.className = 'w-3.5 h-3.5 text-amber-400 shrink-0';
         headerSub.textContent = 'Confrère : ' + conf.name;
         visitorTitle.textContent = 'Bonjour ' + conf.name;
         visitorSub.textContent = 'Touchez une journée libre (verte) sur le calendrier pour demander Emma en renfort.';
-        quickBtn.classList.add('hidden');
+        quickBtn.textContent = 'Mon compte';
+        quickBtn.className = 'shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm transition';
+        quickBtn.classList.remove('hidden');
         privacyTag.textContent = 'Infos tiers masquées';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
         if (state.activeTab !== 'calendar') switchTab('calendar');
       } else {
         authLabel.textContent = 'Connexion';
-        authBtn.className = 'h-10 px-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition';
+        authBtn.className = 'h-10 px-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
+        if (authIcon) authIcon.className = 'w-3.5 h-3.5 text-slate-950 shrink-0';
         headerSub.textContent = 'Disponibilités maréchalerie';
         visitorTitle.textContent = 'Besoin d\'Emma en renfort ?';
         visitorSub.textContent = 'Accès confrère sur invitation uniquement. Connectez-vous pour réserver un jour libre.';
-        quickBtn.classList.remove('hidden');
+        quickBtn.classList.add('hidden');
         privacyTag.textContent = 'Infos protégées';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
         if (state.activeTab !== 'calendar') switchTab('calendar');
@@ -1381,7 +1622,16 @@
 
           document.getElementById('detail-emma-actions').classList.toggle('hidden', !isAdminRole());
           document.getElementById('btn-confirm-booking').classList.toggle('hidden', entry.status !== 'option');
-          document.getElementById('detail-confrere-actions').classList.toggle('hidden', !isOwn || isAdminRole());
+
+          const isConfrereOwn = isOwn && !isAdminRole();
+          document.getElementById('detail-confrere-actions').classList.toggle('hidden', !isConfrereOwn);
+          if (isConfrereOwn) {
+            const emmaTel = getEmmaCleanPhone();
+            const smsOwnBody = encodeURIComponent(
+              'Bonjour Emma, c\'est ' + entry.farrier + '. Concernant ma demande de renfort du ' + formatLongDateFR(isoStr) + ' : '
+            );
+            document.getElementById('btn-confrere-detail-sms').href = (emmaTel ? ('sms:' + emmaTel) : 'sms:') + '?body=' + smsOwnBody;
+          }
         } else if (partial) {
           visitorBox.classList.remove('hidden');
           document.getElementById('day-visitor-status-msg').textContent = 'Emma est disponible uniquement de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ' sur cette journée.' + (entry.notes ? ' (' + entry.notes + ')' : '');
@@ -1422,74 +1672,102 @@
       const farrierInput = document.getElementById('form-farrier');
       const phoneInput = document.getElementById('form-phone');
       const slotSelect = document.getElementById('form-slot');
-      const locInput = document.getElementById('form-location');
+      const locationInput = document.getElementById('form-location');
       const horsesInput = document.getElementById('form-horses');
       const notesInput = document.getElementById('form-notes');
       const submitBtn = document.getElementById('btn-submit-booking');
 
-      const conf = getCurrentConfrere();
+      const admin = isAdminRole();
+      statusGroup.classList.toggle('hidden', !admin);
 
-      if (isAdminRole()) {
-        statusGroup.classList.remove('hidden');
-        statusSelect.value = existingEntry ? existingEntry.status : 'confirmed';
-        farrierInput.readOnly = false;
-        farrierInput.value = existingEntry && existingEntry.status !== 'rest' ? (existingEntry.farrier || '') : '';
-        phoneInput.value = existingEntry ? (existingEntry.phone || '') : '';
-        submitBtn.textContent = existingEntry ? 'Enregistrer les modifications' : 'Enregistrer sur le planning';
+      if (existingEntry) {
+        statusSelect.value = existingEntry.status || 'option';
+        partialCheck.checked = Boolean(existingEntry.partialAvail);
+        availFromInput.value = existingEntry.availFrom || '08:00';
+        availToInput.value = existingEntry.availTo || '12:00';
+        farrierInput.value = existingEntry.status === 'rest' ? '' : (existingEntry.farrier || '');
+        phoneInput.value = existingEntry.phone || '';
+        slotSelect.value = existingEntry.slot === 'Matin' ? 'Matin' : 'Journée complète';
+        locationInput.value = existingEntry.location || '';
+        horsesInput.value = existingEntry.horses || '';
+        notesInput.value = existingEntry.notes || '';
+        submitBtn.textContent = 'Enregistrer les modifications';
       } else {
-        statusGroup.classList.add('hidden');
-        statusSelect.value = 'option';
-        farrierInput.value = conf ? conf.name : '';
+        statusSelect.value = admin ? 'confirmed' : 'option';
+        partialCheck.checked = false;
+        availFromInput.value = '08:00';
+        availToInput.value = '12:00';
+        const conf = getCurrentConfrere();
+        farrierInput.value = conf ? (conf.name || '') : '';
         phoneInput.value = conf ? (conf.phone || '') : '';
-        farrierInput.readOnly = true;
-        submitBtn.textContent = 'Demander Emma pour cette journée';
+        slotSelect.value = 'Journée complète';
+        locationInput.value = conf ? (conf.sector || '') : '';
+        horsesInput.value = '';
+        notesInput.value = partialHint || '';
+        submitBtn.textContent = admin ? 'Enregistrer sur le planning' : 'Envoyer la demande de renfort';
       }
 
-      partialCheck.checked = Boolean(existingEntry && existingEntry.partialAvail);
-      availFromInput.value = (existingEntry && existingEntry.availFrom) ? existingEntry.availFrom : '08:00';
-      availToInput.value = (existingEntry && existingEntry.availTo) ? existingEntry.availTo : '12:00';
-
-      const validSlot = existingEntry && (existingEntry.slot === 'Journée complète' || existingEntry.slot === 'Matin')
-        ? existingEntry.slot
-        : (partialHint ? 'Matin' : 'Journée complète');
-      slotSelect.value = validSlot;
-      locInput.value = existingEntry ? (existingEntry.location || '') : (conf ? (conf.sector || '') : '');
-      horsesInput.value = existingEntry ? (existingEntry.horses || '') : '';
-      notesInput.value = existingEntry ? (existingEntry.notes || '') : (partialHint || '');
-
-      toggleWorkFieldsByStatus();
+      syncBookingFormFields();
     }
 
-    function toggleWorkFieldsByStatus() {
-      const statusVal = document.getElementById('form-status').value;
-      const workFields = document.getElementById('form-work-fields');
+    function syncBookingFormFields() {
+      const status = document.getElementById('form-status').value;
+      const isRest = isAdminRole() && status === 'rest';
       const restFields = document.getElementById('form-rest-fields');
+      const workFields = document.getElementById('form-work-fields');
+      const partialCheck = document.getElementById('form-partial-avail');
       const partialHours = document.getElementById('form-partial-hours');
-      const partialChecked = document.getElementById('form-partial-avail').checked;
       const farrierInput = document.getElementById('form-farrier');
-      const locInput = document.getElementById('form-location');
+      const locationInput = document.getElementById('form-location');
 
-      if (statusVal === 'rest') {
-        workFields.classList.add('hidden');
-        restFields.classList.remove('hidden');
-        partialHours.classList.toggle('hidden', !partialChecked);
-        farrierInput.required = false;
-        locInput.required = false;
-      } else {
-        workFields.classList.remove('hidden');
-        restFields.classList.add('hidden');
-        farrierInput.required = true;
-        locInput.required = true;
-      }
+      restFields.classList.toggle('hidden', !isRest);
+      workFields.classList.toggle('hidden', isRest);
+      partialHours.classList.toggle('hidden', !(isRest && partialCheck.checked));
+
+      farrierInput.required = !isRest;
+      locationInput.required = !isRest;
     }
 
-    // --- RENDU CONFRÈRES (SUR INVITATION) ---
+    // --- RENDU CONFRÈRES (SUR INVITATION SMS) ---
     function renderConfreresView() {
       const approvedList = document.getElementById('approved-confreres-list');
+      const pendingBox = document.getElementById('pending-invites-box');
+      const pendingList = document.getElementById('pending-invites-list');
+      const pendingCount = document.getElementById('pending-invites-count');
       if (!approvedList) return;
 
+      const unusedInvites = state.invitations.filter(function (inv) { return !inv.used; });
+      if (pendingBox && pendingList && pendingCount) {
+        if (unusedInvites.length > 0) {
+          pendingBox.classList.remove('hidden');
+          pendingCount.textContent = String(unusedInvites.length);
+          pendingList.innerHTML = unusedInvites.map(function (inv) {
+            const label = inv.labelName || inv.phone || 'Invitation sans nom';
+            const cleanTel = (inv.phone || '').replace(/[^\d+]/g, '');
+            const url = buildInviteUrl(inv.token);
+            const smsBody = encodeURIComponent(
+              'Bonjour' + (inv.labelName ? ' ' + inv.labelName : '') +
+              ', voici ton lien personnel pour créer ton compte sur mon planning de renfort maréchalerie :' + NL + url
+            );
+            return '<div class="p-3 rounded-2xl bg-white border border-amber-200/80 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="text-xs font-extrabold text-slate-900 truncate">' + escapeHTML(label) + '</div>' +
+                '<div class="text-[11px] text-slate-500 truncate">En attente de création de compte</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<a href="' + (cleanTel ? ('sms:' + escapeHTML(cleanTel)) : 'sms:') + '?body=' + smsBody + '" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px]">SMS</a>' +
+                '<button type="button" data-token="' + escapeHTML(inv.token) + '" class="btn-copy-pending-invite px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px]">Lien</button>' +
+                '<button type="button" data-token="' + escapeHTML(inv.token) + '" class="btn-cancel-invite w-7 h-7 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center" title="Annuler">✕</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        } else {
+          pendingBox.classList.add('hidden');
+        }
+      }
+
       if (state.confreres.length === 0) {
-        approvedList.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">Aucun confrère invité pour le moment.</p>';
+        approvedList.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">Aucun confrère inscrit pour le moment.</p>';
         return;
       }
 
@@ -1508,9 +1786,40 @@
               '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-delete-confrere w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-xs font-bold" title="Supprimer">✕</button>' +
             '</div>' +
           '</div>' +
-          '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-copy-invite w-full py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition">Copier l\'invitation (identifiants SMS)</button>' +
+          '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-copy-invite w-full py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition">Copier le rappel des identifiants</button>' +
         '</div>';
       }).join('');
+    }
+
+    // --- OUVERTURE MODALE ACCEPTATION D'INVITATION ---
+    function checkAndOpenInviteModal(token) {
+      if (!token) return;
+      state.activeInviteToken = token;
+      const modal = document.getElementById('modal-accept-invite');
+      const invalidBox = document.getElementById('accept-invite-invalid');
+      const form = document.getElementById('form-accept-invite');
+      const fb = document.getElementById('accept-invite-feedback');
+      if (!modal || !invalidBox || !form) return;
+
+      const foundInvite = state.invitations.find(function (i) { return i.token === token; });
+      const isAlreadyUsed = foundInvite && foundInvite.used;
+      const isMissingWhenSynced = state.firestoreReady && !foundInvite;
+
+      if (isAlreadyUsed || isMissingWhenSynced || token.indexOf('inv_') !== 0) {
+        invalidBox.classList.remove('hidden');
+        form.classList.add('hidden');
+      } else {
+        invalidBox.classList.add('hidden');
+        form.classList.remove('hidden');
+        if (fb) fb.classList.add('hidden');
+        if (foundInvite) {
+          const nameEl = document.getElementById('accept-inv-name');
+          const phoneEl = document.getElementById('accept-inv-phone');
+          if (nameEl && !nameEl.value && foundInvite.labelName) nameEl.value = foundInvite.labelName;
+          if (phoneEl && !phoneEl.value && foundInvite.phone) phoneEl.value = foundInvite.phone;
+        }
+      }
+      modal.classList.remove('hidden');
     }
 
     // --- RENDU NOTIFICATIONS & RÉGLAGES ---
@@ -1548,6 +1857,13 @@
       const topicInput = document.getElementById('input-ntfy-topic');
       if (topicInput) topicInput.value = state.settings.ntfyTopic || '';
 
+      const emmaPhoneInput = document.getElementById('input-emma-phone');
+      const emmaUserInput = document.getElementById('input-emma-username');
+      const emmaPassInput = document.getElementById('input-emma-password');
+      if (emmaPhoneInput) emmaPhoneInput.value = state.settings.emmaPhone || '';
+      if (emmaUserInput) emmaUserInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
+      if (emmaPassInput) emmaPassInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
+
       const diagB = document.getElementById('diag-bookings-count');
       const diagC = document.getElementById('diag-confreres-count');
       if (diagB) diagB.textContent = String(Object.keys(state.bookings).length);
@@ -1561,7 +1877,7 @@
       renderSettingsUI();
     }
 
-    // --- COPIE DISPOS SMS ---
+    // --- COPIE PRESSE-PAPIERS ---
     function copyTextToClipboard(text, successMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1579,29 +1895,6 @@
         showToast('Copie impossible', true);
       }
       document.body.removeChild(ta);
-    }
-
-    function copyNextAvailabilities() {
-      const lines = ['Bonjour, voici les prochaines disponibilités d\'Emma pour un renfort maréchalerie :'];
-      const cursor = new Date();
-      let found = 0;
-
-      for (let i = 0; i < 45 && found < 8; i++) {
-        const d = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + i);
-        if (d.getDay() === 0) continue;
-        const iso = toISODate(d);
-        const entry = state.bookings[iso];
-        if (!entry) {
-          lines.push('• ' + formatLongDateFR(iso));
-          found++;
-        } else if (isPartialRest(entry)) {
-          lines.push('• ' + formatLongDateFR(iso) + ' (dispo de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ')');
-          found++;
-        }
-      }
-
-      if (found === 0) lines.push('Aucune journée libre sur les 45 prochains jours.');
-      copyTextToClipboard(lines.join(NL), 'Disponibilités copiées pour SMS / WhatsApp !');
     }
 
     // --- ÉCOUTEURS D'ÉVÉNEMENTS ---
@@ -1648,11 +1941,27 @@
           const id = copyInviteBtn.getAttribute('data-id');
           const c = state.confreres.find(function (item) { return item.id === id; });
           if (c) {
-            const msg = 'Bonjour ' + c.name + ', voici tes accès invités pour le Planning Renfort d\'Emma :' + NL +
+            const msg = 'Bonjour ' + c.name + ', rappel de tes accès pour le Planning Renfort d\'Emma :' + NL +
               'Identifiant : ' + c.username + NL +
               'Mot de passe : ' + c.password;
-            copyTextToClipboard(msg, 'Invitation copiée pour SMS / WhatsApp !');
+            copyTextToClipboard(msg, 'Rappel identifiants copié !');
           }
+        }
+
+        const copyPendingBtn = e.target.closest('.btn-copy-pending-invite');
+        if (copyPendingBtn && isAdminRole()) {
+          const token = copyPendingBtn.getAttribute('data-token');
+          const inv = state.invitations.find(function (item) { return item.token === token; });
+          const url = buildInviteUrl(token);
+          const msg = 'Bonjour' + (inv && inv.labelName ? ' ' + inv.labelName : '') +
+            ', voici ton lien personnel pour créer ton compte sur le planning de renfort d\'Emma :' + NL + url;
+          copyTextToClipboard(msg, 'Lien d\'invitation copié !');
+        }
+
+        const cancelInviteBtn = e.target.closest('.btn-cancel-invite');
+        if (cancelInviteBtn && isAdminRole()) {
+          removeInvitation(cancelInviteBtn.getAttribute('data-token'));
+          showToast('Lien d\'invitation annulé.');
         }
 
         const editConfBtn = e.target.closest('.btn-edit-confrere');
@@ -1684,11 +1993,20 @@
         });
       });
 
-      onById('btn-copy-dispos', 'click', copyNextAvailabilities);
-
       function openAuthModal() {
         document.getElementById('login-feedback').classList.add('hidden');
         document.getElementById('modal-auth').classList.remove('hidden');
+      }
+
+      function openConfrereAccountModal() {
+        const conf = getCurrentConfrere();
+        if (!conf) return;
+        document.getElementById('conf-acc-name').value = conf.name || '';
+        document.getElementById('conf-acc-phone').value = conf.phone || '';
+        document.getElementById('conf-acc-sector').value = conf.sector || '';
+        document.getElementById('conf-acc-username').value = conf.username || '';
+        document.getElementById('conf-acc-password').value = conf.password || '';
+        document.getElementById('modal-confrere-account').classList.remove('hidden');
       }
 
       onById('btn-auth-toggle', 'click', function () {
@@ -1700,7 +2018,13 @@
         }
       });
 
-      onById('btn-quick-account', 'click', openAuthModal);
+      onById('btn-quick-account', 'click', function () {
+        if (state.role === 'confrere') {
+          openConfrereAccountModal();
+        } else {
+          openAuthModal();
+        }
+      });
 
       onById('btn-day-go-login', 'click', function () {
         document.getElementById('modal-day').classList.add('hidden');
@@ -1721,8 +2045,9 @@
         const u = document.getElementById('login-username').value.trim().toLowerCase();
         const p = document.getElementById('login-password').value.trim();
         const fb = document.getElementById('login-feedback');
+        const emmaCreds = getEmmaCreds();
 
-        if (u === EMMA_CREDS.username && p === EMMA_CREDS.password) {
+        if (u === emmaCreds.username && p === emmaCreds.password) {
           setSession('emma', null);
           document.getElementById('modal-auth').classList.add('hidden');
           document.getElementById('form-login').reset();
@@ -1738,79 +2063,100 @@
           return;
         }
 
-        const matched = state.confreres.find(function (c) {
+        const matchedConf = state.confreres.find(function (c) {
           return (c.username || '').trim().toLowerCase() === u && (c.password || '').trim() === p;
         });
 
-        if (matched) {
-          setSession('confrere', matched.id);
+        if (matchedConf) {
+          setSession('confrere', matchedConf.id);
           document.getElementById('modal-auth').classList.add('hidden');
           document.getElementById('form-login').reset();
-          showToast('Connecté : ' + matched.name);
+          showToast('Bienvenue ' + matchedConf.name + ' !');
           return;
         }
 
-        fb.className = 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold';
         fb.textContent = 'Identifiant ou mot de passe incorrect.';
         fb.classList.remove('hidden');
       });
 
-      onById('form-status', 'change', toggleWorkFieldsByStatus);
-      onById('form-partial-avail', 'change', toggleWorkFieldsByStatus);
+      onById('form-status', 'change', syncBookingFormFields);
+      onById('form-partial-avail', 'change', syncBookingFormFields);
 
       onById('day-booking-form', 'submit', async function (e) {
         e.preventDefault();
-        const iso = state.selectedDate;
-        if (!iso) return;
+        if (!state.selectedDate || state.role === 'visitor') return;
 
-        const statusVal = isAdminRole() ? document.getElementById('form-status').value : 'option';
+        const admin = isAdminRole();
+        const existing = state.bookings[state.selectedDate];
+        const status = admin ? document.getElementById('form-status').value : 'option';
+
+        if (admin && status === 'rest') {
+          const partialAvail = document.getElementById('form-partial-avail').checked;
+          const availFrom = partialAvail ? (document.getElementById('form-avail-from').value || '08:00') : '';
+          const availTo = partialAvail ? (document.getElementById('form-avail-to').value || '12:00') : '';
+          const notes = document.getElementById('form-notes').value.trim();
+
+          await persistBooking(state.selectedDate, {
+            status: 'rest',
+            partialAvail: partialAvail,
+            availFrom: availFrom,
+            availTo: availTo,
+            farrier: partialAvail ? ('Dispo ' + formatTimeCompact(availFrom) + ' - ' + formatTimeCompact(availTo)) : 'Indisponible',
+            phone: '',
+            slot: partialAvail ? ('De ' + formatTimeCompact(availFrom) + ' à ' + formatTimeCompact(availTo)) : 'Journée bloquée',
+            location: '',
+            horses: '',
+            notes: notes
+          });
+          document.getElementById('modal-day').classList.add('hidden');
+          showToast(partialAvail ? 'Disponibilité partielle enregistrée.' : 'Journée bloquée.');
+          return;
+        }
+
+        const farrier = document.getElementById('form-farrier').value.trim();
+        const phone = document.getElementById('form-phone').value.trim();
+        const slot = document.getElementById('form-slot').value;
+        const location = document.getElementById('form-location').value.trim();
+        const horses = document.getElementById('form-horses').value.trim();
+        const notes = document.getElementById('form-notes').value.trim();
         const conf = getCurrentConfrere();
-        const partialAvail = statusVal === 'rest' && document.getElementById('form-partial-avail').checked;
-        const availFrom = partialAvail ? document.getElementById('form-avail-from').value : '';
-        const availTo = partialAvail ? document.getElementById('form-avail-to').value : '';
 
-        const bookingData = {
-          status: statusVal,
-          partialAvail: Boolean(partialAvail && availFrom && availTo),
-          availFrom: (partialAvail && availFrom && availTo) ? availFrom : '',
-          availTo: (partialAvail && availFrom && availTo) ? availTo : '',
-          farrier: statusVal === 'rest'
-            ? ((partialAvail && availFrom && availTo) ? ('Dispo ' + formatTimeCompact(availFrom) + ' - ' + formatTimeCompact(availTo)) : 'Emma (Indisponible)')
-            : document.getElementById('form-farrier').value.trim(),
-          phone: statusVal === 'rest' ? '' : document.getElementById('form-phone').value.trim(),
-          slot: statusVal === 'rest'
-            ? ((partialAvail && availFrom && availTo) ? ('De ' + formatTimeCompact(availFrom) + ' à ' + formatTimeCompact(availTo)) : 'Journée complète')
-            : document.getElementById('form-slot').value,
-          location: statusVal === 'rest' ? '' : document.getElementById('form-location').value.trim(),
-          horses: statusVal === 'rest' ? '' : document.getElementById('form-horses').value.trim(),
-          notes: document.getElementById('form-notes').value.trim(),
-          confrereId: statusVal === 'rest' ? null : (conf ? conf.id : (state.bookings[iso] ? state.bookings[iso].confrereId : null)),
-          updatedAt: Date.now()
+        const bookingPayload = {
+          status: status,
+          farrier: farrier,
+          phone: phone,
+          slot: slot,
+          location: location,
+          horses: horses,
+          notes: notes,
+          confrereId: admin ? (existing ? existing.confrereId || null : null) : (conf ? conf.id : null)
         };
 
-        await persistBooking(iso, bookingData);
+        await persistBooking(state.selectedDate, bookingPayload);
 
-        if (!isAdminRole() && conf) {
+        if (admin) {
+          document.getElementById('modal-day').classList.add('hidden');
+          showToast('Journée mise à jour sur le planning.');
+        } else {
           await dispatchNotificationToEmma({
             type: 'booking',
-            dateStr: iso,
-            farrierName: bookingData.farrier,
-            sector: bookingData.location,
-            slot: bookingData.slot
+            dateStr: state.selectedDate,
+            farrierName: farrier,
+            sector: location,
+            slot: slot
           });
 
           document.getElementById('day-booking-form').classList.add('hidden');
-          const smsBtn = document.getElementById('btn-send-sms-emma');
+          const followup = document.getElementById('confrere-sms-followup');
+          followup.classList.remove('hidden');
+
+          const emmaTel = getEmmaCleanPhone();
           const smsBody = encodeURIComponent(
-            'Bonjour Emma, c\'est ' + bookingData.farrier + '. Je viens de poser une demande de renfort sur ton planning pour le ' +
-            formatLongDateFR(iso) + ' (' + bookingData.slot + ' - ' + bookingData.location + ').'
+            'Bonjour Emma, c\'est ' + farrier + '. Je viens de poser une demande de renfort sur ton planning le ' +
+            formatLongDateFR(state.selectedDate) + ' (' + slot + ' • secteur ' + location + ').'
           );
-          smsBtn.href = 'sms:?body=' + smsBody;
-          document.getElementById('confrere-sms-followup').classList.remove('hidden');
+          document.getElementById('btn-send-sms-emma').href = (emmaTel ? ('sms:' + emmaTel) : 'sms:') + '?body=' + smsBody;
           showToast('Demande envoyée à Emma !');
-        } else {
-          document.getElementById('modal-day').classList.add('hidden');
-          showToast('Planning mis à jour.');
         }
       });
 
@@ -1818,15 +2164,15 @@
         if (!isAdminRole() || !state.selectedDate) return;
         const entry = state.bookings[state.selectedDate];
         if (!entry) return;
-        entry.status = 'confirmed';
-        await persistBooking(state.selectedDate, entry);
+        await persistBooking(state.selectedDate, Object.assign({}, entry, { status: 'confirmed' }));
         document.getElementById('modal-day').classList.add('hidden');
-        showToast('Journée validée !');
+        showToast('Renfort confirmé !');
       });
 
       onById('btn-edit-booking', 'click', function () {
         if (!isAdminRole() || !state.selectedDate) return;
-        openBookingFormForDate(state.selectedDate, state.bookings[state.selectedDate]);
+        const entry = state.bookings[state.selectedDate];
+        openBookingFormForDate(state.selectedDate, entry || null);
       });
 
       onById('btn-delete-booking', 'click', async function () {
@@ -1837,22 +2183,133 @@
       });
 
       onById('btn-confrere-cancel-own', 'click', async function () {
+        if (!state.selectedDate) return;
         const conf = getCurrentConfrere();
-        if (!conf || !state.selectedDate) return;
         const entry = state.bookings[state.selectedDate];
-        if (entry && entry.confrereId === conf.id) {
-          await removeBooking(state.selectedDate);
-          document.getElementById('modal-day').classList.add('hidden');
-          showToast('Votre demande a été annulée.');
-        }
+        if (!conf || !entry || entry.confrereId !== conf.id) return;
+        await removeBooking(state.selectedDate);
+        document.getElementById('modal-day').classList.add('hidden');
+        showToast('Votre demande a été annulée.');
       });
+
+      function updateInviteSmsModalLinks() {
+        if (!state.draftInviteToken) return;
+        const nameVal = document.getElementById('invite-sms-name').value.trim();
+        const phoneVal = document.getElementById('invite-sms-phone').value.trim();
+        const cleanTel = phoneVal.replace(/[^\d+]/g, '');
+        const url = buildInviteUrl(state.draftInviteToken);
+        const previewEl = document.getElementById('invite-sms-url-preview');
+        const smsLinkEl = document.getElementById('btn-send-invite-sms');
+
+        if (previewEl) previewEl.textContent = url;
+        const smsBody = encodeURIComponent(
+          'Bonjour' + (nameVal ? ' ' + nameVal : '') +
+          ', voici ton lien personnel pour créer ton compte sur mon planning de renfort maréchalerie :' + NL + url
+        );
+        if (smsLinkEl) {
+          smsLinkEl.href = (cleanTel ? ('sms:' + cleanTel) : 'sms:') + '?body=' + smsBody;
+        }
+      }
 
       onById('btn-emma-add-confrere', 'click', function () {
         if (!isAdminRole()) return;
-        document.getElementById('modal-emma-confrere-title').textContent = 'Inviter un confrère';
-        document.getElementById('form-emma-confrere').reset();
-        document.getElementById('emma-conf-id').value = '';
-        document.getElementById('modal-emma-confrere').classList.remove('hidden');
+        state.draftInviteToken = 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        document.getElementById('invite-sms-name').value = '';
+        document.getElementById('invite-sms-phone').value = '';
+        updateInviteSmsModalLinks();
+        document.getElementById('modal-invite-sms').classList.remove('hidden');
+      });
+
+      onById('invite-sms-name', 'input', updateInviteSmsModalLinks);
+      onById('invite-sms-phone', 'input', updateInviteSmsModalLinks);
+
+      onById('btn-send-invite-sms', 'click', async function () {
+        if (!isAdminRole() || !state.draftInviteToken) return;
+        await persistInvitation({
+          token: state.draftInviteToken,
+          labelName: document.getElementById('invite-sms-name').value.trim(),
+          phone: document.getElementById('invite-sms-phone').value.trim(),
+          used: false,
+          createdAt: Date.now()
+        });
+        document.getElementById('modal-invite-sms').classList.add('hidden');
+        showToast('Lien d\'invitation enregistré et prêt dans vos SMS !');
+      });
+
+      onById('btn-copy-invite-link', 'click', async function () {
+        if (!isAdminRole() || !state.draftInviteToken) return;
+        const nameVal = document.getElementById('invite-sms-name').value.trim();
+        const phoneVal = document.getElementById('invite-sms-phone').value.trim();
+        await persistInvitation({
+          token: state.draftInviteToken,
+          labelName: nameVal,
+          phone: phoneVal,
+          used: false,
+          createdAt: Date.now()
+        });
+        const url = buildInviteUrl(state.draftInviteToken);
+        const msg = 'Bonjour' + (nameVal ? ' ' + nameVal : '') +
+          ', voici ton lien personnel pour créer ton compte sur le planning de renfort d\'Emma :' + NL + url;
+        copyTextToClipboard(msg, 'Invitation copiée ! Collez-la dans votre SMS.');
+        document.getElementById('modal-invite-sms').classList.add('hidden');
+      });
+
+      onById('form-accept-invite', 'submit', async function (e) {
+        e.preventDefault();
+        const fb = document.getElementById('accept-invite-feedback');
+        const name = document.getElementById('accept-inv-name').value.trim();
+        const phone = document.getElementById('accept-inv-phone').value.trim();
+        const sector = document.getElementById('accept-inv-sector').value.trim();
+        const username = document.getElementById('accept-inv-username').value.trim().toLowerCase();
+        const password = document.getElementById('accept-inv-password').value.trim();
+
+        const emmaCreds = getEmmaCreds();
+        const collision = username === emmaCreds.username ||
+          username === ROBIN_CREDS.username ||
+          state.confreres.some(function (c) {
+            return (c.username || '').trim().toLowerCase() === username;
+          });
+
+        if (collision) {
+          fb.textContent = 'Cet identifiant est déjà utilisé. Choisissez-en un autre.';
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        const newConfrereId = 'conf_' + Date.now();
+        await persistConfrere({
+          id: newConfrereId,
+          name: name,
+          phone: phone,
+          sector: sector,
+          username: username,
+          password: password,
+          status: 'approved',
+          inviteToken: state.activeInviteToken || null,
+          createdAt: Date.now()
+        });
+
+        if (state.activeInviteToken) {
+          const existingInv = state.invitations.find(function (i) { return i.token === state.activeInviteToken; });
+          await persistInvitation(Object.assign({}, existingInv || { token: state.activeInviteToken }, {
+            used: true,
+            usedBy: name,
+            usedAt: Date.now()
+          }));
+        }
+
+        await dispatchNotificationToEmma({
+          type: 'invite_accepted',
+          farrierName: name,
+          sector: sector
+        });
+
+        clearInviteFromUrl();
+        state.activeInviteToken = null;
+        document.getElementById('modal-accept-invite').classList.add('hidden');
+        document.getElementById('form-accept-invite').reset();
+        setSession('confrere', newConfrereId);
+        showToast('Bienvenue ' + name + ' ! Votre compte est prêt.');
       });
 
       onById('form-emma-confrere', 'submit', async function (e) {
@@ -1902,6 +2359,68 @@
       onById('btn-save-settings', 'click', async function () {
         await persistSettings({ ntfyTopic: document.getElementById('input-ntfy-topic').value.trim() });
         showToast('Réglages enregistrés.');
+      });
+
+      onById('form-emma-profile', 'submit', async function (e) {
+        e.preventDefault();
+        if (!isAdminRole()) return;
+        const newPhone = document.getElementById('input-emma-phone').value.trim();
+        const newUser = document.getElementById('input-emma-username').value.trim().toLowerCase();
+        const newPass = document.getElementById('input-emma-password').value.trim();
+
+        if (!newUser || !newPass) {
+          showToast('Identifiant et mot de passe obligatoires.', true);
+          return;
+        }
+        const collision = newUser === ROBIN_CREDS.username || state.confreres.some(function (c) {
+          return (c.username || '').trim().toLowerCase() === newUser;
+        });
+        if (collision) {
+          showToast('Cet identifiant est déjà utilisé.', true);
+          return;
+        }
+
+        await persistSettings({
+          emmaPhone: newPhone,
+          emmaUsername: newUser,
+          emmaPassword: newPass
+        });
+        showToast('Infos personnelles et accès Emma enregistrés !');
+      });
+
+      onById('form-confrere-account', 'submit', async function (e) {
+        e.preventDefault();
+        const conf = getCurrentConfrere();
+        if (!conf) return;
+
+        const newPhone = document.getElementById('conf-acc-phone').value.trim();
+        const newSector = document.getElementById('conf-acc-sector').value.trim();
+        const newUser = document.getElementById('conf-acc-username').value.trim().toLowerCase();
+        const newPass = document.getElementById('conf-acc-password').value.trim();
+
+        if (!newUser || !newPass) {
+          showToast('Identifiant et mot de passe obligatoires.', true);
+          return;
+        }
+        const emmaCreds = getEmmaCreds();
+        const collision = newUser === emmaCreds.username ||
+          newUser === ROBIN_CREDS.username ||
+          state.confreres.some(function (c) {
+            return c.id !== conf.id && (c.username || '').trim().toLowerCase() === newUser;
+          });
+        if (collision) {
+          showToast('Cet identifiant est déjà pris.', true);
+          return;
+        }
+
+        await persistConfrere(Object.assign({}, conf, {
+          phone: newPhone,
+          sector: newSector,
+          username: newUser,
+          password: newPass
+        }));
+        document.getElementById('modal-confrere-account').classList.add('hidden');
+        showToast('Vos identifiants et infos ont été mis à jour !');
       });
 
       onById('btn-test-notif', 'click', async function () {
@@ -1975,7 +2494,12 @@
     function bootApp() {
       bindEvents();
       applyRoleUI();
-      initStorage();
+      const inviteToken = readInviteTokenFromUrl();
+      initStorage().then(function () {
+        if (inviteToken) {
+          checkAndOpenInviteModal(inviteToken);
+        }
+      });
     }
 
     if (document.readyState === 'loading') {
