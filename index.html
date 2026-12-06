@@ -408,7 +408,7 @@
           <div class="rounded-2xl bg-slate-950 text-slate-300 p-3.5 text-[11px] font-mono space-y-1">
             <div class="flex justify-between">
               <span class="text-slate-400">Version appli :</span>
-              <span id="diag-app-version" class="text-amber-400">v1.2.0</span>
+              <span id="diag-app-version" class="text-amber-400">Version 1.3.0</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Stockage local :</span>
@@ -431,7 +431,7 @@
   <!-- PIED DE PAGE / NUMÉRO DE VERSION -->
   <footer class="max-w-lg mx-auto px-4 pb-10 pt-1 text-center">
     <span id="app-version-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-bold">
-      Version 1.2.0
+      Version 1.3.1
     </span>
   </footer>
 
@@ -737,7 +737,7 @@
   <!-- ================= SCRIPT PRINCIPAL ================= -->
   <script>
     // --- VERSION DE L'APPLICATION ---
-    const APP_VERSION = 'Version 1.2.0';
+    const APP_VERSION = 'Version 1.3.1';
 
     // --- IDENTIFIANTS PAR DÉFAUT ---
     const DEFAULT_EMMA_CREDS = { username: 'emma', password: 'marechal2026' };
@@ -772,7 +772,7 @@
         h2 = Math.imul(h2, 0x85ebca6b);
       }
       const hashStr = (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
-      return 'emma_renfort_v6_' + base.slice(0, 24) + '_' + hashStr;
+      return 'emma_renfort_v7_' + base.slice(0, 24) + '_' + hashStr;
     }
 
     // --- ÉTAT GLOBAL ---
@@ -1369,7 +1369,7 @@
         };
       }) : [];
 
-      const s = raw.s || {};
+      const sRaw = raw.s || {};
       return {
         updatedAt: raw.t || 0,
         bookings: bookings,
@@ -1377,69 +1377,128 @@
         invitations: invitations,
         notifications: notifications,
         settings: {
-          ntfyTopic: s.nt || '',
-          emmaPhone: s.ep || '',
-          emmaUsername: s.eu || DEFAULT_EMMA_CREDS.username,
-          emmaPassword: s.ew || DEFAULT_EMMA_CREDS.password
+          ntfyTopic: sRaw.nt || '',
+          emmaPhone: sRaw.ep || '',
+          emmaUsername: sRaw.eu || DEFAULT_EMMA_CREDS.username,
+          emmaPassword: sRaw.ew || DEFAULT_EMMA_CREDS.password
         }
       };
     }
 
-    function buildCloudSnapshot(tsOverride) {
+    function buildCloudSnapshot() {
       return {
-        updatedAt: tsOverride || Date.now(),
-        bookings: state.bookings,
-        confreres: state.confreres,
-        invitations: state.invitations,
-        notifications: state.notifications.slice(0, 12),
-        settings: state.settings
+        updatedAt: Date.now(),
+        bookings: state.bookings || {},
+        confreres: state.confreres || [],
+        invitations: state.invitations || [],
+        notifications: state.notifications || [],
+        settings: Object.assign({}, state.settings)
       };
     }
 
-    function applyCloudSnapshot(remote, silent) {
-      if (!remote || typeof remote !== 'object') return false;
-      let hasNewNotif = false;
-
-      if (remote.bookings && typeof remote.bookings === 'object') {
-        state.bookings = remote.bookings;
+    function applyCloudSnapshot(snap, silent) {
+      if (!snap || typeof snap !== 'object') return;
+      if (snap.bookings && typeof snap.bookings === 'object') {
+        state.bookings = snap.bookings;
       }
-      if (Array.isArray(remote.confreres)) {
-        state.confreres = remote.confreres;
+      if (Array.isArray(snap.confreres)) {
+        state.confreres = snap.confreres;
       }
-      if (Array.isArray(remote.invitations)) {
-        state.invitations = remote.invitations;
+      if (Array.isArray(snap.invitations)) {
+        state.invitations = snap.invitations;
       }
-      if (Array.isArray(remote.notifications)) {
-        const sorted = remote.notifications.slice().sort(function (a, b) {
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
-        sorted.forEach(function (item) {
-          if (item && item.id && !state.knownNotifIds.has(item.id) && !item.read) {
-            hasNewNotif = true;
-            if (!silent && isAdminRole()) {
-              triggerDeviceNotification(item.title, item.body);
-            }
+      if (Array.isArray(snap.notifications)) {
+        let hasBrandNew = false;
+        snap.notifications.forEach(function (n) {
+          if (n && n.id && !state.knownNotifIds.has(n.id)) {
+            state.knownNotifIds.add(n.id);
+            if (!n.read) hasBrandNew = true;
           }
-          if (item && item.id) state.knownNotifIds.add(item.id);
         });
-        state.notifications = sorted;
+        state.notifications = snap.notifications;
+        if (!silent && state.initialNotifsLoaded && hasBrandNew && isAdminRole()) {
+          playNotificationChime();
+          ringBellIcon();
+        }
       }
-      if (remote.settings && typeof remote.settings === 'object') {
-        state.settings = Object.assign({}, state.settings, remote.settings);
+      if (snap.settings && typeof snap.settings === 'object') {
+        state.settings = Object.assign({}, state.settings, snap.settings);
       }
 
       saveToLocalStorage();
-      if (state.role === 'confrere' && state.confreres.length > 0 && !getCurrentConfrere()) {
-        setSession('visitor', null);
-      } else {
-        refreshAllViews();
-      }
+      applyRoleUI();
+    }
 
-      if (hasNewNotif && !silent && isAdminRole()) {
-        playNotificationChime();
-        ringBellIcon();
-      }
-      return true;
+    function mergeSnapshots(localSnap, remoteSnap) {
+      if (!remoteSnap || typeof remoteSnap !== 'object') return localSnap;
+      if (!localSnap || typeof localSnap !== 'object') return remoteSnap;
+
+      const remoteIsNewer = (remoteSnap.updatedAt || 0) >= (localSnap.updatedAt || 0);
+      const mergedBookings = remoteIsNewer
+        ? Object.assign({}, remoteSnap.bookings || {})
+        : Object.assign({}, localSnap.bookings || {});
+
+      // Fusion des confrères sans jamais perdre un compte nouvellement créé
+      const confMap = {};
+      (localSnap.confreres || []).forEach(function (c) {
+        if (c && c.id) confMap[c.id] = c;
+      });
+      (remoteSnap.confreres || []).forEach(function (c) {
+        if (c && c.id) confMap[c.id] = c;
+      });
+      const mergedConfreres = Object.keys(confMap).map(function (id) { return confMap[id]; });
+
+      // Fusion des invitations : si l'une est marquée used: true, elle reste used: true
+      const invMap = {};
+      (localSnap.invitations || []).forEach(function (inv) {
+        if (inv && inv.token) invMap[inv.token] = Object.assign({}, inv);
+      });
+      (remoteSnap.invitations || []).forEach(function (inv) {
+        if (inv && inv.token) {
+          const prev = invMap[inv.token];
+          if (prev) {
+            invMap[inv.token] = Object.assign({}, prev, inv, {
+              used: Boolean(prev.used || inv.used),
+              usedBy: inv.usedBy || prev.usedBy || '',
+              usedAt: inv.usedAt || prev.usedAt || 0
+            });
+          } else {
+            invMap[inv.token] = Object.assign({}, inv);
+          }
+        }
+      });
+      const mergedInvitations = Object.keys(invMap).map(function (t) { return invMap[t]; });
+
+      // Fusion des notifications par ID
+      const notifMap = {};
+      (localSnap.notifications || []).forEach(function (n) {
+        if (n && n.id) notifMap[n.id] = Object.assign({}, n);
+      });
+      (remoteSnap.notifications || []).forEach(function (n) {
+        if (n && n.id) {
+          const prev = notifMap[n.id];
+          notifMap[n.id] = prev
+            ? Object.assign({}, prev, n, { read: Boolean(prev.read || n.read) })
+            : Object.assign({}, n);
+        }
+      });
+      const mergedNotifications = Object.keys(notifMap)
+        .map(function (id) { return notifMap[id]; })
+        .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
+        .slice(0, 15);
+
+      const mergedSettings = remoteIsNewer
+        ? Object.assign({}, localSnap.settings || {}, remoteSnap.settings || {})
+        : Object.assign({}, remoteSnap.settings || {}, localSnap.settings || {});
+
+      return {
+        updatedAt: Math.max(localSnap.updatedAt || 0, remoteSnap.updatedAt || 0),
+        bookings: mergedBookings,
+        confreres: mergedConfreres,
+        invitations: mergedInvitations,
+        notifications: mergedNotifications,
+        settings: mergedSettings
+      };
     }
 
     async function fetchFromGlobalNtfy() {
@@ -1452,22 +1511,32 @@
         if (!res.ok) return null;
         const rawText = await res.text();
         const lines = rawText.trim().split('\n').filter(Boolean);
-        let newest = null;
+        let combined = null;
+
         for (let i = 0; i < lines.length; i++) {
           try {
             const env = JSON.parse(lines[i]);
-            if (env && env.message) {
-              const rawPayload = JSON.parse(env.message);
+            if (!env || env.event !== 'message') continue;
+
+            let rawPayloadStr = env.message || '';
+            // Si ntfy a basculé le payload en pièce jointe (attachment), on le télécharge aussi
+            if ((!rawPayloadStr || rawPayloadStr.trim().charAt(0) !== '{') && env.attachment && env.attachment.url) {
+              try {
+                const attRes = await fetch(env.attachment.url, { cache: 'no-store' });
+                if (attRes.ok) rawPayloadStr = await attRes.text();
+              } catch (eAtt) {}
+            }
+
+            if (rawPayloadStr && rawPayloadStr.trim().charAt(0) === '{') {
+              const rawPayload = JSON.parse(rawPayloadStr);
               const payload = unpackSnapshotFromCloud(rawPayload);
               if (payload && typeof payload === 'object') {
-                if (!newest || (payload.updatedAt || 0) >= (newest.updatedAt || 0)) {
-                  newest = payload;
-                }
+                combined = combined ? mergeSnapshots(combined, payload) : payload;
               }
             }
           } catch (e2) {}
         }
-        return newest;
+        return combined;
       } catch (e) {
         return null;
       }
@@ -1479,19 +1548,19 @@
         const packed = packSnapshotForCloud(snapshot);
         let bodyStr = JSON.stringify(packed);
 
-        // Réduction progressive garantie sous 3800 octets UTF-8 pour éviter tout rejet HTTP 413
-        while (getUtf8ByteLength(bodyStr) > 3800 && packed.n.length > 1) {
+        // Réduction progressive sous 3500 octets UTF-8 pour garantir le stockage direct dans env.message
+        while (getUtf8ByteLength(bodyStr) > 3500 && packed.n.length > 1) {
           packed.n.pop();
           bodyStr = JSON.stringify(packed);
         }
-        while (getUtf8ByteLength(bodyStr) > 3800 && packed.i.length > 2) {
+        while (getUtf8ByteLength(bodyStr) > 3500 && packed.i.length > 2) {
           packed.i.shift();
           bodyStr = JSON.stringify(packed);
         }
-        if (getUtf8ByteLength(bodyStr) > 3800) {
+        if (getUtf8ByteLength(bodyStr) > 3500) {
           const pastCutoff = getTodayDateStr();
           Object.keys(packed.b).sort().forEach(function (ds) {
-            if (ds < pastCutoff && getUtf8ByteLength(JSON.stringify(packed)) > 3800) {
+            if (ds < pastCutoff && getUtf8ByteLength(JSON.stringify(packed)) > 3500) {
               delete packed.b[ds];
             }
           });
@@ -1500,7 +1569,7 @@
 
         const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic), {
           method: 'POST',
-          headers: { 'Title': 'sync', 'Priority': 'min' },
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
           body: bodyStr
         });
         return res.ok;
@@ -1525,7 +1594,8 @@
         const remote = await fetchLatestRemoteSnapshot();
         if (remote) {
           state.cloudSyncReady = true;
-          applyCloudSnapshot(remote, silent);
+          const merged = mergeSnapshots(buildCloudSnapshot(), remote);
+          applyCloudSnapshot(merged, silent);
           setSyncIndicator('connected');
           if (showFeedbackToast) showToast('Planning synchronisé !');
           return true;
@@ -1559,15 +1629,7 @@
         const remote = await fetchLatestRemoteSnapshot();
         let baseSnapshot = buildCloudSnapshot();
         if (remote && typeof remote === 'object') {
-          baseSnapshot = {
-            updatedAt: Date.now(),
-            blobId: state.syncBlobId || remote.blobId || '',
-            bookings: (remote.bookings && typeof remote.bookings === 'object') ? remote.bookings : {},
-            confreres: Array.isArray(remote.confreres) ? remote.confreres : [],
-            invitations: Array.isArray(remote.invitations) ? remote.invitations : [],
-            notifications: Array.isArray(remote.notifications) ? remote.notifications : [],
-            settings: Object.assign({}, state.settings, (remote.settings && typeof remote.settings === 'object') ? remote.settings : {})
-          };
+          baseSnapshot = mergeSnapshots(baseSnapshot, remote);
           mutatorFn(baseSnapshot);
         }
 
