@@ -66,12 +66,12 @@
   <div class="w-full max-w-md min-h-screen bg-slate-50 shadow-xl flex flex-col relative pb-10">
 
     <!-- ================= EN-TÊTE ================= -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 py-3.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-3 sm:px-4 py-3 sm:py-3.5">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
           <!-- Icône Fer à cheval -->
-          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 shadow-sm">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 4v8a6 6 0 0 0 12 0V4" />
               <path d="M4 4h4" />
               <path d="M16 4h4" />
@@ -83,25 +83,25 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-base font-extrabold text-slate-900 tracking-tight truncate">Planning Renfort — Emma</h1>
+              <h1 class="text-[13px] sm:text-base font-extrabold text-slate-900 tracking-tight truncate">Planning Renfort — Emma</h1>
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Sauvegarde active"></span>
             </div>
-            <p id="header-role-sub" class="text-xs font-medium text-slate-500 truncate">Disponibilités maréchalerie</p>
+            <p id="header-role-sub" class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Disponibilités maréchalerie</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <!-- Cloche Notifications (Emma & Robin) -->
-          <button id="btn-open-notifs" type="button" class="hidden relative w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" aria-label="Notifications">
-            <svg id="bell-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="btn-open-notifs" type="button" class="hidden relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" aria-label="Notifications">
+            <svg id="bell-icon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
             </svg>
             <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
           </button>
 
           <!-- Bouton Connexion / Déconnexion -->
-          <button id="btn-auth-toggle" type="button" class="h-10 px-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
-            <svg id="auth-btn-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <button id="btn-auth-toggle" type="button" class="h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-sm transition">
+            <svg id="auth-btn-icon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             <span id="auth-btn-label">Connexion</span>
@@ -141,7 +141,7 @@
         </div>
 
         <!-- Carte Calendrier principale -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 space-y-3.5">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 sm:p-4 space-y-3.5">
           <!-- En-tête du mois -->
           <div class="flex items-center justify-between">
             <button id="btn-prev-month" type="button" class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" aria-label="Mois précédent">
@@ -163,15 +163,15 @@
           </div>
 
           <!-- Légende des statuts -->
-          <div class="grid grid-cols-4 gap-1.5 text-[10px] font-bold text-center leading-tight">
+          <div class="grid grid-cols-4 gap-1 sm:gap-1.5 text-[9.5px] sm:text-[10px] font-bold text-center leading-tight">
             <div class="py-1.5 px-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center">Libre</div>
-            <div class="py-1.5 px-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center">Résa à valider</div>
+            <div class="py-1.5 px-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center">À valider</div>
             <div class="py-1.5 px-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200/80 flex items-center justify-center">Réservé</div>
             <div class="py-1.5 px-1 rounded-xl bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center">Indispo</div>
           </div>
 
           <!-- Jours de la semaine -->
-          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 uppercase pt-1">
+          <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase pt-1">
             <div>Lun</div>
             <div>Mar</div>
             <div>Mer</div>
@@ -182,18 +182,18 @@
           </div>
 
           <!-- Grille des jours -->
-          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
         </div>
 
         <!-- Compteurs rapides du mois -->
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3 text-center shadow-sm">
             <div id="stat-free-count" class="text-xl font-extrabold text-emerald-600">0</div>
             <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Jours libres</div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3 text-center shadow-sm">
             <div id="stat-option-count" class="text-xl font-extrabold text-amber-600">0</div>
-            <div class="text-[11px] font-semibold text-slate-500 mt-0.5 leading-tight">Résa à valider</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5 leading-tight">À valider</div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3 text-center shadow-sm">
             <div id="stat-confirmed-count" class="text-xl font-extrabold text-rose-600">0</div>
@@ -431,7 +431,7 @@
           <div id="form-status-group" class="hidden">
             <label for="form-status" class="block text-xs font-bold text-slate-700 mb-1">Statut de la journée</label>
             <select id="form-status" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold">
-              <option value="option">Réservation à valider</option>
+              <option value="option">À valider</option>
               <option value="confirmed">Confirmé (réservé)</option>
               <option value="rest">Indisponible / Dispo partielle</option>
             </select>
@@ -788,13 +788,84 @@
       return window.location.href.split('#')[0].split('?')[0];
     }
 
-    function buildInviteUrl(token) {
-      let url = getBaseAppUrl() + '?invite=' + encodeURIComponent(token);
-      const emmaTel = getEmmaCleanPhone();
-      if (emmaTel) {
-        url += '&ep=' + encodeURIComponent(emmaTel);
+    function encodeBase64UrlUTF8(str) {
+      try {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) {
+        return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
-      return url;
+    }
+
+    function decodeBase64UrlUTF8(b64url) {
+      try {
+        let b64 = String(b64url).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      } catch (e) {
+        let b64 = String(b64url).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        return decodeURIComponent(escape(atob(b64)));
+      }
+    }
+
+    function computeInviteChecksum(rawStr) {
+      let hash = 2166136261;
+      const salted = 'emma_renfort_invite_v1|' + rawStr;
+      for (let i = 0; i < salted.length; i++) {
+        hash ^= salted.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(36);
+    }
+
+    function createSignedInviteToken(labelName, phone) {
+      const payload = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        n: (labelName || '').trim(),
+        p: (phone || '').trim(),
+        ep: getEmmaCleanPhone() || ''
+      };
+      const encoded = encodeBase64UrlUTF8(JSON.stringify(payload));
+      const sig = computeInviteChecksum(encoded);
+      return 'em1_' + encoded + '.' + sig;
+    }
+
+    function parseSignedInviteToken(token) {
+      if (!token || typeof token !== 'string') return null;
+      const cleanToken = token.trim();
+      if (cleanToken.indexOf('em1_') !== 0) return null;
+      const body = cleanToken.slice(4);
+      const dotIdx = body.lastIndexOf('.');
+      if (dotIdx <= 0) return null;
+      const encoded = body.slice(0, dotIdx);
+      const sig = body.slice(dotIdx + 1);
+      if (computeInviteChecksum(encoded) !== sig) return null;
+      try {
+        const data = JSON.parse(decodeBase64UrlUTF8(encoded));
+        if (!data || !data.id) return null;
+        return {
+          token: cleanToken,
+          labelName: data.n || '',
+          phone: data.p || '',
+          emmaPhone: data.ep || ''
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildInviteUrl(token) {
+      return getBaseAppUrl() + '?invite=' + encodeURIComponent(token);
     }
 
     function readInviteTokenFromUrl() {
@@ -1412,7 +1483,7 @@
       }
 
       if (state.role === 'emma') {
-        authBtn.className = 'h-10 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
+        authBtn.className = 'h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-sm transition';
         authIcon.innerHTML = logoutIconPaths;
         authLabel.textContent = 'Déconnexion';
         headerSub.textContent = 'Espace privé Emma';
@@ -1422,7 +1493,7 @@
         privacyTag.textContent = 'Vue privée complète';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       } else if (state.role === 'robin') {
-        authBtn.className = 'h-10 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
+        authBtn.className = 'h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-sm transition';
         authIcon.innerHTML = logoutIconPaths;
         authLabel.textContent = 'Déconnexion';
         headerSub.textContent = 'Espace maintenance Robin';
@@ -1434,7 +1505,7 @@
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
       } else if (state.role === 'confrere') {
         const conf = getCurrentConfrere();
-        authBtn.className = 'h-10 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
+        authBtn.className = 'h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-sm transition';
         authIcon.innerHTML = logoutIconPaths;
         authLabel.textContent = 'Déconnexion';
         headerSub.textContent = 'Confrère : ' + (conf ? conf.name : 'Connecté');
@@ -1445,7 +1516,7 @@
         privacyTag.textContent = 'Noms visibles • Détails protégés';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
       } else {
-        authBtn.className = 'h-10 px-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
+        authBtn.className = 'h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-sm transition';
         authIcon.innerHTML = lockIconPaths;
         authLabel.textContent = 'Connexion';
         headerSub.textContent = 'Disponibilités maréchalerie';
@@ -1543,11 +1614,11 @@
           );
         }
 
-        let cellClasses = 'day-cell relative min-h-[60px] rounded-2xl border p-1.5 flex flex-col justify-between text-left transition active:scale-95 ';
-        let dayNumClasses = 'text-xs font-extrabold ';
+        let cellClasses = 'day-cell relative min-w-0 w-full overflow-hidden min-h-[58px] sm:min-h-[62px] rounded-xl sm:rounded-2xl border p-1 sm:p-1.5 flex flex-col justify-between text-left transition active:scale-95 ';
+        let dayNumClasses = 'block text-xs font-extrabold leading-none ';
         let subNameText = '';
         let badgeText = '';
-        let badgeClasses = 'text-[9px] font-extrabold leading-tight truncate ';
+        let badgeClasses = 'block w-full min-w-0 truncate text-[8px] sm:text-[9px] font-extrabold leading-tight tracking-tight ';
 
         if (!inCurrentMonth) {
           cellClasses += 'opacity-40 ';
@@ -1598,7 +1669,7 @@
         htmlParts.push(
           '<button type="button" data-date="' + iso + '" class="' + cellClasses + '">' +
             '<span class="' + dayNumClasses + '">' + curDate.getDate() + '</span>' +
-            (subNameText ? '<span class="text-[8.5px] font-bold leading-tight truncate opacity-90">' + escapeHTML(subNameText) + '</span>' : '') +
+            (subNameText ? '<span class="block w-full min-w-0 truncate text-[8px] font-bold leading-tight opacity-90">' + escapeHTML(subNameText) + '</span>' : '') +
             '<span class="' + badgeClasses + '">' + escapeHTML(badgeText) + '</span>' +
           '</button>'
         );
@@ -1633,7 +1704,7 @@
         let pillText = 'Réservé';
         let pillCls = 'bg-rose-100 text-rose-800';
         if (entry.status === 'option') {
-          pillText = 'Résa à valider';
+          pillText = 'À valider';
           pillCls = 'bg-amber-100 text-amber-800';
         } else if (entry.status === 'rest') {
           if (isPartialRest(entry)) {
@@ -1718,7 +1789,7 @@
             badge.textContent = 'Réservé (confirmé)';
             badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 mb-1.5';
           } else if (entry.status === 'option') {
-            badge.textContent = 'Réservation à valider';
+            badge.textContent = 'À valider';
             badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
           } else {
             badge.textContent = isPartialRest(entry) ? 'Disponibilité partielle' : 'Journée indisponible';
@@ -1825,7 +1896,7 @@
           badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
           visitorMsg.textContent = 'Emma est disponible de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + '. Connectez-vous pour réserver ce créneau.';
         } else {
-          badge.textContent = entry.status === 'confirmed' ? 'Réservé' : (entry.status === 'option' ? 'Réservation à valider' : 'Indisponible');
+          badge.textContent = entry.status === 'confirmed' ? 'Réservé' : (entry.status === 'option' ? 'À valider' : 'Indisponible');
           badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 mb-1.5';
           visitorMsg.textContent = 'Journée déjà occupée ou bloquée. Les détails restent protégés.';
         }
@@ -2040,18 +2111,24 @@
       if (!modal || !invalidBox || !form) return;
 
       if (fb) fb.classList.add('hidden');
-      const inv = state.invitations.find(function (i) { return i.token === token; });
+      const storedInv = state.invitations.find(function (i) { return i.token === token; });
+      const parsedInv = parseSignedInviteToken(token);
+      const effectiveInv = storedInv || parsedInv;
 
-      if (!inv || inv.used) {
+      if (!effectiveInv || (storedInv && storedInv.used)) {
         invalidBox.classList.remove('hidden');
         form.classList.add('hidden');
       } else {
         invalidBox.classList.add('hidden');
         form.classList.remove('hidden');
+        if (parsedInv && parsedInv.emmaPhone && !state.settings.emmaPhone) {
+          state.settings.emmaPhone = parsedInv.emmaPhone;
+          saveToLocalStorage();
+        }
         const nameEl = document.getElementById('accept-inv-name');
         const phoneEl = document.getElementById('accept-inv-phone');
-        if (nameEl && inv.labelName && !nameEl.value) nameEl.value = inv.labelName;
-        if (phoneEl && inv.phone && !phoneEl.value) phoneEl.value = inv.phone;
+        if (nameEl && effectiveInv.labelName && !nameEl.value) nameEl.value = effectiveInv.labelName;
+        if (phoneEl && effectiveInv.phone && !phoneEl.value) phoneEl.value = effectiveInv.phone;
       }
 
       modal.classList.remove('hidden');
@@ -2539,9 +2616,9 @@
       });
 
       function updateInviteSmsModalLinks() {
-        if (!state.draftInviteToken) return;
         const nameVal = document.getElementById('invite-sms-name').value.trim();
         const phoneVal = document.getElementById('invite-sms-phone').value.trim();
+        state.draftInviteToken = createSignedInviteToken(nameVal, phoneVal);
         const cleanTel = phoneVal.replace(/[^\d+]/g, '');
         const url = buildInviteUrl(state.draftInviteToken);
         const previewEl = document.getElementById('invite-sms-url-preview');
@@ -2559,7 +2636,6 @@
 
       onById('btn-emma-add-confrere', 'click', function () {
         if (!isAdminRole()) return;
-        state.draftInviteToken = 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
         document.getElementById('invite-sms-name').value = '';
         document.getElementById('invite-sms-phone').value = '';
         updateInviteSmsModalLinks();
@@ -2570,7 +2646,8 @@
       onById('invite-sms-phone', 'input', updateInviteSmsModalLinks);
 
       onById('btn-send-invite-sms', 'click', async function () {
-        if (!isAdminRole() || !state.draftInviteToken) return;
+        if (!isAdminRole()) return;
+        updateInviteSmsModalLinks();
         await persistInvitation({
           token: state.draftInviteToken,
           labelName: document.getElementById('invite-sms-name').value.trim(),
@@ -2583,7 +2660,8 @@
       });
 
       onById('btn-copy-invite-link', 'click', async function () {
-        if (!isAdminRole() || !state.draftInviteToken) return;
+        if (!isAdminRole()) return;
+        updateInviteSmsModalLinks();
         const nameVal = document.getElementById('invite-sms-name').value.trim();
         const phoneVal = document.getElementById('invite-sms-phone').value.trim();
         await persistInvitation({
