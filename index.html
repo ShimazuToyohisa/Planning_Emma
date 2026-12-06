@@ -281,6 +281,7 @@
           <div>
             <label for="input-emma-phone" class="block text-xs font-bold text-slate-700 mb-1">Numéro de téléphone d'Emma</label>
             <input id="input-emma-phone" type="tel" placeholder="Ex: 06 12 34 56 78" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:border-amber-500" />
+            <p id="emma-phone-status" class="hidden text-[11px] font-semibold text-emerald-700 mt-1"></p>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -788,16 +789,31 @@
     }
 
     function buildInviteUrl(token) {
-      return getBaseAppUrl() + '?invite=' + encodeURIComponent(token);
+      let url = getBaseAppUrl() + '?invite=' + encodeURIComponent(token);
+      const emmaTel = getEmmaCleanPhone();
+      if (emmaTel) {
+        url += '&ep=' + encodeURIComponent(emmaTel);
+      }
+      return url;
     }
 
     function readInviteTokenFromUrl() {
       try {
         const params = new URLSearchParams(window.location.search);
+        const ep = params.get('ep');
+        if (ep && !state.settings.emmaPhone) {
+          state.settings.emmaPhone = ep.trim();
+          saveToLocalStorage();
+        }
         const qToken = params.get('invite');
         if (qToken) return qToken.trim();
         if (window.location.hash && window.location.hash.indexOf('invite=') !== -1) {
           const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const hEp = hashParams.get('ep');
+          if (hEp && !state.settings.emmaPhone) {
+            state.settings.emmaPhone = hEp.trim();
+            saveToLocalStorage();
+          }
           const hToken = hashParams.get('invite');
           if (hToken) return hToken.trim();
         }
@@ -899,7 +915,20 @@
     }
 
     function getEmmaCleanPhone() {
-      return (state.settings.emmaPhone || '').replace(/[^\d+]/g, '');
+      const inputEl = document.getElementById('input-emma-phone');
+      const raw = (state.settings.emmaPhone || (inputEl ? inputEl.value : '') || '').trim();
+      let cleaned = raw.replace(/[^\d+]/g, '');
+      if (cleaned.indexOf('00') === 0) {
+        cleaned = '+' + cleaned.slice(2);
+      }
+      return cleaned;
+    }
+
+    function buildEmmaSmsHref(rawMessage) {
+      const emmaTel = getEmmaCleanPhone();
+      const encodedBody = encodeURIComponent(rawMessage || '');
+      if (!emmaTel) return '';
+      return 'sms:' + emmaTel + '?body=' + encodedBody;
     }
 
     let toastTimer = null;
@@ -1750,11 +1779,10 @@
           document.getElementById('detail-notes').textContent = entry.notes || 'Aucune note.';
 
           confrereActions.classList.remove('hidden');
-          const emmaTel = getEmmaCleanPhone();
-          const smsBody = encodeURIComponent(
-            'Bonjour Emma, concernant ma demande de renfort du ' + formatLongDateFR(isoStr) + ' (' + (entry.slot || 'Journée') + ').'
-          );
-          document.getElementById('btn-confrere-detail-sms').href = (emmaTel ? ('sms:' + emmaTel) : 'sms:') + '?body=' + smsBody;
+          const detailSmsText = 'Bonjour Emma, concernant ma demande de renfort du ' + formatLongDateFR(isoStr) + ' (' + (entry.slot || 'Journée') + ').';
+          const detailSmsBtn = document.getElementById('btn-confrere-detail-sms');
+          detailSmsBtn.setAttribute('data-sms-text', detailSmsText);
+          detailSmsBtn.href = buildEmmaSmsHref(detailSmsText) || '#';
         } else if (isPartialRest(entry)) {
           badge.textContent = 'Dispo partielle';
           badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
@@ -1983,6 +2011,17 @@
       if (phoneInput && document.activeElement !== phoneInput) phoneInput.value = state.settings.emmaPhone || '';
       if (userInput && document.activeElement !== userInput) userInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
       if (passInput && document.activeElement !== passInput) passInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
+
+      const phoneStatusEl = document.getElementById('emma-phone-status');
+      if (phoneStatusEl) {
+        const cleanEmma = getEmmaCleanPhone();
+        if (cleanEmma) {
+          phoneStatusEl.textContent = 'Numéro actif pour les SMS confrères : ' + (state.settings.emmaPhone || cleanEmma);
+          phoneStatusEl.classList.remove('hidden');
+        } else {
+          phoneStatusEl.classList.add('hidden');
+        }
+      }
 
       const diagB = document.getElementById('diag-bookings-count');
       const diagC = document.getElementById('diag-confreres-count');
@@ -2439,15 +2478,33 @@
           const followup = document.getElementById('confrere-sms-followup');
           followup.classList.remove('hidden');
 
-          const emmaTel = getEmmaCleanPhone();
-          const smsBody = encodeURIComponent(
-            'Bonjour Emma, c\'est ' + farrier + '. Je viens de poser une demande de renfort sur ton planning le ' +
-            formatLongDateFR(state.selectedDate) + ' (' + slot + ' • secteur ' + location + ').'
-          );
-          document.getElementById('btn-send-sms-emma').href = (emmaTel ? ('sms:' + emmaTel) : 'sms:') + '?body=' + smsBody;
+          const rawSmsText = 'Bonjour Emma, c\'est ' + farrier + '. Je viens de poser une demande de renfort sur ton planning le ' +
+            formatLongDateFR(state.selectedDate) + ' (' + slot + ' • secteur ' + location + ').';
+          const sendSmsBtn = document.getElementById('btn-send-sms-emma');
+          sendSmsBtn.setAttribute('data-sms-text', rawSmsText);
+          sendSmsBtn.href = buildEmmaSmsHref(rawSmsText) || '#';
           showToast('Demande envoyée à Emma !');
         }
       });
+
+      function handleConfrereSmsClick(e) {
+        const btn = e.currentTarget;
+        const msgText = btn.getAttribute('data-sms-text') || '';
+        const href = buildEmmaSmsHref(msgText);
+        if (!href) {
+          e.preventDefault();
+          if (msgText) {
+            copyTextToClipboard(msgText, 'Numéro d\'Emma non renseigné dans ses réglages. Message SMS copié !');
+          } else {
+            showToast('Numéro d\'Emma non renseigné dans ses réglages.', true);
+          }
+          return;
+        }
+        btn.href = href;
+      }
+
+      onById('btn-send-sms-emma', 'click', handleConfrereSmsClick);
+      onById('btn-confrere-detail-sms', 'click', handleConfrereSmsClick);
 
       onById('btn-confirm-booking', 'click', async function () {
         if (!isAdminRole() || !state.selectedDate) return;
@@ -2645,8 +2702,19 @@
       });
 
       onById('btn-save-settings', 'click', async function () {
-        await persistSettings({ ntfyTopic: document.getElementById('input-ntfy-topic').value.trim() });
+        const phoneInput = document.getElementById('input-emma-phone');
+        await persistSettings({
+          ntfyTopic: document.getElementById('input-ntfy-topic').value.trim(),
+          emmaPhone: phoneInput ? phoneInput.value.trim() : state.settings.emmaPhone
+        });
         showToast('Réglages enregistrés.');
+      });
+
+      onById('input-emma-phone', 'change', async function () {
+        if (!isAdminRole()) return;
+        const val = document.getElementById('input-emma-phone').value.trim();
+        await persistSettings({ emmaPhone: val });
+        showToast('Numéro de téléphone d\'Emma enregistré.');
       });
 
       onById('form-emma-profile', 'submit', async function (e) {
