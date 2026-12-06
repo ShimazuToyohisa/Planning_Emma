@@ -588,13 +588,13 @@
       <form id="form-login" class="space-y-3">
         <div>
           <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant</label>
-          <input id="login-username" type="text" autocomplete="username" required placeholder="Votre identifiant" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+          <input id="login-username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Votre identifiant" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
         </div>
 
         <div>
           <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe</label>
           <div class="relative">
-            <input id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full py-2.5 pl-3.5 pr-11 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+            <input id="login-password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="••••••••" class="w-full py-2.5 pl-3.5 pr-11 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
             <button id="btn-toggle-login-pass" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl text-slate-500 hover:text-slate-900 flex items-center justify-center" aria-label="Afficher le mot de passe" title="Afficher / masquer le mot de passe">
               <svg id="eye-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -645,12 +645,12 @@
 
         <div>
           <label for="reg-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant souhaité *</label>
-          <input id="reg-username" type="text" required placeholder="Ex: julien" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+          <input id="reg-username" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Ex: julien" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
         </div>
 
         <div>
           <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe souhaité *</label>
-          <input id="reg-password" type="text" required placeholder="Choisissez un mot de passe" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+          <input id="reg-password" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Choisissez un mot de passe" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
         </div>
 
         <p id="reg-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
@@ -687,11 +687,11 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="acc-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant *</label>
-            <input id="acc-username" type="text" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+            <input id="acc-username" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
           </div>
           <div>
             <label for="acc-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe *</label>
-            <input id="acc-password" type="text" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+            <input id="acc-password" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
           </div>
         </div>
 
@@ -739,7 +739,6 @@
     const LS_SEEDED = 'emma_renfort_v5_seeded';
     const LS_AUTH_SESSION = 'emma_renfort_v5_session';
     const LS_SYNC_ID = 'emma_renfort_v5_sync_id';
-    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
     const NTFY_SYNC_BASE = 'https://ntfy.sh';
 
     // --- CANAL GLOBAL DÉTERMINISTE (MÊME BASE POUR TOUS LES VISITEURS DU SITE) ---
@@ -1202,7 +1201,7 @@
           diagFs.textContent = 'Firestore Cloud actif';
           diagFs.className = 'text-emerald-400';
         } else if (state.cloudSyncReady) {
-          diagFs.textContent = 'Sync Globale (' + (state.syncBlobId ? state.syncBlobId.slice(0, 8) : 'ntfy') + ')';
+          diagFs.textContent = 'Sync Globale active';
           diagFs.className = 'text-emerald-400';
         } else {
           diagFs.textContent = 'Mode local (hors-ligne)';
@@ -1211,14 +1210,21 @@
       }
     }
 
+    function getUtf8ByteLength(str) {
+      try {
+        return new TextEncoder().encode(str).length;
+      } catch (e) {
+        return unescape(encodeURIComponent(str)).length;
+      }
+    }
+
     function buildCloudSnapshot(tsOverride) {
       return {
         updatedAt: tsOverride || Date.now(),
-        blobId: state.syncBlobId || '',
         bookings: state.bookings,
         confreres: state.confreres,
         invitations: state.invitations,
-        notifications: state.notifications.slice(0, 30),
+        notifications: state.notifications.slice(0, 20),
         settings: state.settings
       };
     }
@@ -1227,10 +1233,6 @@
       if (!remote || typeof remote !== 'object') return false;
       let hasNewNotif = false;
 
-      if (remote.blobId && typeof remote.blobId === 'string' && remote.blobId !== state.syncBlobId) {
-        state.syncBlobId = remote.blobId;
-        safeStorageSet(localStorage, LS_SYNC_ID, remote.blobId);
-      }
       if (remote.bookings && typeof remote.bookings === 'object') {
         state.bookings = remote.bookings;
       }
@@ -1273,65 +1275,6 @@
       return true;
     }
 
-    async function createPermanentJsonBlob(snapshot) {
-      try {
-        const res = await fetch(JSONBLOB_API, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(snapshot)
-        });
-        if (!res.ok) return '';
-        let blobId = res.headers.get('X-jsonblob') || '';
-        if (!blobId) {
-          const loc = res.headers.get('Location') || '';
-          const idx = loc.lastIndexOf('/');
-          if (idx !== -1) blobId = loc.slice(idx + 1).trim();
-        }
-        if (blobId) {
-          state.syncBlobId = blobId;
-          safeStorageSet(localStorage, LS_SYNC_ID, blobId);
-        }
-        return blobId;
-      } catch (e) {
-        return '';
-      }
-    }
-
-    async function fetchFromJsonBlob(blobId) {
-      if (!blobId) return null;
-      try {
-        const res = await fetch(JSONBLOB_API + '/' + encodeURIComponent(blobId), {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          cache: 'no-store'
-        });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function writeToJsonBlob(blobId, snapshot) {
-      if (!blobId) return false;
-      try {
-        const res = await fetch(JSONBLOB_API + '/' + encodeURIComponent(blobId), {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(snapshot)
-        });
-        return res.ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
     async function fetchFromGlobalNtfy() {
       const topic = getGlobalSyncTopic();
       try {
@@ -1365,20 +1308,26 @@
     async function publishToGlobalNtfy(snapshot) {
       const topic = getGlobalSyncTopic();
       try {
-        let bodyStr = JSON.stringify(snapshot);
-        // Garde le message sous 3800 octets pour qu'il reste instantanément lisible dans le flux ntfy
-        if (bodyStr.length > 3800) {
-          const compact = {
-            updatedAt: snapshot.updatedAt,
-            blobId: snapshot.blobId || state.syncBlobId || '',
-            bookings: snapshot.bookings,
-            confreres: snapshot.confreres,
-            invitations: snapshot.invitations.filter(function (inv) { return !inv.used; }).slice(-15),
-            notifications: snapshot.notifications.slice(0, 10),
-            settings: snapshot.settings
-          };
-          bodyStr = JSON.stringify(compact);
+        const cleanSnap = {
+          updatedAt: snapshot.updatedAt || Date.now(),
+          bookings: snapshot.bookings || {},
+          confreres: snapshot.confreres || [],
+          invitations: (snapshot.invitations || []).slice(-20),
+          notifications: (snapshot.notifications || []).slice(0, 12),
+          settings: snapshot.settings || {}
+        };
+
+        let bodyStr = JSON.stringify(cleanSnap);
+        // Garantit de rester sous la limite stricte de 4096 octets UTF-8
+        while (getUtf8ByteLength(bodyStr) > 3950 && cleanSnap.notifications.length > 2) {
+          cleanSnap.notifications.pop();
+          bodyStr = JSON.stringify(cleanSnap);
         }
+        while (getUtf8ByteLength(bodyStr) > 3950 && cleanSnap.invitations.length > 3) {
+          cleanSnap.invitations.shift();
+          bodyStr = JSON.stringify(cleanSnap);
+        }
+
         const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic), {
           method: 'POST',
           headers: { 'Title': 'sync', 'Priority': 'min' },
@@ -1391,30 +1340,11 @@
     }
 
     async function fetchLatestRemoteSnapshot() {
-      const ntfyData = await fetchFromGlobalNtfy();
-      if (ntfyData && ntfyData.blobId && ntfyData.blobId !== state.syncBlobId) {
-        state.syncBlobId = ntfyData.blobId;
-        safeStorageSet(localStorage, LS_SYNC_ID, ntfyData.blobId);
-      }
-
-      const blobData = state.syncBlobId ? await fetchFromJsonBlob(state.syncBlobId) : null;
-
-      if (ntfyData && blobData) {
-        return (blobData.updatedAt || 0) >= (ntfyData.updatedAt || 0) ? blobData : ntfyData;
-      }
-      return blobData || ntfyData || null;
+      return await fetchFromGlobalNtfy();
     }
 
     async function pushSnapshotEverywhere(snapshot) {
-      if (!state.syncBlobId) {
-        await createPermanentJsonBlob(snapshot);
-      }
-      snapshot.blobId = state.syncBlobId || '';
-      const results = await Promise.all([
-        state.syncBlobId ? writeToJsonBlob(state.syncBlobId, snapshot) : Promise.resolve(false),
-        publishToGlobalNtfy(snapshot)
-      ]);
-      return Boolean(results[0] || results[1]);
+      return await publishToGlobalNtfy(snapshot);
     }
 
     async function pullCloudState(silent, showFeedbackToast) {
