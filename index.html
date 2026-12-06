@@ -300,27 +300,46 @@
         </form>
 
         <!-- ENCART EXCLUSIF ROBIN (STYLE FIDÈLE À LA CAPTURE) -->
-        <div id="robin-maintenance-card" class="hidden bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 shadow-sm">
-          <h3 class="text-base font-extrabold text-slate-900">Export &amp; Maintenance ( Robin )</h3>
+        <div id="robin-maintenance-card" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900">Export &amp; Maintenance ( Robin )</h3>
 
-          <div class="grid grid-cols-2 gap-3">
-            <button id="btn-export-json" type="button" class="py-3.5 px-4 bg-slate-100/80 hover:bg-slate-200/70 text-slate-900 font-bold text-sm rounded-2xl border border-slate-200 transition">
-              Exporter JSON
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btn-export-json" type="button" class="py-3.5 px-4 bg-slate-100/80 hover:bg-slate-200/70 text-slate-900 font-bold text-sm rounded-2xl border border-slate-200 transition">
+                Exporter JSON
+              </button>
+              <label class="py-3.5 px-4 bg-slate-100/80 hover:bg-slate-200/70 text-slate-900 font-bold text-sm rounded-2xl border border-slate-200 flex items-center justify-center cursor-pointer transition">
+                Importer JSON
+                <input type="file" id="input-import-json" accept=".json,text/plain,*/*" class="hidden" />
+              </label>
+            </div>
+
+            <button id="btn-clear-demo" type="button" class="w-full py-3.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold text-sm rounded-2xl transition">
+              Effacer uniquement les données de démonstration
             </button>
-            <label class="py-3.5 px-4 bg-slate-100/80 hover:bg-slate-200/70 text-slate-900 font-bold text-sm rounded-2xl border border-slate-200 flex items-center justify-center cursor-pointer transition">
-              Importer JSON
-              <input type="file" id="input-import-json" accept=".json,text/plain,*/*" class="hidden" />
-            </label>
+
+            <div class="p-3 rounded-2xl bg-slate-900 text-slate-200 font-mono text-[11px] space-y-1">
+              <div>Stockage local : <span id="diag-ls-status" class="text-emerald-400">OK</span></div>
+              <div>Cloud Firestore : <span id="diag-fs-status" class="text-amber-400">Mode local</span></div>
+              <div>Journées : <span id="diag-bookings-count">0</span> • Confrères : <span id="diag-confreres-count">0</span></div>
+            </div>
           </div>
 
-          <button id="btn-clear-demo" type="button" class="w-full py-3.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 font-bold text-sm rounded-2xl transition">
-            Effacer uniquement les données de démonstration
-          </button>
+          <!-- LISTING COMPLET DES COMPTES INSCRITS (ACCÈS DÉVELOPPEUR ROBIN) -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">Comptes inscrits (ID &amp; MDP)</h3>
+                <p class="text-xs text-slate-500">Vue développeur complète de tous les comptes enregistrés.</p>
+              </div>
+              <span id="robin-accounts-total" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">0</span>
+            </div>
 
-          <div class="p-3 rounded-2xl bg-slate-900 text-slate-200 font-mono text-[11px] space-y-1">
-            <div>Stockage local : <span id="diag-ls-status" class="text-emerald-400">OK</span></div>
-            <div>Cloud Firestore : <span id="diag-fs-status" class="text-amber-400">Mode local</span></div>
-            <div>Journées : <span id="diag-bookings-count">0</span> • Confrères : <span id="diag-confreres-count">0</span></div>
+            <div>
+              <input id="robin-accounts-search" type="search" placeholder="Filtrer par nom, identifiant, téléphone..." class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-medium focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div id="robin-accounts-list" class="space-y-2.5"></div>
           </div>
         </div>
       </section>
@@ -1358,511 +1377,506 @@
       adminNav.classList.add('hidden');
       robinCard.classList.add('hidden');
       visitorCard.classList.remove('hidden');
+      if (state.role !== 'robin') {
+        const robinListEl = document.getElementById('robin-accounts-list');
+        if (robinListEl) robinListEl.innerHTML = '';
+      }
 
       if (state.role === 'emma') {
-        authLabel.textContent = 'Déconnexion';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
-        if (authIcon) {
-          authIcon.className = 'w-4 h-4 text-white shrink-0';
-          authIcon.innerHTML = logoutIconPaths;
-        }
-        headerSub.textContent = 'Connectée : Emma • Accès complet';
+        authIcon.innerHTML = logoutIconPaths;
+        authLabel.textContent = 'Déconnexion';
+        headerSub.textContent = 'Espace privé Emma';
         btnNotifs.classList.remove('hidden');
         adminNav.classList.remove('hidden');
         visitorCard.classList.add('hidden');
-        privacyTag.textContent = 'Accès Emma';
+        privacyTag.textContent = 'Vue privée complète';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        switchTab(state.activeTab || 'calendar');
       } else if (state.role === 'robin') {
-        authLabel.textContent = 'Déconnexion';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
-        if (authIcon) {
-          authIcon.className = 'w-4 h-4 text-white shrink-0';
-          authIcon.innerHTML = logoutIconPaths;
-        }
-        headerSub.textContent = 'Connecté : Robin • Maintenance';
+        authIcon.innerHTML = logoutIconPaths;
+        authLabel.textContent = 'Déconnexion';
+        headerSub.textContent = 'Espace maintenance Robin';
         btnNotifs.classList.remove('hidden');
         adminNav.classList.remove('hidden');
-        robinCard.classList.remove('hidden');
         visitorCard.classList.add('hidden');
-        privacyTag.textContent = 'Accès Robin';
+        robinCard.classList.remove('hidden');
+        privacyTag.textContent = 'Vue maintenance Robin';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
-        switchTab(state.activeTab || 'calendar');
       } else if (state.role === 'confrere') {
         const conf = getCurrentConfrere();
-        if (!conf) {
-          setSession('visitor', null);
-          return;
-        }
-        authLabel.textContent = 'Déconnexion';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
-        if (authIcon) {
-          authIcon.className = 'w-4 h-4 text-white shrink-0';
-          authIcon.innerHTML = logoutIconPaths;
-        }
-        headerSub.textContent = 'Confrère : ' + conf.name;
-        visitorTitle.textContent = 'Bonjour ' + conf.name;
-        visitorSub.textContent = 'Touchez une journée libre (verte) sur le calendrier pour demander Emma en renfort.';
-        quickBtn.textContent = 'Mon compte';
-        quickBtn.className = 'shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm transition';
+        authIcon.innerHTML = logoutIconPaths;
+        authLabel.textContent = 'Déconnexion';
+        headerSub.textContent = 'Confrère : ' + (conf ? conf.name : 'Connecté');
+        visitorTitle.textContent = 'Bonjour ' + (conf ? conf.name : 'Confrère');
+        visitorSub.textContent = 'Touchez un jour libre (vert) pour demander Emma en renfort.';
         quickBtn.classList.remove('hidden');
-        privacyTag.textContent = 'Infos confrères masquées';
+        quickBtn.textContent = 'Mon compte';
+        privacyTag.textContent = 'Mes demandes visibles';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        switchTab('calendar');
       } else {
-        authLabel.textContent = 'Connexion';
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition';
-        if (authIcon) {
-          authIcon.className = 'w-4 h-4 text-slate-950 shrink-0';
-          authIcon.innerHTML = lockIconPaths;
-        }
+        authIcon.innerHTML = lockIconPaths;
+        authLabel.textContent = 'Connexion';
         headerSub.textContent = 'Disponibilités maréchalerie';
         visitorTitle.textContent = 'Besoin d\'Emma en renfort ?';
         visitorSub.textContent = 'Accès confrère sur invitation uniquement. Connectez-vous pour réserver un jour libre.';
         quickBtn.classList.add('hidden');
         privacyTag.textContent = 'Infos protégées';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-        switchTab('calendar');
       }
 
+      switchTab(isAdminRole() ? state.activeTab : 'calendar');
       refreshAllViews();
     }
 
     function switchTab(tabName) {
-      if ((tabName === 'confreres' || tabName === 'settings') && !isAdminRole()) {
-        tabName = 'calendar';
-      }
-      state.activeTab = tabName;
+      const validTabs = ['calendar', 'confreres', 'settings'];
+      const targetTab = (isAdminRole() && validTabs.indexOf(tabName) !== -1) ? tabName : 'calendar';
+      state.activeTab = targetTab;
       saveSessionState();
 
-      document.getElementById('view-calendar').classList.toggle('hidden', tabName !== 'calendar');
-      document.getElementById('view-confreres').classList.toggle('hidden', tabName !== 'confreres');
-      document.getElementById('view-settings').classList.toggle('hidden', tabName !== 'settings');
+      validTabs.forEach(function (t) {
+        const sec = document.getElementById('view-' + t);
+        if (sec) {
+          if (t === targetTab) sec.classList.remove('hidden');
+          else sec.classList.add('hidden');
+        }
+      });
 
       document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
-        const active = btn.getAttribute('data-tab') === tabName;
-        if (active) {
-          btn.classList.add('bg-white', 'text-slate-900', 'font-extrabold', 'shadow-sm');
-          btn.classList.remove('text-slate-600', 'font-bold');
-        } else {
-          btn.classList.remove('bg-white', 'text-slate-900', 'font-extrabold', 'shadow-sm');
-          btn.classList.add('text-slate-600', 'font-bold');
-        }
+        const isCurrent = btn.getAttribute('data-tab') === targetTab;
+        btn.className = isCurrent
+          ? 'nav-tab-btn relative py-2 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-sm transition'
+          : 'nav-tab-btn relative py-2 rounded-xl text-slate-600 font-bold text-xs transition';
       });
     }
 
-    // --- RENDU DU CALENDRIER ---
     function renderCalendar() {
+      const monthDate = new Date(state.viewYear, state.viewMonth, 1);
+      const monthLabel = document.getElementById('calendar-month-label');
+      if (monthLabel) {
+        monthLabel.textContent = monthDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      }
+
       const grid = document.getElementById('calendar-grid');
-      const label = document.getElementById('calendar-month-label');
-      if (!grid || !label) return;
-
-      const firstDay = new Date(state.viewYear, state.viewMonth, 1);
-      label.textContent = firstDay.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-
-      const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-      let startWeekday = firstDay.getDay() - 1;
-      if (startWeekday < 0) startWeekday = 6;
+      if (!grid) return;
 
       const todayISO = toISODate(new Date());
+      const firstDayOfMonth = new Date(state.viewYear, state.viewMonth, 1);
+      const lastDayOfMonth = new Date(state.viewYear, state.viewMonth + 1, 0);
+
+      // Lundi = 0 ... Dimanche = 6
+      const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+      const startDate = new Date(state.viewYear, state.viewMonth, 1 - startOffset);
+
+      const endOffset = (7 - ((lastDayOfMonth.getDay() + 6) % 7) - 1 + 7) % 7;
+      const totalDays = startOffset + lastDayOfMonth.getDate() + endOffset;
+
       let freeCount = 0;
       let optionCount = 0;
       let confirmedCount = 0;
 
-      let html = '';
-      // Parcours semaine par semaine pour afficher "Semaine XX" au-dessus de chaque ligne
-      for (let weekStart = 1 - startWeekday; weekStart <= daysInMonth; weekStart += 7) {
-        const mondayDate = new Date(state.viewYear, state.viewMonth, weekStart);
-        const weekNum = getISOWeekNumber(mondayDate);
-        const topPad = weekStart === (1 - startWeekday) ? 'pt-0.5' : 'pt-2';
-
-        html += '<div class="col-span-7 flex items-center gap-2 ' + topPad + ' pb-0.5">' +
-          '<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Semaine ' + weekNum + '</span>' +
-          '<div class="flex-1 h-px bg-slate-100"></div>' +
-        '</div>';
-
-        for (let col = 0; col < 7; col++) {
-          const day = weekStart + col;
-          if (day < 1 || day > daysInMonth) {
-            html += '<div class="min-h-[54px] rounded-2xl bg-slate-50/70"></div>';
-            continue;
-          }
-
-          const dateObj = new Date(state.viewYear, state.viewMonth, day);
-          const iso = toISODate(dateObj);
-          const entry = state.bookings[iso];
-          const isToday = iso === todayISO;
-          const isPast = iso < todayISO;
-
-          let cardCls = 'bg-emerald-50/80 border-emerald-200/90 text-emerald-950 hover:bg-emerald-100';
-          let dotCls = 'bg-emerald-500';
-          let subLabel = 'Libre';
-
-          if (!entry) {
-            if (!isPast) freeCount++;
-          } else if (entry.status === 'option') {
-            if (!isPast) optionCount++;
-            cardCls = 'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100';
-            dotCls = 'bg-amber-500';
-            subLabel = isAdminRole() ? (entry.farrier || 'À valider').split(' ')[0] : 'À valider';
-          } else if (entry.status === 'confirmed') {
-            if (!isPast) confirmedCount++;
-            cardCls = 'bg-rose-50 border-rose-300 text-rose-950 hover:bg-rose-100';
-            dotCls = 'bg-rose-500';
-            subLabel = isAdminRole() ? (entry.farrier || 'Réservé').split(' ')[0] : 'Réservé';
-          } else if (isPartialRest(entry)) {
-            cardCls = 'bg-sky-50 border-sky-300 text-sky-950 hover:bg-sky-100';
-            dotCls = 'bg-sky-500';
-            subLabel = formatTimeCompact(entry.availFrom) + '-' + formatTimeCompact(entry.availTo);
-          } else if (entry.status === 'rest') {
-            cardCls = 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200';
-            dotCls = 'bg-slate-400';
-            subLabel = 'Indispo';
-          }
-
-          // Jours passés : grisés et barrés
-          if (isPast) {
-            cardCls = 'bg-slate-100/90 border-slate-200/80 text-slate-400 opacity-75';
-            dotCls = 'bg-slate-300';
-          }
-
-          const ringCls = isToday ? 'ring-2 ring-slate-900 ring-offset-1' : '';
-          const strikeTextCls = isPast ? 'line-through decoration-slate-400' : '';
-          const diagonalSlash = isPast
-            ? '<span class="pointer-events-none absolute inset-0 flex items-center justify-center"><span class="w-[120%] h-[1.5px] bg-slate-300/85 -rotate-45 block"></span></span>'
-            : '';
-
-          html += '<button type="button" data-date="' + iso + '" class="day-cell relative overflow-hidden min-h-[54px] rounded-2xl border p-1.5 flex flex-col items-center justify-between transition active:scale-95 ' + cardCls + ' ' + ringCls + '">' +
-            diagonalSlash +
-            '<span class="text-xs font-extrabold leading-none ' + strikeTextCls + '">' + day + '</span>' +
-            '<span class="w-1.5 h-1.5 rounded-full ' + dotCls + '"></span>' +
-            '<span class="text-[9px] font-bold truncate w-full text-center leading-tight ' + strikeTextCls + '">' + escapeHTML(subLabel) + '</span>' +
-          '</button>';
-        }
+      for (let d = 1; d <= lastDayOfMonth.getDate(); d++) {
+        const iso = toISODate(new Date(state.viewYear, state.viewMonth, d));
+        const entry = state.bookings[iso];
+        if (!entry) freeCount++;
+        else if (entry.status === 'option') optionCount++;
+        else if (entry.status === 'confirmed') confirmedCount++;
       }
 
-      grid.innerHTML = html;
+      const elFree = document.getElementById('stat-free-count');
+      const elOpt = document.getElementById('stat-option-count');
+      const elConf = document.getElementById('stat-confirmed-count');
+      if (elFree) elFree.textContent = String(freeCount);
+      if (elOpt) elOpt.textContent = String(optionCount);
+      if (elConf) elConf.textContent = String(confirmedCount);
 
-      document.getElementById('stat-free-count').textContent = String(freeCount);
-      document.getElementById('stat-option-count').textContent = String(optionCount);
-      document.getElementById('stat-confirmed-count').textContent = String(confirmedCount);
+      const htmlParts = [];
+      for (let i = 0; i < totalDays; i++) {
+        const curDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const iso = toISODate(curDate);
+        const inCurrentMonth = curDate.getMonth() === state.viewMonth;
+        const isPast = iso < todayISO;
+        const isToday = iso === todayISO;
+        const entry = state.bookings[iso];
 
-      renderUpcomingList();
+        // En-tête de semaine ISO chaque lundi
+        if (i % 7 === 0) {
+          const weekNum = getISOWeekNumber(curDate);
+          htmlParts.push(
+            '<div class="col-span-7 flex items-center gap-2 pt-1.5 pb-0.5">' +
+              '<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Semaine ' + weekNum + '</span>' +
+              '<div class="flex-1 h-px bg-slate-100"></div>' +
+            '</div>'
+          );
+        }
+
+        let cellClasses = 'day-cell relative min-h-[58px] rounded-2xl border p-1.5 flex flex-col justify-between text-left transition active:scale-95 ';
+        let dayNumClasses = 'text-xs font-extrabold ';
+        let badgeText = '';
+        let badgeClasses = 'text-[9px] font-extrabold leading-tight truncate ';
+
+        if (!inCurrentMonth) {
+          cellClasses += 'opacity-40 ';
+        }
+
+        if (isPast) {
+          cellClasses += 'bg-slate-100/80 border-slate-200/70 text-slate-400 opacity-65 ';
+          dayNumClasses += 'line-through text-slate-400 ';
+          if (entry) {
+            badgeText = entry.status === 'confirmed' ? 'Réservé' : (entry.status === 'option' ? 'À valider' : 'Indispo');
+          } else {
+            badgeText = 'Passé';
+          }
+          badgeClasses += 'text-slate-400';
+        } else if (!entry) {
+          cellClasses += 'bg-emerald-50/90 hover:bg-emerald-100/80 border-emerald-200/90 text-emerald-950 ';
+          dayNumClasses += 'text-emerald-950 ';
+          badgeText = 'Libre';
+          badgeClasses += 'text-emerald-700';
+        } else if (entry.status === 'option') {
+          cellClasses += 'bg-amber-50 hover:bg-amber-100/80 border-amber-300 text-amber-950 ';
+          dayNumClasses += 'text-amber-950 ';
+          badgeText = 'À valider';
+          badgeClasses += 'text-amber-700';
+        } else if (entry.status === 'confirmed') {
+          cellClasses += 'bg-rose-50 hover:bg-rose-100/80 border-rose-300 text-rose-950 ';
+          dayNumClasses += 'text-rose-950 ';
+          badgeText = 'Réservé';
+          badgeClasses += 'text-rose-700';
+        } else {
+          cellClasses += 'bg-slate-100 hover:bg-slate-200/70 border-slate-300/90 text-slate-700 ';
+          dayNumClasses += 'text-slate-700 ';
+          if (isPartialRest(entry)) {
+            badgeText = formatTimeCompact(entry.availFrom) + '-' + formatTimeCompact(entry.availTo);
+            badgeClasses += 'text-amber-700';
+          } else {
+            badgeText = 'Indispo';
+            badgeClasses += 'text-slate-500';
+          }
+        }
+
+        if (isToday) {
+          cellClasses += 'ring-2 ring-amber-400 ring-offset-1 ';
+        }
+
+        htmlParts.push(
+          '<button type="button" data-date="' + iso + '" class="' + cellClasses + '">' +
+            '<span class="' + dayNumClasses + '">' + curDate.getDate() + '</span>' +
+            '<span class="' + badgeClasses + '">' + escapeHTML(badgeText) + '</span>' +
+          '</button>'
+        );
+      }
+
+      grid.innerHTML = htmlParts.join('');
+      renderUpcomingList(todayISO);
     }
 
-    function renderUpcomingList() {
+    function renderUpcomingList(todayISO) {
       const container = document.getElementById('upcoming-list');
       if (!container) return;
 
-      const todayISO = toISODate(new Date());
-      const keys = Object.keys(state.bookings)
+      const upcomingDates = Object.keys(state.bookings)
         .filter(function (iso) { return iso >= todayISO; })
         .sort()
-        .slice(0, 6);
+        .slice(0, 8);
 
-      if (keys.length === 0) {
+      if (upcomingDates.length === 0) {
         container.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">Aucune journée planifiée à venir.</p>';
         return;
       }
 
+      const admin = isAdminRole();
       const conf = getCurrentConfrere();
-      container.innerHTML = keys.map(function (iso) {
-        const entry = state.bookings[iso];
-        const isOwn = Boolean(conf && entry.confrereId && entry.confrereId === conf.id);
-        const canSeeDetails = isAdminRole() || isOwn;
-        const partial = isPartialRest(entry);
 
-        let badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">Réservé</span>';
+      container.innerHTML = upcomingDates.map(function (iso) {
+        const entry = state.bookings[iso];
+        const isOwnConfrere = Boolean(conf && entry.confrereId === conf.id);
+        const canSeeDetails = admin || isOwnConfrere;
+
+        let pillText = 'Réservé';
+        let pillCls = 'bg-rose-100 text-rose-800';
         if (entry.status === 'option') {
-          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">Réservation à valider</span>';
-        } else if (partial) {
-          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800">' + escapeHTML(formatTimeCompact(entry.availFrom) + ' - ' + formatTimeCompact(entry.availTo)) + '</span>';
+          pillText = 'Résa à valider';
+          pillCls = 'bg-amber-100 text-amber-800';
         } else if (entry.status === 'rest') {
-          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">Indispo</span>';
+          if (isPartialRest(entry)) {
+            pillText = 'Dispo ' + formatTimeCompact(entry.availFrom) + ' - ' + formatTimeCompact(entry.availTo);
+            pillCls = 'bg-amber-100 text-amber-800';
+          } else {
+            pillText = 'Indisponible';
+            pillCls = 'bg-slate-200 text-slate-700';
+          }
         }
 
-        const titleText = partial
-          ? ('Dispo de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo))
-          : (canSeeDetails
-              ? escapeHTML(entry.farrier || 'Journée bloquée')
-              : (entry.status === 'rest' ? 'Emma indisponible' : 'Journée réservée'));
+        let subLine = '';
+        if (entry.status === 'rest') {
+          subLine = isPartialRest(entry)
+            ? ('Créneau ouvert : de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo))
+            : 'Emma indisponible sur cette journée';
+        } else if (canSeeDetails) {
+          subLine = escapeHTML(entry.farrier || '') +
+            (isOwnConfrere && !admin ? ' (Ma demande)' : '') +
+            ' • ' + escapeHTML(entry.slot || 'Journée complète') +
+            (entry.location ? ' • ' + escapeHTML(entry.location) : '');
+        } else {
+          subLine = (entry.slot ? escapeHTML(entry.slot) + ' • ' : '') + 'Détails confidentiels';
+        }
 
-        const subText = partial
-          ? escapeHTML(entry.notes || 'Disponibilité partielle')
-          : (canSeeDetails
-              ? escapeHTML((entry.slot || 'Journée complète') + (entry.location ? ' • ' + entry.location : ''))
-              : 'Détails masqués (réservé par un confrère)');
-
-        return '<button type="button" data-date="' + iso + '" class="day-cell w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex items-center justify-between gap-2 transition">' +
+        return '<button type="button" data-date="' + iso + '" class="day-cell w-full p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-between gap-2.5 text-left transition">' +
           '<div class="min-w-0">' +
             '<div class="text-xs font-extrabold text-slate-900 capitalize">' + escapeHTML(formatShortDateFR(iso)) + '</div>' +
-            '<div class="text-xs font-semibold text-slate-700 truncate mt-0.5">' + titleText + '</div>' +
-            '<div class="text-[11px] text-slate-500 truncate">' + subText + '</div>' +
+            '<div class="text-[11px] text-slate-500 truncate mt-0.5">' + subLine + '</div>' +
           '</div>' +
-          '<div class="shrink-0">' + badge + '</div>' +
+          '<span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-extrabold ' + pillCls + '">' + escapeHTML(pillText) + '</span>' +
         '</button>';
       }).join('');
     }
 
-    // --- MODALE JOURNÉE ---
     function openDayModal(isoStr) {
       state.selectedDate = isoStr;
       const entry = state.bookings[isoStr];
       const todayISO = toISODate(new Date());
       const isPast = isoStr < todayISO;
-      const partial = isPartialRest(entry);
+      const admin = isAdminRole();
+      const conf = getCurrentConfrere();
 
+      const modal = document.getElementById('modal-day');
       const badge = document.getElementById('modal-day-badge');
       const title = document.getElementById('modal-day-title');
 
       const visitorBox = document.getElementById('day-visitor-box');
+      const visitorMsg = document.getElementById('day-visitor-status-msg');
+      const btnGoLogin = document.getElementById('btn-day-go-login');
+      const btnPartialBook = document.getElementById('btn-confrere-book-partial');
+
       const detailBox = document.getElementById('day-detail-box');
-      const form = document.getElementById('day-booking-form');
+      const contactActions = document.getElementById('detail-contact-actions');
+      const emmaActions = document.getElementById('detail-emma-actions');
+      const confrereActions = document.getElementById('detail-confrere-actions');
+
+      const bookingForm = document.getElementById('day-booking-form');
       const smsFollowup = document.getElementById('confrere-sms-followup');
-      const loginBtn = document.getElementById('btn-day-go-login');
-      const partialBookBtn = document.getElementById('btn-confrere-book-partial');
-
-      visitorBox.classList.add('hidden');
-      detailBox.classList.add('hidden');
-      form.classList.add('hidden');
-      smsFollowup.classList.add('hidden');
-      loginBtn.classList.add('hidden');
-      partialBookBtn.classList.add('hidden');
-
-      // Nettoyage préventif des champs sensibles dans le DOM
-      document.getElementById('detail-farrier').textContent = '';
-      document.getElementById('detail-slot').textContent = '';
-      document.getElementById('detail-location').textContent = '';
-      document.getElementById('detail-work').textContent = '';
-      document.getElementById('detail-notes').textContent = '';
 
       title.textContent = formatLongDateFR(isoStr);
 
-      if (!entry) {
-        badge.textContent = isPast ? 'Journée passée' : 'Journée libre';
-        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-1.5 ' +
-          (isPast ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800');
-      } else if (entry.status === 'option') {
-        badge.textContent = 'Réservation à valider';
-        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
-      } else if (entry.status === 'confirmed') {
-        badge.textContent = 'Réservé';
-        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 mb-1.5';
-      } else if (partial) {
-        badge.textContent = 'Dispo ' + formatTimeCompact(entry.availFrom) + ' - ' + formatTimeCompact(entry.availTo);
-        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 mb-1.5';
-      } else {
-        badge.textContent = 'Indisponible';
-        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700 mb-1.5';
-      }
+      visitorBox.classList.add('hidden');
+      btnGoLogin.classList.add('hidden');
+      btnPartialBook.classList.add('hidden');
+      detailBox.classList.add('hidden');
+      contactActions.classList.add('hidden');
+      emmaActions.classList.add('hidden');
+      confrereActions.classList.add('hidden');
+      bookingForm.classList.add('hidden');
+      smsFollowup.classList.add('hidden');
 
-      const conf = getCurrentConfrere();
-      const isOwn = Boolean(conf && entry && entry.confrereId && entry.confrereId === conf.id);
-
-      if (state.role === 'visitor') {
-        visitorBox.classList.remove('hidden');
-        if (isPast) {
-          document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est déjà passée.';
-        } else if (!entry) {
-          document.getElementById('day-visitor-status-msg').textContent = 'Emma est disponible sur cette journée. Connectez-vous avec votre compte confrère (accès sur invitation) pour demander un renfort.';
-          loginBtn.classList.remove('hidden');
-        } else if (partial) {
-          document.getElementById('day-visitor-status-msg').textContent = 'Emma n\'est disponible que de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ' sur cette journée. Connectez-vous avec votre compte confrère pour réserver.';
-          loginBtn.classList.remove('hidden');
+      if (admin) {
+        if (!entry) {
+          badge.textContent = 'Journée libre';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 mb-1.5';
+          openBookingFormForDate(isoStr, null);
         } else {
-          document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est déjà occupée sur le planning d\'Emma. Les informations du confrère et du secteur sont protégées.';
-          loginBtn.classList.remove('hidden');
-        }
-        document.getElementById('modal-day').classList.remove('hidden');
-        return;
-      }
+          if (entry.status === 'confirmed') {
+            badge.textContent = 'Réservé (confirmé)';
+            badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 mb-1.5';
+          } else if (entry.status === 'option') {
+            badge.textContent = 'Réservation à valider';
+            badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
+          } else {
+            badge.textContent = isPartialRest(entry) ? 'Disponibilité partielle' : 'Journée indisponible';
+            badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 mb-1.5';
+          }
 
-      if (entry) {
-        if (isAdminRole() || isOwn) {
           detailBox.classList.remove('hidden');
-          document.getElementById('detail-farrier-label').textContent = entry.status === 'rest' ? 'Statut :' : 'Nom / Prénom :';
-          document.getElementById('detail-farrier').textContent = partial
-            ? 'Disponibilité partielle'
-            : (entry.farrier || '—');
+          document.getElementById('detail-farrier').textContent = entry.farrier || '—';
+          document.getElementById('detail-slot').textContent = entry.slot || 'Journée complète';
+          document.getElementById('detail-location').textContent = entry.location || '—';
+          document.getElementById('detail-work').textContent = entry.horses || '—';
+          document.getElementById('detail-notes').textContent = entry.notes || 'Aucune note particulière.';
 
-          document.getElementById('detail-slot-label').textContent = partial ? 'Horaires dispo :' : 'Créneau :';
-          document.getElementById('detail-slot').textContent = partial
-            ? ('De ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo))
-            : (entry.slot || 'Journée complète');
-
-          const locRow = document.getElementById('detail-location-row');
-          if (entry.location) {
-            locRow.classList.remove('hidden');
-            document.getElementById('detail-location').textContent = entry.location;
-          } else {
-            locRow.classList.add('hidden');
-          }
-
-          const workRow = document.getElementById('detail-work-row');
-          if (entry.horses) {
-            workRow.classList.remove('hidden');
-            document.getElementById('detail-work').textContent = entry.horses;
-          } else {
-            workRow.classList.add('hidden');
-          }
-
-          const notesWrap = document.getElementById('detail-notes-wrap');
-          if (entry.notes) {
-            notesWrap.classList.remove('hidden');
-            document.getElementById('detail-notes').textContent = entry.notes;
-          } else {
-            notesWrap.classList.add('hidden');
-          }
-
-          const contactActions = document.getElementById('detail-contact-actions');
-          if (isAdminRole() && entry.phone && entry.status !== 'rest') {
-            const cleanPhone = entry.phone.replace(/[^\d+]/g, '');
+          if (entry.phone) {
+            const cleanTel = entry.phone.replace(/[^\d+]/g, '');
+            document.getElementById('detail-call-btn').href = 'tel:' + cleanTel;
+            document.getElementById('detail-sms-btn').href = 'sms:' + cleanTel;
             contactActions.classList.remove('hidden');
-            document.getElementById('detail-call-btn').href = 'tel:' + cleanPhone;
-            const smsTxt = encodeURIComponent('Bonjour ' + entry.farrier + ', c\'est Emma. Concernant le renfort du ' + formatShortDateFR(isoStr) + ' : ');
-            document.getElementById('detail-sms-btn').href = 'sms:' + cleanPhone + '?body=' + smsTxt;
-          } else {
-            contactActions.classList.add('hidden');
           }
 
-          document.getElementById('detail-emma-actions').classList.toggle('hidden', !isAdminRole());
-          document.getElementById('btn-confirm-booking').classList.toggle('hidden', entry.status !== 'option');
-
-          const isConfrereOwn = isOwn && !isAdminRole();
-          document.getElementById('detail-confrere-actions').classList.toggle('hidden', !isConfrereOwn);
-          if (isConfrereOwn) {
-            const emmaTel = getEmmaCleanPhone();
-            const smsOwnBody = encodeURIComponent(
-              'Bonjour Emma, c\'est ' + entry.farrier + '. Concernant ma demande de renfort du ' + formatLongDateFR(isoStr) + ' : '
-            );
-            document.getElementById('btn-confrere-detail-sms').href = (emmaTel ? ('sms:' + emmaTel) : 'sms:') + '?body=' + smsOwnBody;
+          emmaActions.classList.remove('hidden');
+          const confirmBtn = document.getElementById('btn-confirm-booking');
+          if (confirmBtn) {
+            if (entry.status === 'option') confirmBtn.classList.remove('hidden');
+            else confirmBtn.classList.add('hidden');
           }
-        } else if (partial) {
-          visitorBox.classList.remove('hidden');
-          document.getElementById('day-visitor-status-msg').textContent = 'Emma est disponible uniquement de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ' sur cette journée.' + (entry.notes ? ' (' + entry.notes + ')' : '');
-          if (!isPast) partialBookBtn.classList.remove('hidden');
-        } else {
-          visitorBox.classList.remove('hidden');
-          document.getElementById('day-visitor-status-msg').textContent = entry.status === 'rest'
-            ? 'Emma est indisponible sur cette journée.'
-            : 'Cette journée est déjà réservée par un autre confrère. Les détails (nom, secteur, horaires, notes) sont masqués et visibles uniquement par Emma.';
         }
+      } else if (state.role === 'confrere') {
+        const isOwn = Boolean(conf && entry && entry.confrereId === conf.id);
 
-        document.getElementById('modal-day').classList.remove('hidden');
-        return;
-      }
+        if (isPast) {
+          badge.textContent = 'Date passée';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700 mb-1.5';
+          visitorBox.classList.remove('hidden');
+          visitorMsg.textContent = 'Cette journée est déjà passée.';
+        } else if (!entry) {
+          badge.textContent = 'Journée libre';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 mb-1.5';
+          openBookingFormForDate(isoStr, null);
+        } else if (isOwn) {
+          badge.textContent = entry.status === 'confirmed' ? 'Ma réservation confirmée' : 'Ma réservation à valider';
+          badge.className = entry.status === 'confirmed'
+            ? 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 mb-1.5'
+            : 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
 
-      if (isPast && !isAdminRole()) {
+          detailBox.classList.remove('hidden');
+          document.getElementById('detail-farrier').textContent = entry.farrier || (conf ? conf.name : '');
+          document.getElementById('detail-slot').textContent = entry.slot || 'Journée complète';
+          document.getElementById('detail-location').textContent = entry.location || '—';
+          document.getElementById('detail-work').textContent = entry.horses || '—';
+          document.getElementById('detail-notes').textContent = entry.notes || 'Aucune note.';
+
+          confrereActions.classList.remove('hidden');
+          const emmaTel = getEmmaCleanPhone();
+          const smsBody = encodeURIComponent(
+            'Bonjour Emma, concernant ma demande de renfort du ' + formatLongDateFR(isoStr) + ' (' + (entry.slot || 'Journée') + ').'
+          );
+          document.getElementById('btn-confrere-detail-sms').href = (emmaTel ? ('sms:' + emmaTel) : 'sms:') + '?body=' + smsBody;
+        } else if (isPartialRest(entry)) {
+          badge.textContent = 'Dispo partielle';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
+          visitorBox.classList.remove('hidden');
+          visitorMsg.textContent = 'Emma est disponible uniquement de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ' sur cette journée.';
+          btnPartialBook.classList.remove('hidden');
+        } else {
+          badge.textContent = entry.status === 'confirmed' ? 'Réservé' : (entry.status === 'option' ? 'Réservation à valider' : 'Indisponible');
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 mb-1.5';
+          visitorBox.classList.remove('hidden');
+          visitorMsg.textContent = 'Cette journée n\'est plus disponible. Les informations détaillées restent confidentielles.';
+        }
+      } else {
+        // Visiteur non connecté
         visitorBox.classList.remove('hidden');
-        document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est passée et ne peut plus être réservée.';
-        document.getElementById('modal-day').classList.remove('hidden');
-        return;
+        if (!isPast) btnGoLogin.classList.remove('hidden');
+
+        if (isPast) {
+          badge.textContent = 'Date passée';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700 mb-1.5';
+          visitorMsg.textContent = 'Cette date est passée.';
+        } else if (!entry) {
+          badge.textContent = 'Journée libre';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 mb-1.5';
+          visitorMsg.textContent = 'Emma est disponible sur cette journée. Connectez-vous avec votre compte confrère invité pour poser une demande de renfort.';
+        } else if (isPartialRest(entry)) {
+          badge.textContent = 'Dispo partielle';
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
+          visitorMsg.textContent = 'Emma est disponible de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + '. Connectez-vous pour réserver ce créneau.';
+        } else {
+          badge.textContent = entry.status === 'confirmed' ? 'Réservé' : (entry.status === 'option' ? 'Réservation à valider' : 'Indisponible');
+          badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800 mb-1.5';
+          visitorMsg.textContent = 'Journée déjà occupée ou bloquée. Les détails restent protégés.';
+        }
       }
 
-      openBookingFormForDate(isoStr, null);
-      document.getElementById('modal-day').classList.remove('hidden');
+      modal.classList.remove('hidden');
     }
 
-    function openBookingFormForDate(isoStr, existingEntry, partialHint) {
-      const form = document.getElementById('day-booking-form');
+    function openBookingFormForDate(isoStr, existingEntry, noteHint) {
       document.getElementById('day-visitor-box').classList.add('hidden');
       document.getElementById('day-detail-box').classList.add('hidden');
+      document.getElementById('confrere-sms-followup').classList.add('hidden');
+
+      const form = document.getElementById('day-booking-form');
       form.classList.remove('hidden');
 
+      const admin = isAdminRole();
+      const conf = getCurrentConfrere();
       const statusGroup = document.getElementById('form-status-group');
       const statusSelect = document.getElementById('form-status');
-      const partialCheck = document.getElementById('form-partial-avail');
-      const availFromInput = document.getElementById('form-avail-from');
-      const availToInput = document.getElementById('form-avail-to');
-      const farrierInput = document.getElementById('form-farrier');
-      const phoneInput = document.getElementById('form-phone');
-      const slotSelect = document.getElementById('form-slot');
-      const locationInput = document.getElementById('form-location');
-      const horsesInput = document.getElementById('form-horses');
-      const notesInput = document.getElementById('form-notes');
       const submitBtn = document.getElementById('btn-submit-booking');
 
-      const admin = isAdminRole();
-      statusGroup.classList.toggle('hidden', !admin);
-
-      if (existingEntry) {
-        statusSelect.value = existingEntry.status || 'option';
-        partialCheck.checked = Boolean(existingEntry.partialAvail);
-        availFromInput.value = existingEntry.availFrom || '08:00';
-        availToInput.value = existingEntry.availTo || '12:00';
-        farrierInput.value = existingEntry.status === 'rest' ? '' : (existingEntry.farrier || '');
-        phoneInput.value = existingEntry.phone || '';
-        slotSelect.value = existingEntry.slot === 'Matin' ? 'Matin' : 'Journée complète';
-        locationInput.value = existingEntry.location || '';
-        horsesInput.value = existingEntry.horses || '';
-        notesInput.value = existingEntry.notes || '';
-        submitBtn.textContent = 'Enregistrer les modifications';
+      if (admin) {
+        statusGroup.classList.remove('hidden');
+        statusSelect.value = existingEntry ? existingEntry.status : 'confirmed';
+        submitBtn.textContent = 'Enregistrer sur le planning';
       } else {
-        statusSelect.value = admin ? 'confirmed' : 'option';
-        partialCheck.checked = false;
-        availFromInput.value = '08:00';
-        availToInput.value = '12:00';
-        const conf = getCurrentConfrere();
-        farrierInput.value = conf ? (conf.name || '') : '';
-        phoneInput.value = conf ? (conf.phone || '') : '';
-        slotSelect.value = 'Journée complète';
-        locationInput.value = conf ? (conf.sector || '') : '';
-        horsesInput.value = '';
-        notesInput.value = partialHint || '';
-        submitBtn.textContent = admin ? 'Enregistrer sur le planning' : 'Envoyer la demande de renfort';
+        statusGroup.classList.add('hidden');
+        statusSelect.value = 'option';
+        submitBtn.textContent = 'Envoyer la demande de renfort';
       }
+
+      document.getElementById('form-partial-avail').checked = Boolean(existingEntry && existingEntry.partialAvail);
+      document.getElementById('form-avail-from').value = (existingEntry && existingEntry.availFrom) || '08:00';
+      document.getElementById('form-avail-to').value = (existingEntry && existingEntry.availTo) || '12:00';
+
+      document.getElementById('form-farrier').value = existingEntry
+        ? (existingEntry.status === 'rest' ? '' : (existingEntry.farrier || ''))
+        : (conf ? conf.name : '');
+      document.getElementById('form-phone').value = existingEntry
+        ? (existingEntry.phone || '')
+        : (conf ? (conf.phone || '') : '');
+      document.getElementById('form-slot').value = (existingEntry && existingEntry.slot === 'Matin')
+        ? 'Matin'
+        : 'Journée complète';
+      document.getElementById('form-location').value = existingEntry
+        ? (existingEntry.location || '')
+        : (conf ? (conf.sector || '') : '');
+      document.getElementById('form-horses').value = existingEntry ? (existingEntry.horses || '') : '';
+      document.getElementById('form-notes').value = existingEntry
+        ? (existingEntry.notes || '')
+        : (noteHint || '');
 
       syncBookingFormFields();
     }
 
     function syncBookingFormFields() {
-      const status = document.getElementById('form-status').value;
-      const isRest = isAdminRole() && status === 'rest';
+      const admin = isAdminRole();
+      const statusVal = document.getElementById('form-status').value;
+      const isRest = admin && statusVal === 'rest';
+
       const restFields = document.getElementById('form-rest-fields');
       const workFields = document.getElementById('form-work-fields');
-      const partialCheck = document.getElementById('form-partial-avail');
       const partialHours = document.getElementById('form-partial-hours');
+      const partialCheck = document.getElementById('form-partial-avail');
       const farrierInput = document.getElementById('form-farrier');
       const locationInput = document.getElementById('form-location');
 
-      restFields.classList.toggle('hidden', !isRest);
-      workFields.classList.toggle('hidden', isRest);
-      partialHours.classList.toggle('hidden', !(isRest && partialCheck.checked));
-
-      farrierInput.required = !isRest;
-      locationInput.required = !isRest;
+      if (isRest) {
+        restFields.classList.remove('hidden');
+        workFields.classList.add('hidden');
+        farrierInput.required = false;
+        locationInput.required = false;
+        if (partialCheck.checked) partialHours.classList.remove('hidden');
+        else partialHours.classList.add('hidden');
+      } else {
+        restFields.classList.add('hidden');
+        workFields.classList.remove('hidden');
+        farrierInput.required = true;
+        locationInput.required = true;
+      }
     }
 
-    // --- RENDU CONFRÈRES (SUR INVITATION SMS) ---
     function renderConfreresView() {
-      const approvedList = document.getElementById('approved-confreres-list');
       const pendingBox = document.getElementById('pending-invites-box');
-      const pendingList = document.getElementById('pending-invites-list');
       const pendingCount = document.getElementById('pending-invites-count');
-      if (!approvedList) return;
+      const pendingList = document.getElementById('pending-invites-list');
+      const approvedList = document.getElementById('approved-confreres-list');
 
-      const unusedInvites = state.invitations.filter(function (inv) { return !inv.used; });
+      const pendingInvites = state.invitations.filter(function (inv) { return !inv.used; });
       if (pendingBox && pendingList && pendingCount) {
-        if (unusedInvites.length > 0) {
+        if (pendingInvites.length > 0) {
           pendingBox.classList.remove('hidden');
-          pendingCount.textContent = String(unusedInvites.length);
-          pendingList.innerHTML = unusedInvites.map(function (inv) {
-            const label = inv.labelName || inv.phone || 'Invitation sans nom';
-            const cleanTel = (inv.phone || '').replace(/[^\d+]/g, '');
-            const url = buildInviteUrl(inv.token);
-            const smsBody = encodeURIComponent(
-              'Bonjour' + (inv.labelName ? ' ' + inv.labelName : '') +
-              ', voici ton lien personnel pour créer ton compte sur mon planning de renfort maréchalerie :' + NL + url
-            );
-            return '<div class="p-3 rounded-2xl bg-white border border-amber-200/80 flex items-center justify-between gap-2">' +
+          pendingCount.textContent = String(pendingInvites.length);
+          pendingList.innerHTML = pendingInvites.map(function (inv) {
+            const label = inv.labelName || 'Confrère invité';
+            const sub = inv.phone ? inv.phone : 'Lien prêt à partager';
+            return '<div class="p-3 rounded-2xl bg-white border border-amber-200 flex items-center justify-between gap-2">' +
               '<div class="min-w-0">' +
                 '<div class="text-xs font-extrabold text-slate-900 truncate">' + escapeHTML(label) + '</div>' +
-                '<div class="text-[11px] text-slate-500 truncate">En attente de création de compte</div>' +
+                '<div class="text-[11px] text-slate-500 truncate">' + escapeHTML(sub) + '</div>' +
               '</div>' +
               '<div class="flex items-center gap-1.5 shrink-0">' +
-                '<a href="' + (cleanTel ? ('sms:' + escapeHTML(cleanTel)) : 'sms:') + '?body=' + smsBody + '" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-[11px]">SMS</a>' +
-                '<button type="button" data-token="' + escapeHTML(inv.token) + '" class="btn-copy-pending-invite px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px]">Lien</button>' +
-                '<button type="button" data-token="' + escapeHTML(inv.token) + '" class="btn-cancel-invite w-7 h-7 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center" title="Annuler">✕</button>' +
+                '<button type="button" data-token="' + escapeHTML(inv.token) + '" class="btn-copy-pending-invite px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">Copier lien</button>' +
+                '<button type="button" data-token="' + escapeHTML(inv.token) + '" class="btn-cancel-invite px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 font-bold text-[11px]" title="Annuler">✕</button>' +
               '</div>' +
             '</div>';
           }).join('');
@@ -1871,34 +1885,88 @@
         }
       }
 
+      if (!approvedList) return;
       if (state.confreres.length === 0) {
-        approvedList.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">Aucun confrère inscrit pour le moment.</p>';
+        approvedList.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">Aucun confrère inscrit pour le moment. Cliquez sur « + Inviter par SMS ».</p>';
         return;
       }
 
       approvedList.innerHTML = state.confreres.map(function (c) {
         const cleanTel = (c.phone || '').replace(/[^\d+]/g, '');
-        return '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">' +
-          '<div class="flex items-center justify-between gap-2">' +
+        return '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">' +
+          '<div class="flex items-start justify-between gap-2">' +
             '<div class="min-w-0">' +
               '<div class="text-sm font-extrabold text-slate-900 truncate">' + escapeHTML(c.name) + '</div>' +
-              '<div class="text-xs text-slate-500 truncate">' + escapeHTML(c.sector || '') + (c.phone ? ' • ' + escapeHTML(c.phone) : '') + '</div>' +
-              '<div class="text-[11px] font-mono text-slate-600 mt-0.5">ID : <strong>' + escapeHTML(c.username) + '</strong> • MDP : <strong>' + escapeHTML(c.password) + '</strong></div>' +
+              '<div class="text-[11px] text-slate-500 truncate">' +
+                (c.phone ? escapeHTML(c.phone) : 'Sans téléphone') +
+                (c.sector ? ' • ' + escapeHTML(c.sector) : '') +
+              '</div>' +
             '</div>' +
-            '<div class="flex items-center gap-1.5 shrink-0">' +
-              (cleanTel ? '<a href="tel:' + escapeHTML(cleanTel) + '" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-xs font-bold" title="Appeler">Tél</a>' : '') +
-              '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-edit-confrere w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold" title="Modifier">✎</button>' +
-              '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-delete-confrere w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-xs font-bold" title="Supprimer">✕</button>' +
-            '</div>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Actif</span>' +
           '</div>' +
-          '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-copy-invite w-full py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition">Copier le rappel des identifiants</button>' +
+          '<div class="flex items-center gap-1.5 pt-1">' +
+            (cleanTel ? '<a href="sms:' + cleanTel + '" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-[11px]">SMS</a>' : '') +
+            '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-copy-invite flex-1 py-2 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px]">Copier accès</button>' +
+            '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-edit-confrere px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px]">Modifier</button>' +
+            '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-delete-confrere px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px]" title="Supprimer">✕</button>' +
+          '</div>' +
         '</div>';
       }).join('');
     }
 
-    // --- OUVERTURE MODALE ACCEPTATION D'INVITATION ---
+    function renderNotificationsUI() {
+      const badge = document.getElementById('notif-badge');
+      const listEl = document.getElementById('notifications-list');
+      const unreadCount = state.notifications.filter(function (n) { return !n.read; }).length;
+
+      if (badge) {
+        if (unreadCount > 0) {
+          badge.textContent = String(unreadCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (!listEl) return;
+      if (state.notifications.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Aucune notification pour le moment.</p>';
+        return;
+      }
+
+      listEl.innerHTML = state.notifications.slice(0, 30).map(function (n) {
+        const d = n.createdAt ? new Date(n.createdAt) : new Date();
+        const timeStr = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        return '<div class="p-3.5 rounded-2xl border ' + (n.read ? 'bg-slate-50 border-slate-200/70' : 'bg-amber-50/80 border-amber-300') + ' space-y-1">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-xs font-extrabold text-slate-900">' + escapeHTML(n.title || 'Notification') + '</span>' +
+            '<span class="text-[10px] font-semibold text-slate-400">' + escapeHTML(timeStr) + '</span>' +
+          '</div>' +
+          '<p class="text-xs text-slate-700 leading-snug">' + escapeHTML(n.body || '') + '</p>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderSettingsUI() {
+      const ntfyInput = document.getElementById('input-ntfy-topic');
+      const phoneInput = document.getElementById('input-emma-phone');
+      const userInput = document.getElementById('input-emma-username');
+      const passInput = document.getElementById('input-emma-password');
+
+      if (ntfyInput && document.activeElement !== ntfyInput) ntfyInput.value = state.settings.ntfyTopic || '';
+      if (phoneInput && document.activeElement !== phoneInput) phoneInput.value = state.settings.emmaPhone || '';
+      if (userInput && document.activeElement !== userInput) userInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
+      if (passInput && document.activeElement !== passInput) passInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
+
+      const diagB = document.getElementById('diag-bookings-count');
+      const diagC = document.getElementById('diag-confreres-count');
+      if (diagB) diagB.textContent = String(Object.keys(state.bookings).length);
+      if (diagC) diagC.textContent = String(state.confreres.length);
+
+      renderRobinAccountsListing();
+    }
+
     function checkAndOpenInviteModal(token) {
-      if (!token) return;
       state.activeInviteToken = token;
       const modal = document.getElementById('modal-accept-invite');
       const invalidBox = document.getElementById('accept-invite-invalid');
@@ -1906,73 +1974,131 @@
       const fb = document.getElementById('accept-invite-feedback');
       if (!modal || !invalidBox || !form) return;
 
-      const foundInvite = state.invitations.find(function (i) { return i.token === token; });
-      const isAlreadyUsed = foundInvite && foundInvite.used;
-      const isMissingWhenSynced = state.firestoreReady && !foundInvite;
+      if (fb) fb.classList.add('hidden');
+      const inv = state.invitations.find(function (i) { return i.token === token; });
 
-      if (isAlreadyUsed || isMissingWhenSynced || token.indexOf('inv_') !== 0) {
+      if (!inv || inv.used) {
         invalidBox.classList.remove('hidden');
         form.classList.add('hidden');
       } else {
         invalidBox.classList.add('hidden');
         form.classList.remove('hidden');
-        if (fb) fb.classList.add('hidden');
-        if (foundInvite) {
-          const nameEl = document.getElementById('accept-inv-name');
-          const phoneEl = document.getElementById('accept-inv-phone');
-          if (nameEl && !nameEl.value && foundInvite.labelName) nameEl.value = foundInvite.labelName;
-          if (phoneEl && !phoneEl.value && foundInvite.phone) phoneEl.value = foundInvite.phone;
-        }
+        const nameEl = document.getElementById('accept-inv-name');
+        const phoneEl = document.getElementById('accept-inv-phone');
+        if (nameEl && inv.labelName && !nameEl.value) nameEl.value = inv.labelName;
+        if (phoneEl && inv.phone && !phoneEl.value) phoneEl.value = inv.phone;
       }
+
       modal.classList.remove('hidden');
     }
 
-    // --- RENDU NOTIFICATIONS & RÉGLAGES ---
-    function renderNotificationsUI() {
-      const badge = document.getElementById('notif-badge');
-      const list = document.getElementById('notifications-list');
-      if (!badge || !list) return;
+    function renderRobinAccountsListing() {
+      const container = document.getElementById('robin-accounts-list');
+      const totalBadge = document.getElementById('robin-accounts-total');
+      if (!container) return;
 
-      const unreadCount = state.notifications.filter(function (n) { return !n.read; }).length;
-      if (unreadCount > 0 && isAdminRole()) {
-        badge.textContent = String(unreadCount);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      if (state.notifications.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Aucune notification.</p>';
+      if (state.role !== 'robin') {
+        container.innerHTML = '';
         return;
       }
 
-      list.innerHTML = state.notifications.map(function (n) {
-        const dt = n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-        return '<div class="p-3.5 rounded-2xl border ' + (n.read ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300') + '">' +
-          '<div class="flex items-center justify-between gap-2 mb-1">' +
-            '<span class="text-xs font-extrabold text-slate-900">' + escapeHTML(n.title) + '</span>' +
-            '<span class="text-[10px] text-slate-400 shrink-0">' + escapeHTML(dt) + '</span>' +
+      const searchInput = document.getElementById('robin-accounts-search');
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      const emmaCreds = getEmmaCreds();
+
+      const allAccounts = [
+        {
+          kind: 'admin',
+          roleLabel: 'Administratrice (Emma)',
+          badgeCls: 'bg-emerald-100 text-emerald-800',
+          name: 'Emma',
+          phone: state.settings.emmaPhone || 'Non renseigné',
+          sector: state.settings.ntfyTopic ? ('Canal ntfy : ' + state.settings.ntfyTopic) : 'Aucun canal ntfy',
+          username: emmaCreds.username,
+          password: emmaCreds.password,
+          meta: 'Compte principal'
+        },
+        {
+          kind: 'dev',
+          roleLabel: 'Développeur (Robin)',
+          badgeCls: 'bg-indigo-100 text-indigo-800',
+          name: 'Robin',
+          phone: '—',
+          sector: 'Maintenance & Export',
+          username: ROBIN_CREDS.username,
+          password: ROBIN_CREDS.password,
+          meta: 'Compte développeur'
+        }
+      ];
+
+      state.confreres.forEach(function (c) {
+        const createdStr = c.createdAt
+          ? new Date(c.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : 'Date inconnue';
+        allAccounts.push({
+          kind: 'confrere',
+          id: c.id,
+          roleLabel: c.isDemo ? 'Confrère (Démo)' : 'Confrère inscrit',
+          badgeCls: c.isDemo ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-800',
+          name: c.name || 'Sans nom',
+          phone: c.phone || 'Non renseigné',
+          sector: c.sector || 'Non renseigné',
+          username: c.username || '',
+          password: c.password || '',
+          meta: 'Inscrit le ' + createdStr + (c.inviteToken ? ' • Token: ' + c.inviteToken : '')
+        });
+      });
+
+      const filtered = query
+        ? allAccounts.filter(function (acc) {
+            const hay = [acc.name, acc.roleLabel, acc.phone, acc.sector, acc.username, acc.password, acc.meta]
+              .join(' ')
+              .toLowerCase();
+            return hay.indexOf(query) !== -1;
+          })
+        : allAccounts;
+
+      if (totalBadge) {
+        totalBadge.textContent = filtered.length + ' / ' + allAccounts.length + ' comptes';
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">Aucun compte ne correspond à cette recherche.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (acc) {
+        const copyPayload = acc.name + ' (' + acc.roleLabel + ')' + NL +
+          'Identifiant : ' + acc.username + NL +
+          'Mot de passe : ' + acc.password;
+
+        const actionButtons = acc.kind === 'confrere'
+          ? '<div class="flex items-center gap-1.5 pt-1">' +
+              '<button type="button" data-creds="' + escapeHTML(copyPayload) + '" class="btn-copy-raw-creds flex-1 py-2 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px] transition">Copier ID / MDP</button>' +
+              '<button type="button" data-id="' + escapeHTML(acc.id) + '" class="btn-edit-confrere px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px]" title="Modifier">Modifier</button>' +
+              '<button type="button" data-id="' + escapeHTML(acc.id) + '" class="btn-delete-confrere px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px]" title="Supprimer">✕</button>' +
+            '</div>'
+          : '<div class="pt-1">' +
+              '<button type="button" data-creds="' + escapeHTML(copyPayload) + '" class="btn-copy-raw-creds w-full py-2 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px] transition">Copier ID / MDP</button>' +
+            '</div>';
+
+        return '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-sm font-extrabold text-slate-900 truncate">' + escapeHTML(acc.name) + '</span>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + acc.badgeCls + '">' + escapeHTML(acc.roleLabel) + '</span>' +
           '</div>' +
-          '<p class="text-xs text-slate-700 leading-relaxed">' + escapeHTML(n.body) + '</p>' +
+          '<div class="grid grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-[11px]">' +
+            '<div class="truncate"><span class="text-slate-400">ID:</span> <strong class="text-amber-300 select-all">' + escapeHTML(acc.username) + '</strong></div>' +
+            '<div class="truncate"><span class="text-slate-400">MDP:</span> <strong class="text-emerald-300 select-all">' + escapeHTML(acc.password) + '</strong></div>' +
+          '</div>' +
+          '<div class="text-[11px] text-slate-600 space-y-0.5">' +
+            '<div><span class="font-semibold text-slate-500">Téléphone :</span> ' + escapeHTML(acc.phone) + '</div>' +
+            '<div><span class="font-semibold text-slate-500">Info / Secteur :</span> ' + escapeHTML(acc.sector) + '</div>' +
+            '<div class="text-[10px] text-slate-400 pt-0.5">' + escapeHTML(acc.meta) + '</div>' +
+          '</div>' +
+          actionButtons +
         '</div>';
       }).join('');
-    }
-
-    function renderSettingsUI() {
-      const topicInput = document.getElementById('input-ntfy-topic');
-      if (topicInput) topicInput.value = state.settings.ntfyTopic || '';
-
-      const emmaPhoneInput = document.getElementById('input-emma-phone');
-      const emmaUserInput = document.getElementById('input-emma-username');
-      const emmaPassInput = document.getElementById('input-emma-password');
-      if (emmaPhoneInput) emmaPhoneInput.value = state.settings.emmaPhone || '';
-      if (emmaUserInput) emmaUserInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
-      if (emmaPassInput) emmaPassInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
-
-      const diagB = document.getElementById('diag-bookings-count');
-      const diagC = document.getElementById('diag-confreres-count');
-      if (diagB) diagB.textContent = String(Object.keys(state.bookings).length);
-      if (diagC) diagC.textContent = String(state.confreres.length);
     }
 
     function refreshAllViews() {
@@ -2090,7 +2216,15 @@
           removeConfrere(delConfBtn.getAttribute('data-id'));
           showToast('Compte confrère supprimé.');
         }
+
+        const copyRawCredsBtn = e.target.closest('.btn-copy-raw-creds');
+        if (copyRawCredsBtn && state.role === 'robin') {
+          const credsText = copyRawCredsBtn.getAttribute('data-creds') || '';
+          copyTextToClipboard(credsText, 'Identifiant et mot de passe copiés !');
+        }
       });
+
+      onById('robin-accounts-search', 'input', renderRobinAccountsListing);
 
       document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
