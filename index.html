@@ -103,7 +103,6 @@
         </button>
         <button type="button" data-tab="confreres" class="nav-tab-btn relative py-2 rounded-xl text-slate-600 font-bold text-xs transition">
           <span>Confrères</span>
-          <span id="nav-pending-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">0</span>
         </button>
         <button type="button" data-tab="settings" class="nav-tab-btn py-2 rounded-xl text-slate-600 font-bold text-xs transition">
           Réglages
@@ -121,10 +120,10 @@
         <div id="visitor-info-card" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p id="visitor-card-title" class="text-xs font-extrabold text-slate-900">Besoin d'Emma en renfort ?</p>
-            <p id="visitor-card-sub" class="text-[11px] text-slate-500 leading-snug mt-0.5">Connectez-vous ou créez un compte confrère pour réserver un jour libre.</p>
+            <p id="visitor-card-sub" class="text-[11px] text-slate-500 leading-snug mt-0.5">Accès confrère sur invitation uniquement. Connectez-vous pour réserver un jour libre.</p>
           </div>
           <button id="btn-quick-account" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm transition">
-            Compte confrère
+            Se connecter
           </button>
         </div>
 
@@ -207,30 +206,21 @@
         </div>
       </section>
 
-      <!-- VUE 2 : CONFRÈRES & VALIDATIONS (EMMA & ROBIN) -->
+      <!-- VUE 2 : CONFRÈRES SUR INVITATION (EMMA & ROBIN) -->
       <section id="view-confreres" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">Confrères &amp; Validations</h2>
-            <p class="text-xs text-slate-500">Validez les inscriptions et gérez les accès confrères.</p>
+            <h2 class="text-base font-extrabold text-slate-900">Confrères (Sur invitation)</h2>
+            <p class="text-xs text-slate-500">Créez les comptes invités et partagez leurs identifiants.</p>
           </div>
           <button id="btn-emma-add-confrere" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-sm">
-            + Nouveau
+            + Inviter
           </button>
         </div>
 
-        <!-- Demandes en attente -->
-        <div class="bg-amber-50/90 rounded-2xl border border-amber-200 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">En attente de validation</h3>
-            <span id="pending-count-pill" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-extrabold">0</span>
-          </div>
-          <div id="pending-confreres-list" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Confrères validés -->
+        <!-- Liste des confrères invités -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3 shadow-sm">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Confrères validés</h3>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Confrères invités</h3>
           <div id="approved-confreres-list" class="space-y-2.5"></div>
         </div>
       </section>
@@ -309,32 +299,30 @@
           <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-day">✕</button>
         </div>
 
-        <!-- Vue Visiteur non connecté -->
+        <!-- Vue Visiteur non connecté / info créneau partiel -->
         <div id="day-visitor-box" class="hidden space-y-3.5">
           <div id="day-visitor-status-msg" class="p-4 rounded-2xl bg-slate-100 text-slate-700 text-sm leading-relaxed"></div>
-          <div class="grid grid-cols-2 gap-3">
-            <button id="btn-day-go-login" type="button" class="py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">Se connecter</button>
-            <button id="btn-day-go-register" type="button" class="py-3.5 rounded-2xl bg-amber-500 text-slate-950 font-bold text-sm">Créer un compte</button>
-          </div>
+          <button id="btn-day-go-login" type="button" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">Se connecter</button>
+          <button id="btn-confrere-book-partial" type="button" class="hidden w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-sm">Demander Emma sur ce créneau</button>
         </div>
 
         <!-- Vue Détails (Emma / Robin ou Confrère propriétaire) -->
         <div id="day-detail-box" class="hidden space-y-3.5">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-sm">
             <div class="flex justify-between gap-2">
-              <span class="text-slate-500">Maréchal :</span>
+              <span id="detail-farrier-label" class="text-slate-500">Nom / Prénom :</span>
               <span id="detail-farrier" class="font-extrabold text-slate-900 text-right"></span>
             </div>
             <div class="flex justify-between gap-2">
-              <span class="text-slate-500">Créneau :</span>
+              <span id="detail-slot-label" class="text-slate-500">Créneau :</span>
               <span id="detail-slot" class="font-bold text-slate-800 text-right"></span>
             </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-500">Lieu / Écurie :</span>
+            <div id="detail-location-row" class="flex justify-between gap-2">
+              <span class="text-slate-500">Secteur de la tournée :</span>
               <span id="detail-location" class="font-bold text-slate-800 text-right"></span>
             </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-500">Tournée :</span>
+            <div id="detail-work-row" class="flex justify-between gap-2">
+              <span class="text-slate-500">Nb chevaux :</span>
               <span id="detail-work" class="font-bold text-slate-800 text-right"></span>
             </div>
             <div id="detail-notes-wrap" class="pt-2 border-t border-slate-200">
@@ -383,14 +371,32 @@
             <select id="form-status" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold">
               <option value="option">En option (à confirmer)</option>
               <option value="confirmed">Confirmé (réservé)</option>
-              <option value="rest">Indisponible / Journée bloquée</option>
+              <option value="rest">Indisponible / Dispo partielle</option>
             </select>
+          </div>
+
+          <!-- Options spécifiques journée indisponible / dispo partielle -->
+          <div id="form-rest-fields" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="form-partial-avail" type="checkbox" class="w-4 h-4 rounded accent-slate-900" />
+              <span class="text-xs font-bold text-slate-800">Disponible uniquement sur un créneau horaire</span>
+            </label>
+            <div id="form-partial-hours" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label for="form-avail-from" class="block text-xs font-bold text-slate-700 mb-1">De</label>
+                <input id="form-avail-from" type="time" value="08:00" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900" />
+              </div>
+              <div>
+                <label for="form-avail-to" class="block text-xs font-bold text-slate-700 mb-1">À</label>
+                <input id="form-avail-to" type="time" value="12:00" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900" />
+              </div>
+            </div>
           </div>
 
           <div id="form-work-fields" class="space-y-3">
             <div>
-              <label for="form-farrier" class="block text-xs font-bold text-slate-700 mb-1">Confrère maréchal / Structure *</label>
-              <input id="form-farrier" type="text" required placeholder="Ex: Julien Moreau — Maréchalerie" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+              <label for="form-farrier" class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom *</label>
+              <input id="form-farrier" type="text" required placeholder="Ex: Julien Moreau" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -403,14 +409,13 @@
                 <select id="form-slot" class="w-full py-3 px-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold">
                   <option value="Journée complète">Journée complète</option>
                   <option value="Matin">Matin</option>
-                  <option value="Après-midi">Après-midi</option>
                 </select>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label for="form-location" class="block text-xs font-bold text-slate-700 mb-1">Lieu / Secteur *</label>
+                <label for="form-location" class="block text-xs font-bold text-slate-700 mb-1">Secteur de la tournée *</label>
                 <input id="form-location" type="text" required placeholder="Ex: Chantilly" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
               </div>
               <div>
@@ -418,22 +423,11 @@
                 <input id="form-horses" type="text" placeholder="Ex: 6 chevaux" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
               </div>
             </div>
-
-            <div>
-              <label for="form-service" class="block text-xs font-bold text-slate-700 mb-1">Type de travail</label>
-              <select id="form-service" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold">
-                <option value="Ferrure classique & parage">Ferrure classique &amp; parage</option>
-                <option value="Tournée parage">Tournée parage</option>
-                <option value="Ferrure sport / concours">Ferrure sport / concours</option>
-                <option value="Orthopédie / pathologie">Orthopédie / pathologie</option>
-                <option value="Renfort tournée mixte">Renfort tournée mixte</option>
-              </select>
-            </div>
           </div>
 
           <div>
             <label for="form-notes" class="block text-xs font-bold text-slate-700 mb-1">Notes / Détails</label>
-            <textarea id="form-notes" rows="2" placeholder="Horaire RDV, accès écurie..." class="w-full p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium"></textarea>
+            <textarea id="form-notes" rows="2" placeholder="Heure et lieu de RDV" class="w-full p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium"></textarea>
           </div>
 
           <button id="btn-submit-booking" type="submit" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-sm">
@@ -452,18 +446,16 @@
       </div>
     </div>
 
-    <!-- ================= MODALE 2 : CONNEXION / INSCRIPTION CONFRÈRE ================= -->
+    <!-- ================= MODALE 2 : CONNEXION (SUR INVITATION) ================= -->
     <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 max-h-[92vh] overflow-y-auto animate-sheet space-y-4 shadow-2xl">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="text-lg font-extrabold text-slate-900">Accès Planning</h3>
+          <h3 class="text-lg font-extrabold text-slate-900">Connexion</h3>
           <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-auth">✕</button>
         </div>
 
-        <!-- Onglets Connexion / Inscription Confrère -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
-          <button id="tab-auth-login" type="button" class="py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-sm">Se connecter</button>
-          <button id="tab-auth-register" type="button" class="py-2.5 rounded-xl text-slate-600 font-bold text-xs">Inscription Confrère</button>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          Les accès confrères se font <strong>uniquement sur invitation</strong>. Demandez vos identifiants directement à Emma.
         </div>
 
         <!-- Formulaire Connexion -->
@@ -478,74 +470,34 @@
           </div>
           <div id="login-feedback" class="hidden p-3.5 rounded-2xl text-xs font-semibold"></div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">
-            Connexion
-          </button>
-        </form>
-
-        <!-- Formulaire Inscription Confrère -->
-        <form id="form-register-confrere" class="hidden space-y-3">
-          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-            <strong>Information :</strong> après votre inscription, <strong>Emma devra valider votre compte</strong> avant que vous puissiez réserver des journées.
-          </div>
-
-          <div>
-            <label for="reg-name" class="block text-xs font-bold text-slate-700 mb-1">Nom &amp; Prénom / Structure *</label>
-            <input id="reg-name" type="text" required placeholder="Ex: Marc Lefèvre — Maréchalerie" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="reg-phone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone *</label>
-              <input id="reg-phone" type="tel" required placeholder="06 00 00 00 00" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
-            </div>
-            <div>
-              <label for="reg-sector" class="block text-xs font-bold text-slate-700 mb-1">Secteur *</label>
-              <input id="reg-sector" type="text" required placeholder="Ex: Senlis" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="reg-username" class="block text-xs font-bold text-slate-700 mb-1">Identifiant *</label>
-              <input id="reg-username" type="text" required placeholder="ex: marc.lefevre" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
-            </div>
-            <div>
-              <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe *</label>
-              <input id="reg-password" type="text" required placeholder="Mot de passe" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
-            </div>
-          </div>
-
-          <div id="register-feedback" class="hidden p-3.5 rounded-2xl text-xs font-semibold leading-relaxed"></div>
-
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
-            Demander la création de mon compte
+            Se connecter
           </button>
         </form>
       </div>
     </div>
 
-    <!-- ================= MODALE 3 : AJOUT / ÉDITION CONFRÈRE PAR EMMA ================= -->
+    <!-- ================= MODALE 3 : INVITER / ÉDITER UN CONFRÈRE ================= -->
     <div id="modal-emma-confrere" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 pb-7 animate-sheet space-y-4 shadow-2xl">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 id="modal-emma-confrere-title" class="text-lg font-extrabold text-slate-900">Ajouter un confrère validé</h3>
+          <h3 id="modal-emma-confrere-title" class="text-lg font-extrabold text-slate-900">Inviter un confrère</h3>
           <button type="button" class="btn-close-modal w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center" data-target="modal-emma-confrere">✕</button>
         </div>
 
         <form id="form-emma-confrere" class="space-y-3">
           <input type="hidden" id="emma-conf-id" />
           <div>
-            <label for="emma-conf-name" class="block text-xs font-bold text-slate-700 mb-1">Nom / Structure *</label>
-            <input id="emma-conf-name" type="text" required class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+            <label for="emma-conf-name" class="block text-xs font-bold text-slate-700 mb-1">Nom / Prénom *</label>
+            <input id="emma-conf-name" type="text" required placeholder="Ex: Julien Moreau" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="emma-conf-phone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone</label>
-              <input id="emma-conf-phone" type="tel" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+              <input id="emma-conf-phone" type="tel" placeholder="06 00 00 00 00" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
             </div>
             <div>
-              <label for="emma-conf-sector" class="block text-xs font-bold text-slate-700 mb-1">Secteur</label>
-              <input id="emma-conf-sector" type="text" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
+              <label for="emma-conf-sector" class="block text-xs font-bold text-slate-700 mb-1">Secteur de la tournée</label>
+              <input id="emma-conf-sector" type="text" placeholder="Ex: Chantilly" class="w-full py-3 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-medium" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
@@ -559,7 +511,7 @@
             </div>
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm">
-            Enregistrer le compte confrère
+            Enregistrer l'invitation
           </button>
         </form>
       </div>
@@ -667,6 +619,28 @@
       });
     }
 
+    // Calcul du numéro de semaine ISO-8601 (ex: Semaine 51, 52, 53)
+    function getISOWeekNumber(dateObj) {
+      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    // Format compact d'une heure HH:MM -> ex: 8h ou 8h30
+    function formatTimeCompact(hhmm) {
+      if (!hhmm || hhmm.indexOf(':') === -1) return hhmm || '';
+      const parts = hhmm.split(':');
+      const h = parseInt(parts[0], 10);
+      const m = parts[1];
+      return m === '00' ? (h + 'h') : (h + 'h' + m);
+    }
+
+    function isPartialRest(entry) {
+      return Boolean(entry && entry.status === 'rest' && entry.partialAvail && entry.availFrom && entry.availTo);
+    }
+
     function isAdminRole() {
       return state.role === 'emma' || state.role === 'robin';
     }
@@ -674,7 +648,7 @@
     function getCurrentConfrere() {
       if (state.role !== 'confrere' || !state.confrereId) return null;
       return state.confreres.find(function (c) {
-        return c.id === state.confrereId && c.status === 'approved';
+        return c.id === state.confrereId;
       }) || null;
     }
 
@@ -783,7 +757,7 @@
       state.confreres = [
         {
           id: 'conf_demo_1',
-          name: 'Julien Moreau — Maréchalerie',
+          name: 'Julien Moreau',
           phone: '06 14 28 39 40',
           sector: 'Chantilly / Sud Oise',
           username: 'julien',
@@ -791,69 +765,48 @@
           status: 'approved',
           isDemo: true,
           createdAt: Date.now() - 86400000 * 3
-        },
-        {
-          id: 'conf_demo_2',
-          name: 'Thomas Bernard — Fer & Sabot',
-          phone: '06 72 81 90 11',
-          sector: 'Compiègne',
-          username: 'thomas',
-          password: '123',
-          status: 'pending',
-          isDemo: true,
-          createdAt: Date.now() - 3600000
         }
       ];
 
       const demoBookings = {};
       demoBookings[toISODate(d1)] = {
         status: 'confirmed',
-        farrier: 'Julien Moreau — Maréchalerie',
+        farrier: 'Julien Moreau',
         phone: '06 14 28 39 40',
         slot: 'Journée complète',
-        location: 'Écuries de Lamorlaye',
+        location: 'Lamorlaye / Chantilly',
         horses: '7 chevaux',
-        service: 'Ferrure classique & parage',
-        notes: 'RDV 8h00 devant la forge mobile.',
+        notes: '8h00 devant les écuries principales.',
         confrereId: 'conf_demo_1',
         isDemo: true
       };
       demoBookings[toISODate(d2)] = {
         status: 'option',
-        farrier: 'Julien Moreau — Maréchalerie',
+        farrier: 'Julien Moreau',
         phone: '06 14 28 39 40',
         slot: 'Matin',
-        location: 'Haras de Saint-Maximin',
+        location: 'Saint-Maximin',
         horses: '4 chevaux',
-        service: 'Ferrure sport / concours',
-        notes: 'Demande de renfort matinée uniquement.',
+        notes: '8h30 parking du haras.',
         confrereId: 'conf_demo_1',
         isDemo: true
       };
       demoBookings[toISODate(d3)] = {
         status: 'rest',
-        farrier: 'Emma (Indisponible)',
+        partialAvail: true,
+        availFrom: '08:00',
+        availTo: '12:00',
+        farrier: 'Dispo 8h - 12h',
         phone: '',
-        slot: 'Journée complète',
+        slot: 'De 8h à 12h',
         location: '',
         horses: '',
-        service: '',
-        notes: 'Journée bloquée.',
-        isDemo: true
-      };
-
-      const demoNotif = {
-        id: 'notif_demo_1',
-        title: 'Demande de compte confrère',
-        body: 'Thomas Bernard (Compiègne) attend votre validation.',
-        createdAt: Date.now() - 3600000,
-        read: false,
+        notes: 'Disponible uniquement le matin jusqu\'à midi.',
         isDemo: true
       };
 
       state.bookings = demoBookings;
-      state.notifications = [demoNotif];
-      state.knownNotifIds.add(demoNotif.id);
+      state.notifications = [];
       safeStorageSet(localStorage, LS_SEEDED, '1');
       saveToLocalStorage();
     }
@@ -1127,7 +1080,7 @@
         authBtn.className = 'h-10 px-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition';
         headerSub.textContent = 'Disponibilités maréchalerie';
         visitorTitle.textContent = 'Besoin d\'Emma en renfort ?';
-        visitorSub.textContent = 'Connectez-vous ou créez un compte confrère pour réserver un jour libre.';
+        visitorSub.textContent = 'Accès confrère sur invitation uniquement. Connectez-vous pour réserver un jour libre.';
         quickBtn.classList.remove('hidden');
         privacyTag.textContent = 'Infos protégées';
         privacyTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
@@ -1178,47 +1131,75 @@
       let confirmedCount = 0;
 
       let html = '';
-      for (let i = 0; i < startWeekday; i++) {
-        html += '<div class="min-h-[54px] rounded-2xl bg-slate-50/70"></div>';
-      }
+      // Parcours semaine par semaine pour afficher "Semaine XX" au-dessus de chaque ligne
+      for (let weekStart = 1 - startWeekday; weekStart <= daysInMonth; weekStart += 7) {
+        const mondayDate = new Date(state.viewYear, state.viewMonth, weekStart);
+        const weekNum = getISOWeekNumber(mondayDate);
+        const topPad = weekStart === (1 - startWeekday) ? 'pt-0.5' : 'pt-2';
 
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateObj = new Date(state.viewYear, state.viewMonth, day);
-        const iso = toISODate(dateObj);
-        const entry = state.bookings[iso];
-        const isToday = iso === todayISO;
-        const isPast = iso < todayISO;
+        html += '<div class="col-span-7 flex items-center gap-2 ' + topPad + ' pb-0.5">' +
+          '<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Semaine ' + weekNum + '</span>' +
+          '<div class="flex-1 h-px bg-slate-100"></div>' +
+        '</div>';
 
-        let cardCls = 'bg-emerald-50/80 border-emerald-200/90 text-emerald-950 hover:bg-emerald-100';
-        let dotCls = 'bg-emerald-500';
-        let subLabel = 'Libre';
+        for (let col = 0; col < 7; col++) {
+          const day = weekStart + col;
+          if (day < 1 || day > daysInMonth) {
+            html += '<div class="min-h-[54px] rounded-2xl bg-slate-50/70"></div>';
+            continue;
+          }
 
-        if (!entry) {
-          if (!isPast) freeCount++;
-        } else if (entry.status === 'option') {
-          optionCount++;
-          cardCls = 'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100';
-          dotCls = 'bg-amber-500';
-          subLabel = isAdminRole() ? (entry.farrier || 'Option').split(' ')[0] : 'Option';
-        } else if (entry.status === 'confirmed') {
-          confirmedCount++;
-          cardCls = 'bg-rose-50 border-rose-300 text-rose-950 hover:bg-rose-100';
-          dotCls = 'bg-rose-500';
-          subLabel = isAdminRole() ? (entry.farrier || 'Réservé').split(' ')[0] : 'Réservé';
-        } else if (entry.status === 'rest') {
-          cardCls = 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200';
-          dotCls = 'bg-slate-400';
-          subLabel = 'Indispo';
+          const dateObj = new Date(state.viewYear, state.viewMonth, day);
+          const iso = toISODate(dateObj);
+          const entry = state.bookings[iso];
+          const isToday = iso === todayISO;
+          const isPast = iso < todayISO;
+
+          let cardCls = 'bg-emerald-50/80 border-emerald-200/90 text-emerald-950 hover:bg-emerald-100';
+          let dotCls = 'bg-emerald-500';
+          let subLabel = 'Libre';
+
+          if (!entry) {
+            if (!isPast) freeCount++;
+          } else if (entry.status === 'option') {
+            if (!isPast) optionCount++;
+            cardCls = 'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100';
+            dotCls = 'bg-amber-500';
+            subLabel = isAdminRole() ? (entry.farrier || 'Option').split(' ')[0] : 'Option';
+          } else if (entry.status === 'confirmed') {
+            if (!isPast) confirmedCount++;
+            cardCls = 'bg-rose-50 border-rose-300 text-rose-950 hover:bg-rose-100';
+            dotCls = 'bg-rose-500';
+            subLabel = isAdminRole() ? (entry.farrier || 'Réservé').split(' ')[0] : 'Réservé';
+          } else if (isPartialRest(entry)) {
+            cardCls = 'bg-sky-50 border-sky-300 text-sky-950 hover:bg-sky-100';
+            dotCls = 'bg-sky-500';
+            subLabel = formatTimeCompact(entry.availFrom) + '-' + formatTimeCompact(entry.availTo);
+          } else if (entry.status === 'rest') {
+            cardCls = 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200';
+            dotCls = 'bg-slate-400';
+            subLabel = 'Indispo';
+          }
+
+          // Jours passés : grisés et barrés
+          if (isPast) {
+            cardCls = 'bg-slate-100/90 border-slate-200/80 text-slate-400 opacity-75';
+            dotCls = 'bg-slate-300';
+          }
+
+          const ringCls = isToday ? 'ring-2 ring-slate-900 ring-offset-1' : '';
+          const strikeTextCls = isPast ? 'line-through decoration-slate-400' : '';
+          const diagonalSlash = isPast
+            ? '<span class="pointer-events-none absolute inset-0 flex items-center justify-center"><span class="w-[120%] h-[1.5px] bg-slate-300/85 -rotate-45 block"></span></span>'
+            : '';
+
+          html += '<button type="button" data-date="' + iso + '" class="day-cell relative overflow-hidden min-h-[54px] rounded-2xl border p-1.5 flex flex-col items-center justify-between transition active:scale-95 ' + cardCls + ' ' + ringCls + '">' +
+            diagonalSlash +
+            '<span class="text-xs font-extrabold leading-none ' + strikeTextCls + '">' + day + '</span>' +
+            '<span class="w-1.5 h-1.5 rounded-full ' + dotCls + '"></span>' +
+            '<span class="text-[9px] font-bold truncate w-full text-center leading-tight ' + strikeTextCls + '">' + escapeHTML(subLabel) + '</span>' +
+          '</button>';
         }
-
-        const ringCls = isToday ? 'ring-2 ring-slate-900 ring-offset-1' : '';
-        const pastCls = isPast && !entry ? 'opacity-55' : '';
-
-        html += '<button type="button" data-date="' + iso + '" class="day-cell min-h-[54px] rounded-2xl border p-1.5 flex flex-col items-center justify-between transition active:scale-95 ' + cardCls + ' ' + ringCls + ' ' + pastCls + '">' +
-          '<span class="text-xs font-extrabold leading-none">' + day + '</span>' +
-          '<span class="w-1.5 h-1.5 rounded-full ' + dotCls + '"></span>' +
-          '<span class="text-[9px] font-bold truncate w-full text-center leading-tight">' + escapeHTML(subLabel) + '</span>' +
-        '</button>';
       }
 
       grid.innerHTML = html;
@@ -1250,21 +1231,28 @@
         const entry = state.bookings[iso];
         const isOwn = conf && entry.confrereId === conf.id;
         const canSeeDetails = isAdminRole() || isOwn;
+        const partial = isPartialRest(entry);
 
         let badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">Réservé</span>';
         if (entry.status === 'option') {
           badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">Option</span>';
+        } else if (partial) {
+          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800">' + escapeHTML(formatTimeCompact(entry.availFrom) + ' - ' + formatTimeCompact(entry.availTo)) + '</span>';
         } else if (entry.status === 'rest') {
           badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">Indispo</span>';
         }
 
-        const titleText = canSeeDetails
-          ? escapeHTML(entry.farrier || 'Journée bloquée')
-          : (entry.status === 'rest' ? 'Emma indisponible' : 'Journée réservée');
+        const titleText = partial
+          ? ('Dispo de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo))
+          : (canSeeDetails
+              ? escapeHTML(entry.farrier || 'Journée bloquée')
+              : (entry.status === 'rest' ? 'Emma indisponible' : 'Journée réservée'));
 
-        const subText = canSeeDetails
-          ? escapeHTML((entry.slot || 'Journée') + (entry.location ? ' • ' + entry.location : ''))
-          : 'Détails masqués (compte privé)';
+        const subText = partial
+          ? escapeHTML(entry.notes || 'Disponibilité partielle')
+          : (canSeeDetails
+              ? escapeHTML((entry.slot || 'Journée complète') + (entry.location ? ' • ' + entry.location : ''))
+              : 'Détails masqués (compte privé)');
 
         return '<button type="button" data-date="' + iso + '" class="day-cell w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 flex items-center justify-between gap-2 transition">' +
           '<div class="min-w-0">' +
@@ -1281,6 +1269,10 @@
     function openDayModal(isoStr) {
       state.selectedDate = isoStr;
       const entry = state.bookings[isoStr];
+      const todayISO = toISODate(new Date());
+      const isPast = isoStr < todayISO;
+      const partial = isPartialRest(entry);
+
       const badge = document.getElementById('modal-day-badge');
       const title = document.getElementById('modal-day-title');
 
@@ -1288,23 +1280,31 @@
       const detailBox = document.getElementById('day-detail-box');
       const form = document.getElementById('day-booking-form');
       const smsFollowup = document.getElementById('confrere-sms-followup');
+      const loginBtn = document.getElementById('btn-day-go-login');
+      const partialBookBtn = document.getElementById('btn-confrere-book-partial');
 
       visitorBox.classList.add('hidden');
       detailBox.classList.add('hidden');
       form.classList.add('hidden');
       smsFollowup.classList.add('hidden');
+      loginBtn.classList.add('hidden');
+      partialBookBtn.classList.add('hidden');
 
       title.textContent = formatLongDateFR(isoStr);
 
       if (!entry) {
-        badge.textContent = 'Journée libre';
-        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 mb-1.5';
+        badge.textContent = isPast ? 'Journée passée' : 'Journée libre';
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-1.5 ' +
+          (isPast ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800');
       } else if (entry.status === 'option') {
         badge.textContent = 'En option';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 mb-1.5';
       } else if (entry.status === 'confirmed') {
         badge.textContent = 'Réservé';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 mb-1.5';
+      } else if (partial) {
+        badge.textContent = 'Dispo ' + formatTimeCompact(entry.availFrom) + ' - ' + formatTimeCompact(entry.availTo);
+        badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 mb-1.5';
       } else {
         badge.textContent = 'Indisponible';
         badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700 mb-1.5';
@@ -1315,9 +1315,18 @@
 
       if (state.role === 'visitor') {
         visitorBox.classList.remove('hidden');
-        document.getElementById('day-visitor-status-msg').textContent = !entry
-          ? 'Emma est disponible sur cette journée. Connectez-vous avec votre compte confrère validé (ou créez un compte) pour demander un renfort.'
-          : 'Cette journée est déjà occupée sur le planning d\'Emma. Les informations du confrère et du lieu sont protégées.';
+        if (isPast) {
+          document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est déjà passée.';
+        } else if (!entry) {
+          document.getElementById('day-visitor-status-msg').textContent = 'Emma est disponible sur cette journée. Connectez-vous avec votre compte confrère (accès sur invitation) pour demander un renfort.';
+          loginBtn.classList.remove('hidden');
+        } else if (partial) {
+          document.getElementById('day-visitor-status-msg').textContent = 'Emma n\'est disponible que de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ' sur cette journée. Connectez-vous avec votre compte confrère pour réserver.';
+          loginBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est déjà occupée sur le planning d\'Emma. Les informations du confrère et du secteur sont protégées.';
+          loginBtn.classList.remove('hidden');
+        }
         document.getElementById('modal-day').classList.remove('hidden');
         return;
       }
@@ -1325,10 +1334,31 @@
       if (entry) {
         if (isAdminRole() || isOwn) {
           detailBox.classList.remove('hidden');
-          document.getElementById('detail-farrier').textContent = entry.farrier || '—';
-          document.getElementById('detail-slot').textContent = entry.slot || 'Journée complète';
-          document.getElementById('detail-location').textContent = entry.location || '—';
-          document.getElementById('detail-work').textContent = [entry.service, entry.horses].filter(Boolean).join(' • ') || '—';
+          document.getElementById('detail-farrier-label').textContent = entry.status === 'rest' ? 'Statut :' : 'Nom / Prénom :';
+          document.getElementById('detail-farrier').textContent = partial
+            ? 'Disponibilité partielle'
+            : (entry.farrier || '—');
+
+          document.getElementById('detail-slot-label').textContent = partial ? 'Horaires dispo :' : 'Créneau :';
+          document.getElementById('detail-slot').textContent = partial
+            ? ('De ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo))
+            : (entry.slot || 'Journée complète');
+
+          const locRow = document.getElementById('detail-location-row');
+          if (entry.location) {
+            locRow.classList.remove('hidden');
+            document.getElementById('detail-location').textContent = entry.location;
+          } else {
+            locRow.classList.add('hidden');
+          }
+
+          const workRow = document.getElementById('detail-work-row');
+          if (entry.horses) {
+            workRow.classList.remove('hidden');
+            document.getElementById('detail-work').textContent = entry.horses;
+          } else {
+            workRow.classList.add('hidden');
+          }
 
           const notesWrap = document.getElementById('detail-notes-wrap');
           if (entry.notes) {
@@ -1350,12 +1380,26 @@
           }
 
           document.getElementById('detail-emma-actions').classList.toggle('hidden', !isAdminRole());
+          document.getElementById('btn-confirm-booking').classList.toggle('hidden', entry.status !== 'option');
           document.getElementById('detail-confrere-actions').classList.toggle('hidden', !isOwn || isAdminRole());
+        } else if (partial) {
+          visitorBox.classList.remove('hidden');
+          document.getElementById('day-visitor-status-msg').textContent = 'Emma est disponible uniquement de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ' sur cette journée.' + (entry.notes ? ' (' + entry.notes + ')' : '');
+          if (!isPast) partialBookBtn.classList.remove('hidden');
         } else {
           visitorBox.classList.remove('hidden');
-          document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est déjà réservée par un autre confrère. Les détails sont visibles uniquement par Emma.';
+          document.getElementById('day-visitor-status-msg').textContent = entry.status === 'rest'
+            ? 'Emma est indisponible sur cette journée.'
+            : 'Cette journée est déjà réservée par un autre confrère. Les détails sont visibles uniquement par Emma.';
         }
 
+        document.getElementById('modal-day').classList.remove('hidden');
+        return;
+      }
+
+      if (isPast && !isAdminRole()) {
+        visitorBox.classList.remove('hidden');
+        document.getElementById('day-visitor-status-msg').textContent = 'Cette journée est passée et ne peut plus être réservée.';
         document.getElementById('modal-day').classList.remove('hidden');
         return;
       }
@@ -1364,19 +1408,22 @@
       document.getElementById('modal-day').classList.remove('hidden');
     }
 
-    function openBookingFormForDate(isoStr, existingEntry) {
+    function openBookingFormForDate(isoStr, existingEntry, partialHint) {
       const form = document.getElementById('day-booking-form');
+      document.getElementById('day-visitor-box').classList.add('hidden');
       document.getElementById('day-detail-box').classList.add('hidden');
       form.classList.remove('hidden');
 
       const statusGroup = document.getElementById('form-status-group');
       const statusSelect = document.getElementById('form-status');
+      const partialCheck = document.getElementById('form-partial-avail');
+      const availFromInput = document.getElementById('form-avail-from');
+      const availToInput = document.getElementById('form-avail-to');
       const farrierInput = document.getElementById('form-farrier');
       const phoneInput = document.getElementById('form-phone');
       const slotSelect = document.getElementById('form-slot');
       const locInput = document.getElementById('form-location');
       const horsesInput = document.getElementById('form-horses');
-      const serviceSelect = document.getElementById('form-service');
       const notesInput = document.getElementById('form-notes');
       const submitBtn = document.getElementById('btn-submit-booking');
 
@@ -1386,7 +1433,7 @@
         statusGroup.classList.remove('hidden');
         statusSelect.value = existingEntry ? existingEntry.status : 'confirmed';
         farrierInput.readOnly = false;
-        farrierInput.value = existingEntry ? (existingEntry.farrier || '') : '';
+        farrierInput.value = existingEntry && existingEntry.status !== 'rest' ? (existingEntry.farrier || '') : '';
         phoneInput.value = existingEntry ? (existingEntry.phone || '') : '';
         submitBtn.textContent = existingEntry ? 'Enregistrer les modifications' : 'Enregistrer sur le planning';
       } else {
@@ -1398,11 +1445,17 @@
         submitBtn.textContent = 'Demander Emma pour cette journée';
       }
 
-      slotSelect.value = existingEntry ? (existingEntry.slot || 'Journée complète') : 'Journée complète';
+      partialCheck.checked = Boolean(existingEntry && existingEntry.partialAvail);
+      availFromInput.value = (existingEntry && existingEntry.availFrom) ? existingEntry.availFrom : '08:00';
+      availToInput.value = (existingEntry && existingEntry.availTo) ? existingEntry.availTo : '12:00';
+
+      const validSlot = existingEntry && (existingEntry.slot === 'Journée complète' || existingEntry.slot === 'Matin')
+        ? existingEntry.slot
+        : (partialHint ? 'Matin' : 'Journée complète');
+      slotSelect.value = validSlot;
       locInput.value = existingEntry ? (existingEntry.location || '') : (conf ? (conf.sector || '') : '');
       horsesInput.value = existingEntry ? (existingEntry.horses || '') : '';
-      serviceSelect.value = existingEntry ? (existingEntry.service || 'Ferrure classique & parage') : 'Ferrure classique & parage';
-      notesInput.value = existingEntry ? (existingEntry.notes || '') : '';
+      notesInput.value = existingEntry ? (existingEntry.notes || '') : (partialHint || '');
 
       toggleWorkFieldsByStatus();
     }
@@ -1410,67 +1463,40 @@
     function toggleWorkFieldsByStatus() {
       const statusVal = document.getElementById('form-status').value;
       const workFields = document.getElementById('form-work-fields');
+      const restFields = document.getElementById('form-rest-fields');
+      const partialHours = document.getElementById('form-partial-hours');
+      const partialChecked = document.getElementById('form-partial-avail').checked;
       const farrierInput = document.getElementById('form-farrier');
       const locInput = document.getElementById('form-location');
 
       if (statusVal === 'rest') {
         workFields.classList.add('hidden');
+        restFields.classList.remove('hidden');
+        partialHours.classList.toggle('hidden', !partialChecked);
         farrierInput.required = false;
         locInput.required = false;
       } else {
         workFields.classList.remove('hidden');
+        restFields.classList.add('hidden');
         farrierInput.required = true;
         locInput.required = true;
       }
     }
 
-    // --- RENDU CONFRÈRES ---
+    // --- RENDU CONFRÈRES (SUR INVITATION) ---
     function renderConfreresView() {
-      const pendingList = document.getElementById('pending-confreres-list');
       const approvedList = document.getElementById('approved-confreres-list');
-      const pendingPill = document.getElementById('pending-count-pill');
-      const navBadge = document.getElementById('nav-pending-badge');
-      if (!pendingList || !approvedList) return;
+      if (!approvedList) return;
 
-      const pending = state.confreres.filter(function (c) { return c.status === 'pending'; });
-      const approved = state.confreres.filter(function (c) { return c.status === 'approved'; });
-
-      pendingPill.textContent = String(pending.length);
-      if (pending.length > 0 && isAdminRole()) {
-        navBadge.textContent = String(pending.length);
-        navBadge.classList.remove('hidden');
-      } else {
-        navBadge.classList.add('hidden');
+      if (state.confreres.length === 0) {
+        approvedList.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">Aucun confrère invité pour le moment.</p>';
+        return;
       }
 
-      if (pending.length === 0) {
-        pendingList.innerHTML = '<p class="text-xs text-amber-800/70 py-1">Aucune demande en attente.</p>';
-      } else {
-        pendingList.innerHTML = pending.map(function (c) {
-          const cleanTel = (c.phone || '').replace(/[^\d+]/g, '');
-          return '<div class="p-3.5 rounded-2xl bg-white border border-amber-300 space-y-2.5 shadow-sm">' +
-            '<div class="flex items-start justify-between gap-2">' +
-              '<div>' +
-                '<div class="text-sm font-extrabold text-slate-900">' + escapeHTML(c.name) + '</div>' +
-                '<div class="text-xs text-slate-500">' + escapeHTML(c.sector || 'Secteur non précisé') + ' • ' + escapeHTML(c.phone || 'Sans tél') + '</div>' +
-                '<div class="text-[11px] font-mono text-slate-600 mt-1">ID : <strong>' + escapeHTML(c.username) + '</strong> • MDP : <strong>' + escapeHTML(c.password) + '</strong></div>' +
-              '</div>' +
-              (cleanTel ? '<a href="tel:' + escapeHTML(cleanTel) + '" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold shrink-0">Appeler</a>' : '') +
-            '</div>' +
-            '<div class="grid grid-cols-2 gap-2.5">' +
-              '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-approve-confrere py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Valider le compte</button>' +
-              '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-reject-confrere py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Refuser</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      if (approved.length === 0) {
-        approvedList.innerHTML = '<p class="text-xs text-slate-400 py-2 text-center">Aucun confrère validé.</p>';
-      } else {
-        approvedList.innerHTML = approved.map(function (c) {
-          const cleanTel = (c.phone || '').replace(/[^\d+]/g, '');
-          return '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">' +
+      approvedList.innerHTML = state.confreres.map(function (c) {
+        const cleanTel = (c.phone || '').replace(/[^\d+]/g, '');
+        return '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">' +
+          '<div class="flex items-center justify-between gap-2">' +
             '<div class="min-w-0">' +
               '<div class="text-sm font-extrabold text-slate-900 truncate">' + escapeHTML(c.name) + '</div>' +
               '<div class="text-xs text-slate-500 truncate">' + escapeHTML(c.sector || '') + (c.phone ? ' • ' + escapeHTML(c.phone) : '') + '</div>' +
@@ -1481,9 +1507,10 @@
               '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-edit-confrere w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold" title="Modifier">✎</button>' +
               '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-delete-confrere w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-xs font-bold" title="Supprimer">✕</button>' +
             '</div>' +
-          '</div>';
-        }).join('');
-      }
+          '</div>' +
+          '<button type="button" data-id="' + escapeHTML(c.id) + '" class="btn-copy-invite w-full py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs transition">Copier l\'invitation (identifiants SMS)</button>' +
+        '</div>';
+      }).join('');
     }
 
     // --- RENDU NOTIFICATIONS & RÉGLAGES ---
@@ -1563,8 +1590,12 @@
         const d = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + i);
         if (d.getDay() === 0) continue;
         const iso = toISODate(d);
-        if (!state.bookings[iso]) {
+        const entry = state.bookings[iso];
+        if (!entry) {
           lines.push('• ' + formatLongDateFR(iso));
+          found++;
+        } else if (isPartialRest(entry)) {
+          lines.push('• ' + formatLongDateFR(iso) + ' (dispo de ' + formatTimeCompact(entry.availFrom) + ' à ' + formatTimeCompact(entry.availTo) + ')');
           found++;
         }
       }
@@ -1574,20 +1605,25 @@
     }
 
     // --- ÉCOUTEURS D'ÉVÉNEMENTS ---
+    function onById(id, eventName, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(eventName, handler);
+    }
+
     function bindEvents() {
-      document.getElementById('btn-prev-month').addEventListener('click', function () {
+      onById('btn-prev-month', 'click', function () {
         state.viewMonth--;
         if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
         renderCalendar();
       });
 
-      document.getElementById('btn-next-month').addEventListener('click', function () {
+      onById('btn-next-month', 'click', function () {
         state.viewMonth++;
         if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
         renderCalendar();
       });
 
-      document.getElementById('btn-today').addEventListener('click', function () {
+      onById('btn-today', 'click', function () {
         const t = new Date();
         state.viewYear = t.getFullYear();
         state.viewMonth = t.getMonth();
@@ -1607,21 +1643,16 @@
           if (targetId) document.getElementById(targetId).classList.add('hidden');
         }
 
-        const approveBtn = e.target.closest('.btn-approve-confrere');
-        if (approveBtn && isAdminRole()) {
-          const id = approveBtn.getAttribute('data-id');
+        const copyInviteBtn = e.target.closest('.btn-copy-invite');
+        if (copyInviteBtn && isAdminRole()) {
+          const id = copyInviteBtn.getAttribute('data-id');
           const c = state.confreres.find(function (item) { return item.id === id; });
           if (c) {
-            c.status = 'approved';
-            persistConfrere(c);
-            showToast('Compte de ' + c.name + ' validé !');
+            const msg = 'Bonjour ' + c.name + ', voici tes accès invités pour le Planning Renfort d\'Emma :' + NL +
+              'Identifiant : ' + c.username + NL +
+              'Mot de passe : ' + c.password;
+            copyTextToClipboard(msg, 'Invitation copiée pour SMS / WhatsApp !');
           }
-        }
-
-        const rejectBtn = e.target.closest('.btn-reject-confrere');
-        if (rejectBtn && isAdminRole()) {
-          removeConfrere(rejectBtn.getAttribute('data-id'));
-          showToast('Demande refusée.');
         }
 
         const editConfBtn = e.target.closest('.btn-edit-confrere');
@@ -1629,7 +1660,7 @@
           const id = editConfBtn.getAttribute('data-id');
           const c = state.confreres.find(function (item) { return item.id === id; });
           if (c) {
-            document.getElementById('modal-emma-confrere-title').textContent = 'Modifier le compte confrère';
+            document.getElementById('modal-emma-confrere-title').textContent = 'Modifier le confrère';
             document.getElementById('emma-conf-id').value = c.id;
             document.getElementById('emma-conf-name').value = c.name || '';
             document.getElementById('emma-conf-phone').value = c.phone || '';
@@ -1653,54 +1684,39 @@
         });
       });
 
-      document.getElementById('btn-copy-dispos').addEventListener('click', copyNextAvailabilities);
+      onById('btn-copy-dispos', 'click', copyNextAvailabilities);
 
-      function openAuthModal(mode) {
+      function openAuthModal() {
         document.getElementById('login-feedback').classList.add('hidden');
-        document.getElementById('register-feedback').classList.add('hidden');
-        if (mode === 'register') document.getElementById('tab-auth-register').click();
-        else document.getElementById('tab-auth-login').click();
         document.getElementById('modal-auth').classList.remove('hidden');
       }
 
-      document.getElementById('btn-auth-toggle').addEventListener('click', function () {
+      onById('btn-auth-toggle', 'click', function () {
         if (state.role !== 'visitor') {
           setSession('visitor', null);
           showToast('Déconnecté.');
         } else {
-          openAuthModal('login');
+          openAuthModal();
         }
       });
 
-      document.getElementById('btn-quick-account').addEventListener('click', function () {
-        openAuthModal('register');
-      });
+      onById('btn-quick-account', 'click', openAuthModal);
 
-      document.getElementById('btn-day-go-login').addEventListener('click', function () {
+      onById('btn-day-go-login', 'click', function () {
         document.getElementById('modal-day').classList.add('hidden');
-        openAuthModal('login');
+        openAuthModal();
       });
 
-      document.getElementById('btn-day-go-register').addEventListener('click', function () {
-        document.getElementById('modal-day').classList.add('hidden');
-        openAuthModal('register');
+      onById('btn-confrere-book-partial', 'click', function () {
+        if (!state.selectedDate) return;
+        const entry = state.bookings[state.selectedDate];
+        const hint = isPartialRest(entry)
+          ? ('Créneau dispo Emma : ' + formatTimeCompact(entry.availFrom) + ' - ' + formatTimeCompact(entry.availTo))
+          : '';
+        openBookingFormForDate(state.selectedDate, null, hint);
       });
 
-      document.getElementById('tab-auth-login').addEventListener('click', function () {
-        document.getElementById('tab-auth-login').className = 'py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-sm';
-        document.getElementById('tab-auth-register').className = 'py-2.5 rounded-xl text-slate-600 font-bold text-xs';
-        document.getElementById('form-login').classList.remove('hidden');
-        document.getElementById('form-register-confrere').classList.add('hidden');
-      });
-
-      document.getElementById('tab-auth-register').addEventListener('click', function () {
-        document.getElementById('tab-auth-register').className = 'py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-sm';
-        document.getElementById('tab-auth-login').className = 'py-2.5 rounded-xl text-slate-600 font-bold text-xs';
-        document.getElementById('form-register-confrere').classList.remove('hidden');
-        document.getElementById('form-login').classList.add('hidden');
-      });
-
-      document.getElementById('form-login').addEventListener('submit', function (e) {
+      onById('form-login', 'submit', function (e) {
         e.preventDefault();
         const u = document.getElementById('login-username').value.trim().toLowerCase();
         const p = document.getElementById('login-password').value.trim();
@@ -1727,12 +1743,6 @@
         });
 
         if (matched) {
-          if (matched.status !== 'approved') {
-            fb.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold leading-relaxed';
-            fb.textContent = 'Votre compte est bien enregistré mais Emma ne l\'a pas encore validé. Vous pourrez réserver dès sa validation.';
-            fb.classList.remove('hidden');
-            return;
-          }
           setSession('confrere', matched.id);
           document.getElementById('modal-auth').classList.add('hidden');
           document.getElementById('form-login').reset();
@@ -1745,66 +1755,36 @@
         fb.classList.remove('hidden');
       });
 
-      document.getElementById('form-register-confrere').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        const name = document.getElementById('reg-name').value.trim();
-        const phone = document.getElementById('reg-phone').value.trim();
-        const sector = document.getElementById('reg-sector').value.trim();
-        const username = document.getElementById('reg-username').value.trim().toLowerCase();
-        const password = document.getElementById('reg-password').value.trim();
-        const fb = document.getElementById('register-feedback');
+      onById('form-status', 'change', toggleWorkFieldsByStatus);
+      onById('form-partial-avail', 'change', toggleWorkFieldsByStatus);
 
-        const exists = username === 'emma' || username === 'robin' || state.confreres.some(function (c) {
-          return (c.username || '').trim().toLowerCase() === username;
-        });
-
-        if (exists) {
-          fb.className = 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold';
-          fb.textContent = 'Cet identifiant est déjà utilisé.';
-          fb.classList.remove('hidden');
-          return;
-        }
-
-        const newConf = {
-          id: 'conf_' + Date.now(),
-          name: name,
-          phone: phone,
-          sector: sector,
-          username: username,
-          password: password,
-          status: 'pending',
-          createdAt: Date.now()
-        };
-
-        await persistConfrere(newConf);
-        await dispatchNotificationToEmma({ type: 'register', farrierName: name, sector: sector });
-
-        document.getElementById('form-register-confrere').reset();
-        fb.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold leading-relaxed';
-        fb.textContent = 'Demande envoyée ! Emma doit valider votre compte avant que vous puissiez réserver des journées avec votre identifiant (' + username + ').';
-        fb.classList.remove('hidden');
-      });
-
-      document.getElementById('form-status').addEventListener('change', toggleWorkFieldsByStatus);
-
-      document.getElementById('day-booking-form').addEventListener('submit', async function (e) {
+      onById('day-booking-form', 'submit', async function (e) {
         e.preventDefault();
         const iso = state.selectedDate;
         if (!iso) return;
 
         const statusVal = isAdminRole() ? document.getElementById('form-status').value : 'option';
         const conf = getCurrentConfrere();
+        const partialAvail = statusVal === 'rest' && document.getElementById('form-partial-avail').checked;
+        const availFrom = partialAvail ? document.getElementById('form-avail-from').value : '';
+        const availTo = partialAvail ? document.getElementById('form-avail-to').value : '';
 
         const bookingData = {
           status: statusVal,
-          farrier: statusVal === 'rest' ? 'Emma (Indisponible)' : document.getElementById('form-farrier').value.trim(),
+          partialAvail: Boolean(partialAvail && availFrom && availTo),
+          availFrom: (partialAvail && availFrom && availTo) ? availFrom : '',
+          availTo: (partialAvail && availFrom && availTo) ? availTo : '',
+          farrier: statusVal === 'rest'
+            ? ((partialAvail && availFrom && availTo) ? ('Dispo ' + formatTimeCompact(availFrom) + ' - ' + formatTimeCompact(availTo)) : 'Emma (Indisponible)')
+            : document.getElementById('form-farrier').value.trim(),
           phone: statusVal === 'rest' ? '' : document.getElementById('form-phone').value.trim(),
-          slot: document.getElementById('form-slot').value,
+          slot: statusVal === 'rest'
+            ? ((partialAvail && availFrom && availTo) ? ('De ' + formatTimeCompact(availFrom) + ' à ' + formatTimeCompact(availTo)) : 'Journée complète')
+            : document.getElementById('form-slot').value,
           location: statusVal === 'rest' ? '' : document.getElementById('form-location').value.trim(),
           horses: statusVal === 'rest' ? '' : document.getElementById('form-horses').value.trim(),
-          service: statusVal === 'rest' ? '' : document.getElementById('form-service').value,
           notes: document.getElementById('form-notes').value.trim(),
-          confrereId: conf ? conf.id : (state.bookings[iso] ? state.bookings[iso].confrereId : null),
+          confrereId: statusVal === 'rest' ? null : (conf ? conf.id : (state.bookings[iso] ? state.bookings[iso].confrereId : null)),
           updatedAt: Date.now()
         };
 
@@ -1834,7 +1814,7 @@
         }
       });
 
-      document.getElementById('btn-confirm-booking').addEventListener('click', async function () {
+      onById('btn-confirm-booking', 'click', async function () {
         if (!isAdminRole() || !state.selectedDate) return;
         const entry = state.bookings[state.selectedDate];
         if (!entry) return;
@@ -1844,19 +1824,19 @@
         showToast('Journée validée !');
       });
 
-      document.getElementById('btn-edit-booking').addEventListener('click', function () {
+      onById('btn-edit-booking', 'click', function () {
         if (!isAdminRole() || !state.selectedDate) return;
         openBookingFormForDate(state.selectedDate, state.bookings[state.selectedDate]);
       });
 
-      document.getElementById('btn-delete-booking').addEventListener('click', async function () {
+      onById('btn-delete-booking', 'click', async function () {
         if (!isAdminRole() || !state.selectedDate) return;
         await removeBooking(state.selectedDate);
         document.getElementById('modal-day').classList.add('hidden');
         showToast('Journée libérée.');
       });
 
-      document.getElementById('btn-confrere-cancel-own').addEventListener('click', async function () {
+      onById('btn-confrere-cancel-own', 'click', async function () {
         const conf = getCurrentConfrere();
         if (!conf || !state.selectedDate) return;
         const entry = state.bookings[state.selectedDate];
@@ -1867,15 +1847,15 @@
         }
       });
 
-      document.getElementById('btn-emma-add-confrere').addEventListener('click', function () {
+      onById('btn-emma-add-confrere', 'click', function () {
         if (!isAdminRole()) return;
-        document.getElementById('modal-emma-confrere-title').textContent = 'Ajouter un confrère validé';
+        document.getElementById('modal-emma-confrere-title').textContent = 'Inviter un confrère';
         document.getElementById('form-emma-confrere').reset();
         document.getElementById('emma-conf-id').value = '';
         document.getElementById('modal-emma-confrere').classList.remove('hidden');
       });
 
-      document.getElementById('form-emma-confrere').addEventListener('submit', async function (e) {
+      onById('form-emma-confrere', 'submit', async function (e) {
         e.preventDefault();
         if (!isAdminRole()) return;
         const existingId = document.getElementById('emma-conf-id').value;
@@ -1890,18 +1870,18 @@
           createdAt: Date.now()
         });
         document.getElementById('modal-emma-confrere').classList.add('hidden');
-        showToast('Compte confrère enregistré.');
+        showToast('Invitation confrère enregistrée.');
       });
 
-      document.getElementById('btn-open-notifs').addEventListener('click', function () {
+      onById('btn-open-notifs', 'click', function () {
         if (!isAdminRole()) return;
         renderNotificationsUI();
         document.getElementById('modal-notifs').classList.remove('hidden');
       });
 
-      document.getElementById('btn-mark-all-read').addEventListener('click', markAllNotificationsRead);
+      onById('btn-mark-all-read', 'click', markAllNotificationsRead);
 
-      document.getElementById('btn-enable-browser-notif').addEventListener('click', async function () {
+      onById('btn-enable-browser-notif', 'click', async function () {
         if (!('Notification' in window)) {
           showToast('Notifications non supportées sur ce navigateur', true);
           return;
@@ -1919,12 +1899,12 @@
         }
       });
 
-      document.getElementById('btn-save-settings').addEventListener('click', async function () {
+      onById('btn-save-settings', 'click', async function () {
         await persistSettings({ ntfyTopic: document.getElementById('input-ntfy-topic').value.trim() });
         showToast('Réglages enregistrés.');
       });
 
-      document.getElementById('btn-test-notif').addEventListener('click', async function () {
+      onById('btn-test-notif', 'click', async function () {
         await dispatchNotificationToEmma({
           type: 'booking',
           dateStr: toISODate(new Date()),
@@ -1936,7 +1916,7 @@
       });
 
       // Outils exclusifs Robin
-      document.getElementById('btn-export-json').addEventListener('click', function () {
+      onById('btn-export-json', 'click', function () {
         if (state.role !== 'robin') return;
         const payload = {
           exportedAt: new Date().toISOString(),
@@ -1956,7 +1936,7 @@
         showToast('Sauvegarde JSON téléchargée.');
       });
 
-      document.getElementById('input-import-json').addEventListener('change', function (e) {
+      onById('input-import-json', 'change', function (e) {
         if (state.role !== 'robin') return;
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -1978,7 +1958,7 @@
         e.target.value = '';
       });
 
-      document.getElementById('btn-clear-demo').addEventListener('click', function () {
+      onById('btn-clear-demo', 'click', function () {
         if (state.role !== 'robin') return;
         Object.keys(state.bookings).forEach(function (iso) {
           if (state.bookings[iso] && state.bookings[iso].isDemo) delete state.bookings[iso];
