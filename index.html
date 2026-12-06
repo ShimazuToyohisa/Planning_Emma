@@ -408,7 +408,7 @@
           <div class="rounded-2xl bg-slate-950 text-slate-300 p-3.5 text-[11px] font-mono space-y-1">
             <div class="flex justify-between">
               <span class="text-slate-400">Version appli :</span>
-              <span id="diag-app-version" class="text-amber-400">v1.1.0</span>
+              <span id="diag-app-version" class="text-amber-400">v1.2.0</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Stockage local :</span>
@@ -431,7 +431,7 @@
   <!-- PIED DE PAGE / NUMÉRO DE VERSION -->
   <footer class="max-w-lg mx-auto px-4 pb-10 pt-1 text-center">
     <span id="app-version-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-bold">
-      Version 1.1.0
+      Version 1.2.0
     </span>
   </footer>
 
@@ -737,7 +737,7 @@
   <!-- ================= SCRIPT PRINCIPAL ================= -->
   <script>
     // --- VERSION DE L'APPLICATION ---
-    const APP_VERSION = 'Version 1.1.0';
+    const APP_VERSION = 'Version 1.2.0';
 
     // --- IDENTIFIANTS PAR DÉFAUT ---
     const DEFAULT_EMMA_CREDS = { username: 'emma', password: 'marechal2026' };
@@ -1231,13 +1231,167 @@
       }
     }
 
+    // --- FORMAT COMPACT POUR SYNCHRONISATION CLOUD FIABLE ---
+    function packSnapshotForCloud(snapshot) {
+      const bMap = {};
+      const srcBookings = snapshot.bookings || {};
+      Object.keys(srcBookings).forEach(function (ds) {
+        const b = srcBookings[ds];
+        if (!b) return;
+        bMap[ds] = {
+          s: b.status || 'option',
+          n: b.farrierName || '',
+          p: b.farrierPhone || '',
+          cid: b.confrereId || '',
+          sl: b.slot || '',
+          sec: b.sector || '',
+          h: b.horses || null,
+          nt: b.notes || '',
+          pa: b.partialAvailable ? 1 : 0,
+          fh: b.fromHour || '',
+          th: b.toHour || '',
+          r: b.reason || '',
+          d: b.isDemo ? 1 : 0
+        };
+      });
+
+      const cList = (snapshot.confreres || []).map(function (c) {
+        return {
+          id: c.id,
+          n: c.name || '',
+          p: c.phone || '',
+          u: c.username || '',
+          w: c.password || '',
+          it: c.inviteToken || '',
+          ca: c.createdAt || 0,
+          d: c.isDemo ? 1 : 0
+        };
+      });
+
+      const iList = (snapshot.invitations || []).slice(-15).map(function (inv) {
+        return {
+          t: inv.token,
+          tn: inv.targetName || '',
+          tp: inv.targetPhone || '',
+          ca: inv.createdAt || 0,
+          u: inv.used ? 1 : 0,
+          ub: inv.usedBy || '',
+          ua: inv.usedAt || 0
+        };
+      });
+
+      const nList = (snapshot.notifications || []).slice(0, 8).map(function (nt) {
+        return {
+          id: nt.id,
+          t: nt.title || '',
+          b: nt.body || '',
+          ca: nt.createdAt || 0,
+          r: nt.read ? 1 : 0
+        };
+      });
+
+      const st = snapshot.settings || {};
+      return {
+        v: 2,
+        t: snapshot.updatedAt || Date.now(),
+        b: bMap,
+        c: cList,
+        i: iList,
+        n: nList,
+        s: {
+          nt: st.ntfyTopic || '',
+          ep: st.emmaPhone || '',
+          eu: st.emmaUsername || DEFAULT_EMMA_CREDS.username,
+          ew: st.emmaPassword || DEFAULT_EMMA_CREDS.password
+        }
+      };
+    }
+
+    function unpackSnapshotFromCloud(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (raw.v !== 2) return raw;
+
+      const bookings = {};
+      if (raw.b && typeof raw.b === 'object') {
+        Object.keys(raw.b).forEach(function (ds) {
+          const x = raw.b[ds];
+          if (!x) return;
+          bookings[ds] = {
+            status: x.s || 'option',
+            farrierName: x.n || '',
+            farrierPhone: x.p || '',
+            confrereId: x.cid || '',
+            slot: x.sl || 'Journée complète',
+            sector: x.sec || '',
+            horses: x.h || null,
+            notes: x.nt || '',
+            partialAvailable: Boolean(x.pa),
+            fromHour: x.fh || '',
+            toHour: x.th || '',
+            reason: x.r || '',
+            isDemo: Boolean(x.d)
+          };
+        });
+      }
+
+      const confreres = Array.isArray(raw.c) ? raw.c.map(function (x) {
+        return {
+          id: x.id,
+          name: x.n || '',
+          phone: x.p || '',
+          username: x.u || '',
+          password: x.w || '',
+          inviteToken: x.it || '',
+          createdAt: x.ca || 0,
+          isDemo: Boolean(x.d)
+        };
+      }) : [];
+
+      const invitations = Array.isArray(raw.i) ? raw.i.map(function (x) {
+        return {
+          token: x.t,
+          targetName: x.tn || '',
+          targetPhone: x.tp || '',
+          createdAt: x.ca || 0,
+          used: Boolean(x.u),
+          usedBy: x.ub || '',
+          usedAt: x.ua || 0
+        };
+      }) : [];
+
+      const notifications = Array.isArray(raw.n) ? raw.n.map(function (x) {
+        return {
+          id: x.id,
+          title: x.t || '',
+          body: x.b || '',
+          createdAt: x.ca || 0,
+          read: Boolean(x.r)
+        };
+      }) : [];
+
+      const s = raw.s || {};
+      return {
+        updatedAt: raw.t || 0,
+        bookings: bookings,
+        confreres: confreres,
+        invitations: invitations,
+        notifications: notifications,
+        settings: {
+          ntfyTopic: s.nt || '',
+          emmaPhone: s.ep || '',
+          emmaUsername: s.eu || DEFAULT_EMMA_CREDS.username,
+          emmaPassword: s.ew || DEFAULT_EMMA_CREDS.password
+        }
+      };
+    }
+
     function buildCloudSnapshot(tsOverride) {
       return {
         updatedAt: tsOverride || Date.now(),
         bookings: state.bookings,
         confreres: state.confreres,
         invitations: state.invitations,
-        notifications: state.notifications.slice(0, 20),
+        notifications: state.notifications.slice(0, 12),
         settings: state.settings
       };
     }
@@ -1291,7 +1445,7 @@
     async function fetchFromGlobalNtfy() {
       const topic = getGlobalSyncTopic();
       try {
-        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic) + '/json?poll=1&since=all', {
+        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic) + '/json?poll=1&since=all&_t=' + Date.now(), {
           method: 'GET',
           cache: 'no-store'
         });
@@ -1303,7 +1457,8 @@
           try {
             const env = JSON.parse(lines[i]);
             if (env && env.message) {
-              const payload = JSON.parse(env.message);
+              const rawPayload = JSON.parse(env.message);
+              const payload = unpackSnapshotFromCloud(rawPayload);
               if (payload && typeof payload === 'object') {
                 if (!newest || (payload.updatedAt || 0) >= (newest.updatedAt || 0)) {
                   newest = payload;
@@ -1321,24 +1476,26 @@
     async function publishToGlobalNtfy(snapshot) {
       const topic = getGlobalSyncTopic();
       try {
-        const cleanSnap = {
-          updatedAt: snapshot.updatedAt || Date.now(),
-          bookings: snapshot.bookings || {},
-          confreres: snapshot.confreres || [],
-          invitations: (snapshot.invitations || []).slice(-20),
-          notifications: (snapshot.notifications || []).slice(0, 12),
-          settings: snapshot.settings || {}
-        };
+        const packed = packSnapshotForCloud(snapshot);
+        let bodyStr = JSON.stringify(packed);
 
-        let bodyStr = JSON.stringify(cleanSnap);
-        // Garantit de rester sous la limite stricte de 4096 octets UTF-8
-        while (getUtf8ByteLength(bodyStr) > 3950 && cleanSnap.notifications.length > 2) {
-          cleanSnap.notifications.pop();
-          bodyStr = JSON.stringify(cleanSnap);
+        // Réduction progressive garantie sous 3800 octets UTF-8 pour éviter tout rejet HTTP 413
+        while (getUtf8ByteLength(bodyStr) > 3800 && packed.n.length > 1) {
+          packed.n.pop();
+          bodyStr = JSON.stringify(packed);
         }
-        while (getUtf8ByteLength(bodyStr) > 3950 && cleanSnap.invitations.length > 3) {
-          cleanSnap.invitations.shift();
-          bodyStr = JSON.stringify(cleanSnap);
+        while (getUtf8ByteLength(bodyStr) > 3800 && packed.i.length > 2) {
+          packed.i.shift();
+          bodyStr = JSON.stringify(packed);
+        }
+        if (getUtf8ByteLength(bodyStr) > 3800) {
+          const pastCutoff = getTodayDateStr();
+          Object.keys(packed.b).sort().forEach(function (ds) {
+            if (ds < pastCutoff && getUtf8ByteLength(JSON.stringify(packed)) > 3800) {
+              delete packed.b[ds];
+            }
+          });
+          bodyStr = JSON.stringify(packed);
         }
 
         const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic), {
