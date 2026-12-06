@@ -357,33 +357,17 @@
       <div class="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Synchronisation multi-téléphones</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Relie automatiquement les téléphones des confrères au planning d'Emma.</p>
+            <h3 class="text-base font-extrabold text-slate-900">Synchronisation automatique</h3>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+              Le planning se met à jour automatiquement à chaque visite pour Emma, les confrères et les visiteurs, sans aucune manipulation.
+            </p>
           </div>
           <span id="cloud-sync-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Actif</span>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <span class="block text-[11px] font-bold text-slate-500">Code de synchro partagé :</span>
-          <p id="settings-sync-code" class="text-xs font-mono font-bold text-slate-800 break-all select-all">—</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-copy-sync-link" type="button" class="py-3 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs transition">
-            Copier lien planning
-          </button>
-          <button id="btn-force-sync-settings" type="button" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs transition">
-            Actualiser maintenant
-          </button>
-        </div>
-
-        <div class="pt-2 border-t border-slate-100 space-y-2">
-          <label for="input-join-sync-code" class="block text-[11px] font-bold text-slate-600">Rejoindre un code de synchro existant (optionnel)</label>
-          <div class="flex gap-2">
-            <input id="input-join-sync-code" type="text" placeholder="Coller le code ou lien..." class="flex-1 min-w-0 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono" />
-            <button id="btn-join-sync-code" type="button" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Relier</button>
-          </div>
-        </div>
+        <button id="btn-force-sync-settings" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-xs transition">
+          Actualiser le planning maintenant
+        </button>
       </div>
 
       <!-- ================= SECTION EXCLUSIVE ROBIN (DÉVELOPPEUR) ================= -->
@@ -755,8 +739,29 @@
     const LS_SEEDED = 'emma_renfort_v5_seeded';
     const LS_AUTH_SESSION = 'emma_renfort_v5_session';
     const LS_SYNC_ID = 'emma_renfort_v5_sync_id';
-    const JSONSTORAGE_API = 'https://api.jsonstorage.net/v1/json';
+    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
     const NTFY_SYNC_BASE = 'https://ntfy.sh';
+
+    // --- CANAL GLOBAL DÉTERMINISTE (MÊME BASE POUR TOUS LES VISITEURS DU SITE) ---
+    function getGlobalSyncTopic() {
+      const originKey = (window.location.hostname + window.location.pathname)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '');
+      const base = originKey || 'emma_renfort_local';
+      let h1 = 0x811c9dc5;
+      let h2 = 0x1b873593;
+      for (let i = 0; i < base.length; i++) {
+        const ch = base.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const hashStr = (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+      return 'emma_renfort_v6_' + base.slice(0, 24) + '_' + hashStr;
+    }
 
     // --- ÉTAT GLOBAL ---
     const now = new Date();
@@ -919,19 +924,7 @@
     }
 
     function getShareablePlanningUrl() {
-      const base = getBaseAppUrl();
-      return state.syncBlobId ? (base + '?sync=' + encodeURIComponent(state.syncBlobId)) : base;
-    }
-
-    function persistSyncIdInUrl() {
-      if (!state.syncBlobId) return;
-      try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('sync') !== state.syncBlobId && window.history && window.history.replaceState) {
-          params.set('sync', state.syncBlobId);
-          window.history.replaceState({}, document.title, getBaseAppUrl() + '?' + params.toString());
-        }
-      } catch (e) {}
+      return getBaseAppUrl();
     }
 
     function encodeInvitePayload(obj) {
@@ -966,21 +959,16 @@
     function buildInviteUrl(encodedToken) {
       let url = getBaseAppUrl() + '?invite=' + encodeURIComponent(encodedToken);
       if (state.syncBlobId) {
-        url += '&sync=' + encodeURIComponent(state.syncBlobId);
+        url += '&blob=' + encodeURIComponent(state.syncBlobId);
       }
       return url;
     }
 
-    function readSyncIdFromUrl() {
+    function readBlobIdFromUrl() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const qSync = params.get('sync');
-        if (qSync && qSync.trim()) return qSync.trim();
-        if (window.location.hash && window.location.hash.indexOf('sync=') !== -1) {
-          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-          const hSync = hashParams.get('sync');
-          if (hSync && hSync.trim()) return hSync.trim();
-        }
+        const qBlob = params.get('blob') || params.get('sync');
+        if (qBlob && qBlob.trim()) return qBlob.trim();
       } catch (e) {}
       return null;
     }
@@ -1039,13 +1027,13 @@
         if (rawS) state.settings = Object.assign({}, state.settings, JSON.parse(rawS));
       } catch (e) {}
 
-      const urlSyncId = readSyncIdFromUrl();
-      const savedSyncId = safeStorageGet(localStorage, LS_SYNC_ID);
-      if (urlSyncId) {
-        state.syncBlobId = urlSyncId;
-        safeStorageSet(localStorage, LS_SYNC_ID, urlSyncId);
-      } else if (savedSyncId) {
-        state.syncBlobId = savedSyncId;
+      const urlBlobId = readBlobIdFromUrl();
+      const savedBlobId = safeStorageGet(localStorage, LS_SYNC_ID);
+      if (urlBlobId && urlBlobId.indexOf(':') === -1) {
+        state.syncBlobId = urlBlobId;
+        safeStorageSet(localStorage, LS_SYNC_ID, urlBlobId);
+      } else if (savedBlobId && savedBlobId.indexOf(':') === -1) {
+        state.syncBlobId = savedBlobId;
       }
 
       try {
@@ -1213,8 +1201,8 @@
         if (state.firestoreReady) {
           diagFs.textContent = 'Firestore Cloud actif';
           diagFs.className = 'text-emerald-400';
-        } else if (state.cloudSyncReady && state.syncBlobId) {
-          diagFs.textContent = 'Cloud Sync (' + state.syncBlobId.slice(0, 10) + '…)';
+        } else if (state.cloudSyncReady) {
+          diagFs.textContent = 'Sync Globale (' + (state.syncBlobId ? state.syncBlobId.slice(0, 8) : 'ntfy') + ')';
           diagFs.className = 'text-emerald-400';
         } else {
           diagFs.textContent = 'Mode local (hors-ligne)';
@@ -1223,13 +1211,14 @@
       }
     }
 
-    function buildCloudSnapshot() {
+    function buildCloudSnapshot(tsOverride) {
       return {
-        updatedAt: Date.now(),
+        updatedAt: tsOverride || Date.now(),
+        blobId: state.syncBlobId || '',
         bookings: state.bookings,
         confreres: state.confreres,
         invitations: state.invitations,
-        notifications: state.notifications,
+        notifications: state.notifications.slice(0, 30),
         settings: state.settings
       };
     }
@@ -1238,6 +1227,10 @@
       if (!remote || typeof remote !== 'object') return false;
       let hasNewNotif = false;
 
+      if (remote.blobId && typeof remote.blobId === 'string' && remote.blobId !== state.syncBlobId) {
+        state.syncBlobId = remote.blobId;
+        safeStorageSet(localStorage, LS_SYNC_ID, remote.blobId);
+      }
       if (remote.bookings && typeof remote.bookings === 'object') {
         state.bookings = remote.bookings;
       }
@@ -1280,164 +1273,180 @@
       return true;
     }
 
-    function generateFallbackNtfySyncId() {
-      const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
-      return 'ntfy:emma_sync_' + rand;
+    async function createPermanentJsonBlob(snapshot) {
+      try {
+        const res = await fetch(JSONBLOB_API, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(snapshot)
+        });
+        if (!res.ok) return '';
+        let blobId = res.headers.get('X-jsonblob') || '';
+        if (!blobId) {
+          const loc = res.headers.get('Location') || '';
+          const idx = loc.lastIndexOf('/');
+          if (idx !== -1) blobId = loc.slice(idx + 1).trim();
+        }
+        if (blobId) {
+          state.syncBlobId = blobId;
+          safeStorageSet(localStorage, LS_SYNC_ID, blobId);
+        }
+        return blobId;
+      } catch (e) {
+        return '';
+      }
     }
 
-    async function pushSnapshotToRemote(syncId, snapshot) {
-      if (!syncId) return false;
-      if (syncId.indexOf('js:') === 0) {
-        const path = syncId.slice(3);
-        const res = await fetch(JSONSTORAGE_API + '/' + path, {
+    async function fetchFromJsonBlob(blobId) {
+      if (!blobId) return null;
+      try {
+        const res = await fetch(JSONBLOB_API + '/' + encodeURIComponent(blobId), {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function writeToJsonBlob(blobId, snapshot) {
+      if (!blobId) return false;
+      try {
+        const res = await fetch(JSONBLOB_API + '/' + encodeURIComponent(blobId), {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
           body: JSON.stringify(snapshot)
         });
         return res.ok;
+      } catch (e) {
+        return false;
       }
-      if (syncId.indexOf('ntfy:') === 0) {
-        const topic = syncId.slice(5);
+    }
+
+    async function fetchFromGlobalNtfy() {
+      const topic = getGlobalSyncTopic();
+      try {
+        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic) + '/json?poll=1&since=all', {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) return null;
+        const rawText = await res.text();
+        const lines = rawText.trim().split('\n').filter(Boolean);
+        let newest = null;
+        for (let i = 0; i < lines.length; i++) {
+          try {
+            const env = JSON.parse(lines[i]);
+            if (env && env.message) {
+              const payload = JSON.parse(env.message);
+              if (payload && typeof payload === 'object') {
+                if (!newest || (payload.updatedAt || 0) >= (newest.updatedAt || 0)) {
+                  newest = payload;
+                }
+              }
+            }
+          } catch (e2) {}
+        }
+        return newest;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function publishToGlobalNtfy(snapshot) {
+      const topic = getGlobalSyncTopic();
+      try {
+        let bodyStr = JSON.stringify(snapshot);
+        // Garde le message sous 3800 octets pour qu'il reste instantanément lisible dans le flux ntfy
+        if (bodyStr.length > 3800) {
+          const compact = {
+            updatedAt: snapshot.updatedAt,
+            blobId: snapshot.blobId || state.syncBlobId || '',
+            bookings: snapshot.bookings,
+            confreres: snapshot.confreres,
+            invitations: snapshot.invitations.filter(function (inv) { return !inv.used; }).slice(-15),
+            notifications: snapshot.notifications.slice(0, 10),
+            settings: snapshot.settings
+          };
+          bodyStr = JSON.stringify(compact);
+        }
         const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic), {
           method: 'POST',
           headers: { 'Title': 'sync', 'Priority': 'min' },
-          body: JSON.stringify(snapshot)
+          body: bodyStr
         });
         return res.ok;
-      }
-      return false;
-    }
-
-    async function fetchSnapshotFromRemote(syncId) {
-      if (!syncId) return { ok: false, notFound: false, data: null };
-      if (syncId.indexOf('js:') === 0) {
-        const path = syncId.slice(3);
-        const res = await fetch(JSONSTORAGE_API + '/' + path, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (res.status === 404) return { ok: false, notFound: true, data: null };
-        if (!res.ok) return { ok: false, notFound: false, data: null };
-        const data = await res.json();
-        return { ok: true, notFound: false, data: data };
-      }
-      if (syncId.indexOf('ntfy:') === 0) {
-        const topic = syncId.slice(5);
-        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic) + '/json?poll=1&since=latest', {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (!res.ok) return { ok: false, notFound: false, data: null };
-        const rawText = await res.text();
-        const lines = rawText.trim().split('\n').filter(Boolean);
-        if (lines.length === 0) return { ok: true, notFound: false, data: null };
-        const lastEnvelope = JSON.parse(lines[lines.length - 1]);
-        if (!lastEnvelope || !lastEnvelope.message) return { ok: true, notFound: false, data: null };
-        const data = JSON.parse(lastEnvelope.message);
-        return { ok: true, notFound: false, data: data };
-      }
-      return { ok: false, notFound: true, data: null };
-    }
-
-    async function ensureCloudSyncBlob() {
-      if (state.syncBlobId && (state.syncBlobId.indexOf('js:') === 0 || state.syncBlobId.indexOf('ntfy:') === 0)) {
-        persistSyncIdInUrl();
-        return state.syncBlobId;
-      }
-
-      setSyncIndicator('syncing');
-      const snapshot = buildCloudSnapshot();
-
-      // 1. Création via jsonstorage.net (retourne l'URI directement dans le JSON)
-      try {
-        const res = await fetch(JSONSTORAGE_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(snapshot)
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.uri) {
-            const marker = '/v1/json/';
-            const idx = data.uri.indexOf(marker);
-            const path = idx !== -1 ? data.uri.slice(idx + marker.length).replace(/^\/+/, '') : '';
-            if (path) {
-              state.syncBlobId = 'js:' + path;
-              state.cloudSyncReady = true;
-              safeStorageSet(localStorage, LS_SYNC_ID, state.syncBlobId);
-              persistSyncIdInUrl();
-              setSyncIndicator('connected');
-              renderSettingsUI();
-              return state.syncBlobId;
-            }
-          }
-        }
       } catch (e) {
-        console.warn('jsonstorage indisponible, bascule sur relais ntfy :', e);
+        return false;
+      }
+    }
+
+    async function fetchLatestRemoteSnapshot() {
+      const ntfyData = await fetchFromGlobalNtfy();
+      if (ntfyData && ntfyData.blobId && ntfyData.blobId !== state.syncBlobId) {
+        state.syncBlobId = ntfyData.blobId;
+        safeStorageSet(localStorage, LS_SYNC_ID, ntfyData.blobId);
       }
 
-      // 2. Secours universel via relais ntfy.sh
-      try {
-        const fallbackId = generateFallbackNtfySyncId();
-        const pushed = await pushSnapshotToRemote(fallbackId, snapshot);
-        if (pushed) {
-          state.syncBlobId = fallbackId;
-          state.cloudSyncReady = true;
-          safeStorageSet(localStorage, LS_SYNC_ID, fallbackId);
-          persistSyncIdInUrl();
-          setSyncIndicator('connected');
-          renderSettingsUI();
-          return fallbackId;
-        }
-      } catch (e2) {
-        console.warn('Relais ntfy indisponible :', e2);
-      }
+      const blobData = state.syncBlobId ? await fetchFromJsonBlob(state.syncBlobId) : null;
 
-      setSyncIndicator('local');
-      return '';
+      if (ntfyData && blobData) {
+        return (blobData.updatedAt || 0) >= (ntfyData.updatedAt || 0) ? blobData : ntfyData;
+      }
+      return blobData || ntfyData || null;
+    }
+
+    async function pushSnapshotEverywhere(snapshot) {
+      if (!state.syncBlobId) {
+        await createPermanentJsonBlob(snapshot);
+      }
+      snapshot.blobId = state.syncBlobId || '';
+      const results = await Promise.all([
+        state.syncBlobId ? writeToJsonBlob(state.syncBlobId, snapshot) : Promise.resolve(false),
+        publishToGlobalNtfy(snapshot)
+      ]);
+      return Boolean(results[0] || results[1]);
     }
 
     async function pullCloudState(silent, showFeedbackToast) {
       if (state.isSyncing) return false;
-      if (!state.syncBlobId || (state.syncBlobId.indexOf('js:') !== 0 && state.syncBlobId.indexOf('ntfy:') !== 0)) {
-        state.syncBlobId = '';
-        await ensureCloudSyncBlob();
-        if (!state.syncBlobId) {
-          if (showFeedbackToast) showToast('Mode hors-ligne : vérifiez votre connexion internet.', true);
-          return false;
-        }
-        if (showFeedbackToast) showToast('Synchronisation activée !');
-        return true;
-      }
-
       state.isSyncing = true;
       setSyncIndicator('syncing');
       try {
-        const fetched = await fetchSnapshotFromRemote(state.syncBlobId);
-        if (fetched.ok) {
+        const remote = await fetchLatestRemoteSnapshot();
+        if (remote) {
           state.cloudSyncReady = true;
-          if (fetched.data) {
-            applyCloudSnapshot(fetched.data, silent);
-          }
+          applyCloudSnapshot(remote, silent);
           setSyncIndicator('connected');
           if (showFeedbackToast) showToast('Planning synchronisé !');
           return true;
-        } else if (fetched.notFound) {
-          state.syncBlobId = '';
-          safeStorageSet(localStorage, LS_SYNC_ID, '');
-          await ensureCloudSyncBlob();
         } else {
-          setSyncIndicator('local');
-          if (showFeedbackToast) showToast('Serveur temporairement indisponible.', true);
+          // Aucune donnée distante encore publiée : publie l'état initial
+          const snap = buildCloudSnapshot();
+          const ok = await pushSnapshotEverywhere(snap);
+          state.cloudSyncReady = ok;
+          setSyncIndicator(ok ? 'connected' : 'local');
+          if (showFeedbackToast) {
+            showToast(ok ? 'Planning synchronisé !' : 'Mode hors-ligne : vérifiez votre connexion.', !ok);
+          }
+          return ok;
         }
       } catch (e) {
-        console.warn('Lecture synchro cloud :', e);
         setSyncIndicator('local');
         if (showFeedbackToast) showToast('Impossible de joindre le serveur de synchro.', true);
+        return false;
       } finally {
         state.isSyncing = false;
       }
-      return false;
     }
 
     async function mutateAndPushCloudState(mutatorFn) {
@@ -1445,30 +1454,25 @@
       saveToLocalStorage();
       refreshAllViews();
 
-      if (!state.syncBlobId || (state.syncBlobId.indexOf('js:') !== 0 && state.syncBlobId.indexOf('ntfy:') !== 0)) {
-        await ensureCloudSyncBlob();
-      }
-      if (!state.syncBlobId) return;
-
       setSyncIndicator('syncing');
       try {
-        const fetched = await fetchSnapshotFromRemote(state.syncBlobId);
+        const remote = await fetchLatestRemoteSnapshot();
         let baseSnapshot = buildCloudSnapshot();
-        if (fetched.ok && fetched.data && typeof fetched.data === 'object') {
-          const remoteData = fetched.data;
+        if (remote && typeof remote === 'object') {
           baseSnapshot = {
             updatedAt: Date.now(),
-            bookings: (remoteData.bookings && typeof remoteData.bookings === 'object') ? remoteData.bookings : {},
-            confreres: Array.isArray(remoteData.confreres) ? remoteData.confreres : [],
-            invitations: Array.isArray(remoteData.invitations) ? remoteData.invitations : [],
-            notifications: Array.isArray(remoteData.notifications) ? remoteData.notifications : [],
-            settings: Object.assign({}, state.settings, (remoteData.settings && typeof remoteData.settings === 'object') ? remoteData.settings : {})
+            blobId: state.syncBlobId || remote.blobId || '',
+            bookings: (remote.bookings && typeof remote.bookings === 'object') ? remote.bookings : {},
+            confreres: Array.isArray(remote.confreres) ? remote.confreres : [],
+            invitations: Array.isArray(remote.invitations) ? remote.invitations : [],
+            notifications: Array.isArray(remote.notifications) ? remote.notifications : [],
+            settings: Object.assign({}, state.settings, (remote.settings && typeof remote.settings === 'object') ? remote.settings : {})
           };
           mutatorFn(baseSnapshot);
         }
 
         baseSnapshot.updatedAt = Date.now();
-        const pushed = await pushSnapshotToRemote(state.syncBlobId, baseSnapshot);
+        const pushed = await pushSnapshotEverywhere(baseSnapshot);
         if (pushed) {
           state.cloudSyncReady = true;
           applyCloudSnapshot(baseSnapshot, true);
@@ -1477,7 +1481,6 @@
           setSyncIndicator('local');
         }
       } catch (e) {
-        console.warn('Envoi synchro cloud :', e);
         setSyncIndicator('local');
       }
     }
@@ -1486,21 +1489,21 @@
     function startCloudAutoPolling() {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(function () {
-        if (!document.hidden && state.syncBlobId) {
+        if (!document.hidden) {
           lastAutoPullTs = Date.now();
           pullCloudState(false, false);
         }
-      }, 45000);
+      }, 15000);
 
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && state.syncBlobId && (Date.now() - lastAutoPullTs > 12000)) {
+        if (!document.hidden && (Date.now() - lastAutoPullTs > 4000)) {
           lastAutoPullTs = Date.now();
           pullCloudState(false, false);
         }
       });
 
       window.addEventListener('focus', function () {
-        if (state.syncBlobId && (Date.now() - lastAutoPullTs > 12000)) {
+        if (Date.now() - lastAutoPullTs > 4000) {
           lastAutoPullTs = Date.now();
           pullCloudState(false, false);
         }
@@ -1508,17 +1511,11 @@
     }
 
     async function initStorage() {
-      if (state.syncBlobId) {
-        persistSyncIdInUrl();
-        const pulled = await pullCloudState(true, false);
-        if (!pulled) {
-          seedDemoDataIfEmpty();
-        } else {
-          safeStorageSet(localStorage, LS_SEEDED, '1');
-        }
-      } else {
+      const pulled = await pullCloudState(true, false);
+      if (!pulled) {
         seedDemoDataIfEmpty();
-        await ensureCloudSyncBlob();
+      } else {
+        safeStorageSet(localStorage, LS_SEEDED, '1');
       }
 
       state.initialNotifsLoaded = true;
@@ -2459,7 +2456,6 @@
       const idInput = document.getElementById('settings-emma-id');
       const passInput = document.getElementById('settings-emma-pass');
       const ntfyInput = document.getElementById('settings-ntfy-topic');
-      const syncCodeEl = document.getElementById('settings-sync-code');
       const diagB = document.getElementById('diag-bookings-count');
       const diagC = document.getElementById('diag-confreres-count');
 
@@ -2467,7 +2463,6 @@
       if (idInput && document.activeElement !== idInput) idInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
       if (passInput && document.activeElement !== passInput) passInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
       if (ntfyInput && document.activeElement !== ntfyInput) ntfyInput.value = state.settings.ntfyTopic || '';
-      if (syncCodeEl) syncCodeEl.textContent = state.syncBlobId || 'Initialisation...';
       if (diagB) diagB.textContent = String(Object.keys(state.bookings).length);
       if (diagC) diagC.textContent = String(state.confreres.length);
 
@@ -2562,9 +2557,9 @@
       const decoded = decodeInvitePayload(rawToken);
       if (!decoded || !decoded.token) return;
 
-      if (decoded.syncId && decoded.syncId !== state.syncBlobId) {
-        state.syncBlobId = decoded.syncId;
-        safeStorageSet(localStorage, LS_SYNC_ID, decoded.syncId);
+      if (decoded.blobId && !state.syncBlobId) {
+        state.syncBlobId = decoded.blobId;
+        safeStorageSet(localStorage, LS_SYNC_ID, decoded.blobId);
       }
 
       if (decoded.emmaPhone && !state.settings.emmaPhone) {
@@ -2589,10 +2584,8 @@
       const regPass = document.getElementById('reg-password');
       const regErr = document.getElementById('reg-error-msg');
 
-      if (regName) regName.value = decoded.name || '';
-      if (regPhone) regPhone.value = decoded.phone || '';
-      if (regUser) regUser.value = '';
-      if (regPass) regPass.value = '';
+      if (regName && !regName.value) regName.value = decoded.name || '';
+      if (regPhone && !regPhone.value) regPhone.value = decoded.phone || '';
       if (regErr) regErr.classList.add('hidden');
 
       document.getElementById('modal-invite-register').classList.remove('hidden');
@@ -2617,32 +2610,6 @@
 
       onById('btn-force-sync-settings', 'click', function () {
         pullCloudState(false, true);
-      });
-
-      onById('btn-copy-sync-link', 'click', function () {
-        copyTextToClipboard(getShareablePlanningUrl(), 'Lien du planning synchronisé copié !');
-      });
-
-      onById('btn-join-sync-code', 'click', async function () {
-        const input = document.getElementById('input-join-sync-code');
-        if (!input) return;
-        let val = input.value.trim();
-        if (!val) return;
-        if (val.indexOf('sync=') !== -1) {
-          try {
-            const u = new URL(val);
-            val = u.searchParams.get('sync') || val;
-          } catch (e) {
-            const m = val.match(/sync=([^&#]+)/);
-            if (m) val = decodeURIComponent(m[1]);
-          }
-        }
-        state.syncBlobId = val;
-        safeStorageSet(localStorage, LS_SYNC_ID, val);
-        persistSyncIdInUrl();
-        input.value = '';
-        await pullCloudState(true, true);
-        renderSettingsUI();
       });
 
       // Navigation mois calendrier
@@ -2706,9 +2673,7 @@
         const err = document.getElementById('login-error-msg');
 
         // Synchronise avant de vérifier si un nouveau compte confrère vient d'être créé
-        if (state.syncBlobId) {
-          await pullCloudState(true, false);
-        }
+        await pullCloudState(true, false);
 
         const emmaUser = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
         const emmaPass = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
@@ -2799,7 +2764,6 @@
         e.preventDefault();
         const targetName = document.getElementById('invite-target-name').value.trim();
         const targetPhone = document.getElementById('invite-target-phone').value.trim();
-        const syncId = await ensureCloudSyncBlob();
 
         const rawToken = 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const encodedToken = encodeInvitePayload({
@@ -2807,7 +2771,7 @@
           name: targetName,
           phone: targetPhone,
           emmaPhone: getEmmaCleanPhone(),
-          syncId: syncId,
+          blobId: state.syncBlobId || '',
           createdAt: Date.now()
         });
         const inviteUrl = buildInviteUrl(encodedToken);
@@ -2836,7 +2800,6 @@
       onById('btn-copy-invite-link', 'click', async function () {
         const targetName = document.getElementById('invite-target-name').value.trim();
         const targetPhone = document.getElementById('invite-target-phone').value.trim();
-        const syncId = await ensureCloudSyncBlob();
 
         const rawToken = 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const encodedToken = encodeInvitePayload({
@@ -2844,7 +2807,7 @@
           name: targetName,
           phone: targetPhone,
           emmaPhone: getEmmaCleanPhone(),
-          syncId: syncId,
+          blobId: state.syncBlobId || '',
           createdAt: Date.now()
         });
         const inviteUrl = buildInviteUrl(encodedToken);
@@ -2884,9 +2847,7 @@
           return;
         }
 
-        if (state.syncBlobId) {
-          await pullCloudState(true, false);
-        }
+        await pullCloudState(true, false);
 
         const emmaUser = (state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username).toLowerCase();
         const taken = state.confreres.some(function (c) {
@@ -2907,7 +2868,6 @@
           id: newConfId,
           name: name,
           phone: phone,
-          sector: '',
           username: username,
           password: password,
           inviteToken: invPayload.token,
@@ -2915,12 +2875,24 @@
         };
 
         await mutateAndPushCloudState(function (target) {
-          target.confreres.push(newConf);
+          if (!target.confreres.some(function (c) { return c.id === newConfId; })) {
+            target.confreres.push(newConf);
+          }
           const invIdx = target.invitations.findIndex(function (i) { return i.token === invPayload.token; });
           if (invIdx >= 0) {
             target.invitations[invIdx].used = true;
             target.invitations[invIdx].usedBy = name;
             target.invitations[invIdx].usedAt = Date.now();
+          } else {
+            target.invitations.push({
+              token: invPayload.token,
+              targetName: name,
+              targetPhone: phone,
+              createdAt: invPayload.createdAt || Date.now(),
+              used: true,
+              usedBy: name,
+              usedAt: Date.now()
+            });
           }
         });
 
