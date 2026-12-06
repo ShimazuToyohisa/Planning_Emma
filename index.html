@@ -431,7 +431,7 @@
   <!-- PIED DE PAGE / NUMÉRO DE VERSION -->
   <footer class="max-w-lg mx-auto px-4 pb-10 pt-1 text-center">
     <span id="app-version-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-bold">
-      Version 1.3.1
+      Version 1.4.0
     </span>
   </footer>
 
@@ -477,10 +477,15 @@
 
         <!-- Boutons d'action selon le rôle -->
         <div id="detail-actions-grid" class="grid grid-cols-1 gap-2">
-          <!-- Emma : Valider une demande "À valider" -->
-          <button id="btn-validate-booking" type="button" class="hidden w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-xs">
-            ✓ Valider et confirmer la réservation
-          </button>
+          <!-- Emma : Valider ou Refuser une demande "À valider" -->
+          <div id="admin-validation-actions" class="hidden grid grid-cols-2 gap-2">
+            <button id="btn-validate-booking" type="button" class="w-full py-3 px-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-xs">
+              ✓ Valider
+            </button>
+            <button id="btn-refuse-booking" type="button" class="w-full py-3 px-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-xs">
+              ✕ Refuser
+            </button>
+          </div>
 
           <!-- Confrère : Prévenir Emma par SMS -->
           <button id="btn-sms-emma-detail" type="button" class="hidden w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2">
@@ -577,9 +582,17 @@
           </div>
         </div>
 
-        <button type="submit" id="btn-submit-booking" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-sm shadow-sm transition">
-          Enregistrer
-        </button>
+        <div class="space-y-2">
+          <button type="submit" id="btn-submit-booking" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-sm shadow-sm transition">
+            Enregistrer
+          </button>
+          <button type="button" id="btn-submit-booking-sms" class="hidden w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+            <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            <span>Enregistrer et prévenir Emma par SMS</span>
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -737,7 +750,7 @@
   <!-- ================= SCRIPT PRINCIPAL ================= -->
   <script>
     // --- VERSION DE L'APPLICATION ---
-    const APP_VERSION = 'Version 1.3.1';
+    const APP_VERSION = 'Version 1.4.2';
 
     // --- IDENTIFIANTS PAR DÉFAUT ---
     const DEFAULT_EMMA_CREDS = { username: 'emma', password: 'marechal2026' };
@@ -745,6 +758,7 @@
 
     // --- CLÉS STOCKAGE ---
     const LS_BOOKINGS = 'emma_renfort_v5_bookings';
+    const LS_DELETED_BOOKINGS = 'emma_renfort_v5_deleted_bookings';
     const LS_CONFRERES = 'emma_renfort_v5_confreres';
     const LS_INVITES = 'emma_renfort_v5_invites';
     const LS_NOTIFS = 'emma_renfort_v5_notifs';
@@ -790,6 +804,7 @@
       cloudSyncReady: false,
       isSyncing: false,
       bookings: {},
+      deletedBookings: {},
       confreres: [],
       invitations: [],
       notifications: [],
@@ -1015,6 +1030,11 @@
       } catch (e) {}
 
       try {
+        const rawDb = safeStorageGet(localStorage, LS_DELETED_BOOKINGS);
+        if (rawDb) state.deletedBookings = JSON.parse(rawDb) || {};
+      } catch (e) {}
+
+      try {
         const rawC = safeStorageGet(localStorage, LS_CONFRERES);
         if (rawC) state.confreres = JSON.parse(rawC) || [];
       } catch (e) {}
@@ -1088,6 +1108,7 @@
 
     function saveToLocalStorage() {
       safeStorageSet(localStorage, LS_BOOKINGS, JSON.stringify(state.bookings));
+      safeStorageSet(localStorage, LS_DELETED_BOOKINGS, JSON.stringify(state.deletedBookings || {}));
       safeStorageSet(localStorage, LS_CONFRERES, JSON.stringify(state.confreres));
       safeStorageSet(localStorage, LS_INVITES, JSON.stringify(state.invitations));
       safeStorageSet(localStorage, LS_NOTIFS, JSON.stringify(state.notifications));
@@ -1251,7 +1272,8 @@
           fh: b.fromHour || '',
           th: b.toHour || '',
           r: b.reason || '',
-          d: b.isDemo ? 1 : 0
+          d: b.isDemo ? 1 : 0,
+          u: b.updatedAt || 0
         };
       });
 
@@ -1295,6 +1317,7 @@
         v: 2,
         t: snapshot.updatedAt || Date.now(),
         b: bMap,
+        db: snapshot.deletedBookings || {},
         c: cList,
         i: iList,
         n: nList,
@@ -1329,7 +1352,8 @@
             fromHour: x.fh || '',
             toHour: x.th || '',
             reason: x.r || '',
-            isDemo: Boolean(x.d)
+            isDemo: Boolean(x.d),
+            updatedAt: x.u || raw.t || 0
           };
         });
       }
@@ -1373,6 +1397,7 @@
       return {
         updatedAt: raw.t || 0,
         bookings: bookings,
+        deletedBookings: (raw.db && typeof raw.db === 'object') ? raw.db : {},
         confreres: confreres,
         invitations: invitations,
         notifications: notifications,
@@ -1389,6 +1414,7 @@
       return {
         updatedAt: Date.now(),
         bookings: state.bookings || {},
+        deletedBookings: state.deletedBookings || {},
         confreres: state.confreres || [],
         invitations: state.invitations || [],
         notifications: state.notifications || [],
@@ -1400,6 +1426,9 @@
       if (!snap || typeof snap !== 'object') return;
       if (snap.bookings && typeof snap.bookings === 'object') {
         state.bookings = snap.bookings;
+      }
+      if (snap.deletedBookings && typeof snap.deletedBookings === 'object') {
+        state.deletedBookings = snap.deletedBookings;
       }
       if (Array.isArray(snap.confreres)) {
         state.confreres = snap.confreres;
@@ -1434,9 +1463,48 @@
       if (!localSnap || typeof localSnap !== 'object') return remoteSnap;
 
       const remoteIsNewer = (remoteSnap.updatedAt || 0) >= (localSnap.updatedAt || 0);
-      const mergedBookings = remoteIsNewer
-        ? Object.assign({}, remoteSnap.bookings || {})
-        : Object.assign({}, localSnap.bookings || {});
+
+      // Fusion des suppressions de journées par dateStr
+      const mergedDeleted = {};
+      const allDelDates = new Set([
+        ...Object.keys(localSnap.deletedBookings || {}),
+        ...Object.keys(remoteSnap.deletedBookings || {})
+      ]);
+      allDelDates.forEach(function (ds) {
+        mergedDeleted[ds] = Math.max(
+          (localSnap.deletedBookings && localSnap.deletedBookings[ds]) || 0,
+          (remoteSnap.deletedBookings && remoteSnap.deletedBookings[ds]) || 0
+        );
+      });
+
+      // Fusion des réservations par dateStr en comparant l'horodatage de chaque journée
+      const mergedBookings = {};
+      const allBookingDates = new Set([
+        ...Object.keys(localSnap.bookings || {}),
+        ...Object.keys(remoteSnap.bookings || {})
+      ]);
+      allBookingDates.forEach(function (ds) {
+        const lb = localSnap.bookings ? localSnap.bookings[ds] : null;
+        const rb = remoteSnap.bookings ? remoteSnap.bookings[ds] : null;
+        const lTs = lb ? (lb.updatedAt || localSnap.updatedAt || 0) : 0;
+        const rTs = rb ? (rb.updatedAt || remoteSnap.updatedAt || 0) : 0;
+        const delTs = mergedDeleted[ds] || 0;
+
+        let winner = null;
+        let winTs = 0;
+        if (lb && rb) {
+          if (rTs >= lTs) { winner = rb; winTs = rTs; }
+          else { winner = lb; winTs = lTs; }
+        } else if (rb) {
+          winner = rb; winTs = rTs;
+        } else if (lb) {
+          winner = lb; winTs = lTs;
+        }
+
+        if (winner && winTs >= delTs) {
+          mergedBookings[ds] = winner;
+        }
+      });
 
       // Fusion des confrères sans jamais perdre un compte nouvellement créé
       const confMap = {};
@@ -1448,7 +1516,7 @@
       });
       const mergedConfreres = Object.keys(confMap).map(function (id) { return confMap[id]; });
 
-      // Fusion des invitations : si l'une est marquée used: true, elle reste used: true
+      // Fusion des invitations : si l'une est marquée used: true ou correspond à un confrère inscrit, elle est validée
       const invMap = {};
       (localSnap.invitations || []).forEach(function (inv) {
         if (inv && inv.token) invMap[inv.token] = Object.assign({}, inv);
@@ -1467,7 +1535,19 @@
           }
         }
       });
-      const mergedInvitations = Object.keys(invMap).map(function (t) { return invMap[t]; });
+      const mergedInvitations = Object.keys(invMap).map(function (t) {
+        const inv = invMap[t];
+        const matchedConf = mergedConfreres.find(function (c) {
+          return (c.inviteToken && c.inviteToken === inv.token) ||
+            (inv.targetName && c.name && c.name.trim().toLowerCase() === inv.targetName.trim().toLowerCase() && (c.createdAt || 0) >= (inv.createdAt || 0) - 60000);
+        });
+        if (matchedConf && !inv.used) {
+          inv.used = true;
+          inv.usedBy = matchedConf.name;
+          inv.usedAt = matchedConf.createdAt || Date.now();
+        }
+        return inv;
+      });
 
       // Fusion des notifications par ID
       const notifMap = {};
@@ -1494,6 +1574,7 @@
       return {
         updatedAt: Math.max(localSnap.updatedAt || 0, remoteSnap.updatedAt || 0),
         bookings: mergedBookings,
+        deletedBookings: mergedDeleted,
         confreres: mergedConfreres,
         invitations: mergedInvitations,
         notifications: mergedNotifications,
@@ -1714,14 +1795,21 @@
 
     // --- PERSISTANCE MÉTIER ---
     async function persistBooking(dateStr, data) {
+      const enriched = Object.assign({}, data, { updatedAt: Date.now() });
       await mutateAndPushCloudState(function (target) {
-        target.bookings[dateStr] = data;
+        target.bookings[dateStr] = enriched;
+        if (target.deletedBookings && target.deletedBookings[dateStr]) {
+          delete target.deletedBookings[dateStr];
+        }
       });
     }
 
     async function removeBooking(dateStr) {
+      const delTs = Date.now();
       await mutateAndPushCloudState(function (target) {
         delete target.bookings[dateStr];
+        if (!target.deletedBookings) target.deletedBookings = {};
+        target.deletedBookings[dateStr] = delTs;
       });
     }
 
@@ -2199,14 +2287,22 @@
         }
 
         return (
-          '<button type="button" data-upcoming-date="' + ds + '" class="w-full text-left p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-between gap-3 transition">' +
-            '<div class="min-w-0">' +
-              '<p class="text-[11px] font-extrabold text-amber-700 capitalize">' + escapeHtml(formatFullDateFR(ds)) + '</p>' +
-              '<p class="text-xs font-extrabold text-slate-900 truncate mt-0.5">' + titleText + '</p>' +
-              '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + subText + '</p>' +
+          '<div class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">' +
+            '<div data-upcoming-date="' + ds + '" class="cursor-pointer flex items-center justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<p class="text-[11px] font-extrabold text-amber-700 capitalize">' + escapeHtml(formatFullDateFR(ds)) + '</p>' +
+                '<p class="text-xs font-extrabold text-slate-900 truncate mt-0.5">' + titleText + '</p>' +
+                '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + subText + '</p>' +
+              '</div>' +
+              '<div class="shrink-0">' + pillHtml + '</div>' +
             '</div>' +
-            '<div class="shrink-0">' + pillHtml + '</div>' +
-          '</button>'
+            (b.status === 'option' && isAdminRole()
+              ? '<div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/70">' +
+                  '<button type="button" data-quick-validate="' + ds + '" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold">✓ Valider</button>' +
+                  '<button type="button" data-quick-refuse="' + ds + '" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold">✕ Refuser</button>' +
+                '</div>'
+              : '') +
+          '</div>'
         );
       }).join('');
 
@@ -2214,6 +2310,27 @@
         btn.addEventListener('click', function () {
           const ds = btn.getAttribute('data-upcoming-date');
           if (ds) openDayModal(ds);
+        });
+      });
+
+      listEl.querySelectorAll('[data-quick-validate]').forEach(function (btn) {
+        btn.addEventListener('click', async function (e) {
+          e.stopPropagation();
+          const ds = btn.getAttribute('data-quick-validate');
+          const b = ds ? state.bookings[ds] : null;
+          if (!b) return;
+          await persistBooking(ds, Object.assign({}, b, { status: 'reserved', validatedAt: Date.now() }));
+          showToast('Demande validée et confirmée !');
+        });
+      });
+
+      listEl.querySelectorAll('[data-quick-refuse]').forEach(function (btn) {
+        btn.addEventListener('click', async function (e) {
+          e.stopPropagation();
+          const ds = btn.getAttribute('data-quick-refuse');
+          if (!ds) return;
+          await removeBooking(ds);
+          showToast('Demande refusée : journée libérée.');
         });
       });
     }
@@ -2345,13 +2462,13 @@
       const notesRow = document.getElementById('detail-notes-row');
       const notesEl = document.getElementById('detail-notes');
 
-      const btnValidate = document.getElementById('btn-validate-booking');
+      const adminValActions = document.getElementById('admin-validation-actions');
       const btnSmsEmma = document.getElementById('btn-sms-emma-detail');
       const btnSmsConf = document.getElementById('btn-sms-confrere-detail');
       const btnEdit = document.getElementById('btn-edit-booking');
 
       ownerBox.classList.remove('hidden');
-      btnValidate.classList.add('hidden');
+      if (adminValActions) adminValActions.classList.add('hidden');
       btnSmsEmma.classList.add('hidden');
       btnSmsConf.classList.add('hidden');
 
@@ -2374,7 +2491,7 @@
       if (booking.status === 'option') {
         statusPill.textContent = 'À valider';
         statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900';
-        if (isAdmin) btnValidate.classList.remove('hidden');
+        if (isAdmin && adminValActions) adminValActions.classList.remove('hidden');
       } else {
         statusPill.textContent = 'Réservé';
         statusPill.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
@@ -2430,6 +2547,7 @@
       const toInput = document.getElementById('booking-to-hour');
       const reasonInput = document.getElementById('booking-indispo-reason');
       const submitBtn = document.getElementById('btn-submit-booking');
+      const submitSmsBtn = document.getElementById('btn-submit-booking-sms');
 
       ownerBox.classList.add('hidden');
       formEl.classList.remove('hidden');
@@ -2446,6 +2564,7 @@
         horsesInput.value = existingBooking && existingBooking.horses ? existingBooking.horses : '';
         notesInput.value = existingBooking ? (existingBooking.notes || '') : '';
         submitBtn.textContent = existingBooking ? 'Mettre à jour ma demande' : 'Envoyer la demande à Emma';
+        if (submitSmsBtn) submitSmsBtn.classList.remove('hidden');
       } else {
         statusWrapper.classList.remove('hidden');
         statusSel.value = existingBooking ? existingBooking.status : 'reserved';
@@ -2460,6 +2579,7 @@
         toInput.value = existingBooking ? (existingBooking.toHour || '') : '';
         reasonInput.value = existingBooking ? (existingBooking.reason || '') : '';
         submitBtn.textContent = 'Enregistrer sur le planning';
+        if (submitSmsBtn) submitSmsBtn.classList.add('hidden');
       }
 
       syncBookingFormFields();
@@ -2500,7 +2620,14 @@
       const confList = document.getElementById('confreres-list');
       const confCount = document.getElementById('confreres-count');
 
-      const unusedInvites = state.invitations.filter(function (i) { return !i.used; });
+      const unusedInvites = state.invitations.filter(function (i) {
+        if (i.used) return false;
+        const alreadyRegistered = state.confreres.some(function (c) {
+          return (c.inviteToken && c.inviteToken === i.token) ||
+            (i.targetName && c.name && c.name.trim().toLowerCase() === i.targetName.trim().toLowerCase() && (c.createdAt || 0) >= (i.createdAt || 0) - 60000);
+        });
+        return !alreadyRegistered;
+      });
       if (pendingCount) pendingCount.textContent = String(unusedInvites.length);
 
       if (pendingList) {
@@ -3073,8 +3200,7 @@
       onById('booking-status', 'change', syncBookingFormFields);
       onById('booking-partial-toggle', 'change', syncBookingFormFields);
 
-      onById('form-booking', 'submit', async function (e) {
-        e.preventDefault();
+      async function handleSaveBooking(alsoSendSms) {
         const ds = state.selectedDate;
         if (!ds) return;
 
@@ -3138,9 +3264,21 @@
             sector: sector
           });
           showToast('Demande envoyée à Emma (À valider) !');
+          if (alsoSendSms) {
+            triggerSmsToEmma(ds, bookingObj);
+          }
         } else {
           showToast('Journée enregistrée !');
         }
+      }
+
+      onById('form-booking', 'submit', async function (e) {
+        e.preventDefault();
+        await handleSaveBooking(false);
+      });
+
+      onById('btn-submit-booking-sms', 'click', async function () {
+        await handleSaveBooking(true);
       });
 
       // Actions sur fiche existante
@@ -3152,6 +3290,14 @@
         await persistBooking(ds, updated);
         document.getElementById('modal-day').classList.add('hidden');
         showToast('Réservation confirmée !');
+      });
+
+      onById('btn-refuse-booking', 'click', async function () {
+        const ds = state.selectedDate;
+        if (!ds) return;
+        await removeBooking(ds);
+        document.getElementById('modal-day').classList.add('hidden');
+        showToast('Demande refusée : la journée est de nouveau libre.');
       });
 
       onById('btn-sms-emma-detail', 'click', function () {
