@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Planning Renfort — Emma</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ajustements tactiles & scroll mobile */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    /* Animation douce du Bottom Sheet */
+    .sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Masquer la barre de défilement horizontale sur les chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-200/70">
+
+  <!-- Conteneur principal centré (simule un mobile large sur desktop, plein écran sur téléphone) -->
+  <div id="app" class="w-full max-w-md bg-stone-50 min-h-screen flex flex-col shadow-2xl relative pb-24">
+
+    <!-- ================= EN-TÊTE SYNTHÈSE ================= -->
+    <header class="bg-slate-900 text-white px-4 pt-4 pb-4 rounded-b-3xl shadow-md sticky top-0 z-20">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <!-- Icône Fer à cheval SVG -->
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 3v7a5 5 0 0 0 10 0V3"/>
+              <path d="M5 3h4"/>
+              <path d="M15 3h4"/>
+              <circle cx="7.5" cy="7" r="0.6" fill="currentColor"/>
+              <circle cx="16.5" cy="7" r="0.6" fill="currentColor"/>
+              <circle cx="8.5" cy="11.5" r="0.6" fill="currentColor"/>
+              <circle cx="15.5" cy="11.5" r="0.6" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight leading-tight">Planning Renfort — Emma</h1>
+            <p id="header-today-date" class="text-xs text-slate-300 font-medium capitalize"></p>
+          </div>
+        </div>
+
+        <!-- Bouton Copier Dispos SMS/WhatsApp -->
+        <button id="btn-copy-dispos" type="button" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold px-3 py-2.5 rounded-xl shadow-sm transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copier dispos</span>
+        </button>
+      </div>
+
+      <!-- Bandeau statut du jour + Prochaine dispo -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-800/90 p-2.5 rounded-2xl border border-slate-700/80">
+        <div class="flex flex-col justify-center pr-2 border-r border-slate-700">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aujourd'hui</span>
+          <div id="today-status-badge" class="mt-0.5 text-xs font-bold truncate">
+            <!-- Injecté par JS -->
+          </div>
+        </div>
+        <div class="flex flex-col justify-center pl-1">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Prochaine dispo</span>
+          <button id="btn-jump-next-free" type="button" class="mt-0.5 text-left text-xs font-bold text-emerald-400 hover:text-emerald-300 truncate flex items-center gap-1">
+            <span id="next-free-label">—</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= CONTENU DES ONGLETS ================= -->
+    <main class="flex-1 px-3.5 pt-4">
+
+      <!-- VUE 1 : CALENDRIER -->
+      <section id="view-calendar" class="space-y-3">
+        <!-- Navigation Mois -->
+        <div class="flex items-center justify-between bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+          <button id="btn-prev-month" type="button" aria-label="Mois précédent" class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+
+          <div class="flex flex-col items-center">
+            <h2 id="calendar-month-title" class="text-base font-extrabold text-slate-900 capitalize"></h2>
+            <button id="btn-today" type="button" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 px-2 py-0.5 rounded-full bg-indigo-50 mt-0.5">
+              Revenir à aujourd'hui
+            </button>
+          </div>
+
+          <button id="btn-next-month" type="button" aria-label="Mois suivant" class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Légende compacte -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1.5 bg-white rounded-xl border border-slate-200/70 text-[11px] font-semibold text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Libre</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>Réservée</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Option</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Repos</span>
+        </div>
+
+        <!-- Grille Calendrier -->
+        <div class="bg-white p-2.5 rounded-2xl shadow-sm border border-slate-200/80">
+          <!-- Jours de la semaine (Lundi à Dimanche) -->
+          <div class="grid grid-cols-7 gap-1 mb-1.5 text-center">
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Lun</div>
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Mar</div>
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Mer</div>
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Jeu</div>
+            <div class="text-[11px] font-bold text-slate-400 uppercase">Ven</div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Sam</div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase">Dim</div>
+          </div>
+
+          <!-- Cases des jours -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
+            <!-- Généré dynamiquement -->
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 pt-1">
+          Appuyez sur une journée pour réserver Emma ou voir les détails.
+        </p>
+      </section>
+
+      <!-- VUE 2 : PLANNING (Liste chronologique) -->
+      <section id="view-planning" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900">Journées à venir</h2>
+          <span id="planning-count" class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">0</span>
+        </div>
+
+        <!-- Filtres -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-xl">
+          <button type="button" data-filter="all" class="filter-btn py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition">
+            Toutes
+          </button>
+          <button type="button" data-filter="booked" class="filter-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Confirmées
+          </button>
+          <button type="button" data-filter="option" class="filter-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Options
+          </button>
+        </div>
+
+        <!-- Liste des réservations -->
+        <div id="planning-list" class="space-y-2.5">
+          <!-- Généré dynamiquement -->
+        </div>
+      </section>
+
+      <!-- VUE 3 : MARÉCHAUX (Répertoire) -->
+      <section id="view-farriers" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Confrères maréchaux</h2>
+            <p class="text-xs text-slate-500">Répertoire pour réservation express</p>
+          </div>
+          <button id="btn-open-add-farrier" type="button" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Ajouter</span>
+          </button>
+        </div>
+
+        <!-- Formulaire ajout/édition maréchal (repliable) -->
+        <form id="form-farrier" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 id="form-farrier-title" class="text-sm font-extrabold text-slate-900">Nouveau confrère</h3>
+            <button type="button" id="btn-cancel-farrier" class="text-xs font-semibold text-slate-400 hover:text-slate-600">Annuler</button>
+          </div>
+          <input type="hidden" id="farrier-id" />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nom & Prénom *</label>
+            <input type="text" id="farrier-name" required placeholder="Ex: Julien Moreau" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Téléphone</label>
+              <input type="tel" id="farrier-phone" placeholder="06 12 34 56 78" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Secteur habituel</label>
+              <input type="text" id="farrier-sector" placeholder="Ex: Sud Loire / Chantilly" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Notes (habitudes, matériel...)</label>
+            <input type="text" id="farrier-notes" placeholder="Ex: Beaucoup de chevaux de sport, forge mobile" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition">
+            Enregistrer le maréchal
+          </button>
+        </form>
+
+        <!-- Liste des maréchaux -->
+        <div id="farriers-list" class="space-y-2.5">
+          <!-- Généré dynamiquement -->
+        </div>
+      </section>
+
+      <!-- VUE 4 : DONNÉES & SAUVEGARDE -->
+      <section id="view-data" class="hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Sauvegarde & Données</h2>
+          <p class="text-xs text-slate-500">Vos données sont enregistrées automatiquement sur ce téléphone.</p>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 text-center">
+            <div id="stat-booked" class="text-xl font-extrabold text-rose-600">0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Confirmées</div>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 text-center">
+            <div id="stat-options" class="text-xl font-extrabold text-amber-500">0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Options</div>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 text-center">
+            <div id="stat-farriers" class="text-xl font-extrabold text-slate-800">0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Confrères</div>
+          </div>
+        </div>
+
+        <!-- Export / Import -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">Transférer ou sauvegarder</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Exportez un fichier de sauvegarde (.json) pour conserver une copie ou transférer le planning d'Emma vers un autre appareil.
+          </p>
+          <div class="grid grid-cols-1 gap-2.5 pt-1">
+            <button id="btn-export-json" type="button" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span>Télécharger la sauvegarde (JSON)</span>
+            </button>
+
+            <label class="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer border border-slate-300 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <span>Importer une sauvegarde (JSON)</span>
+              <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Gestion des exemples / Réinitialisation -->
+        <div class="bg-white p-4 rounded-2xl border border-rose-200 space-y-3">
+          <h3 class="text-sm font-extrabold text-rose-700">Zone de nettoyage</h3>
+          <p class="text-xs text-slate-600">
+            Supprimez en un clic les exemples pré-remplis ou videz tout le calendrier pour repartir à zéro.
+          </p>
+          <div class="space-y-2">
+            <button id="btn-clear-demo" type="button" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs rounded-xl transition">
+              Effacer uniquement les données d'exemple
+            </button>
+            <button id="btn-clear-all" type="button" class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-bold text-xs rounded-xl transition">
+              Tout effacer (planning + répertoire)
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= NAVIGATION INFÉRIEURE (4 ONGLETS) ================= -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-1.5 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-tab="calendar" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-900 bg-slate-100 font-bold transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span class="text-[11px]">Calendrier</span>
+        </button>
+
+        <button type="button" data-tab="planning" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition relative">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span class="text-[11px]">Planning</span>
+        </button>
+
+        <button type="button" data-tab="farriers" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span class="text-[11px]">Maréchaux</span>
+        </button>
+
+        <button type="button" data-tab="data" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span class="text-[11px]">Données</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ================= BOTTOM SHEET (MODALE DU JOUR) ================= -->
+    <div id="day-modal" class="fixed inset-0 z-50 hidden flex items-end justify-center">
+      <!-- Fond sombre -->
+      <div id="modal-backdrop" class="sheet-backdrop fixed inset-0 bg-slate-950/60 opacity-0"></div>
+
+      <!-- Panneau glissant -->
+      <div id="modal-panel" class="sheet-panel relative w-full max-w-md bg-white rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col translate-y-full">
+        <!-- Poignée visuelle mobile -->
+        <div class="w-full flex justify-center pt-3 pb-1 shrink-0" id="modal-drag-handle">
+          <div class="w-12 h-1.5 bg-slate-300 rounded-full"></div>
+        </div>
+
+        <!-- En-tête du Bottom Sheet -->
+        <div class="px-5 pb-3 border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
+          <div>
+            <p id="modal-date-label" class="text-base font-extrabold text-slate-900 capitalize"></p>
+            <div id="modal-status-pill" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold">
+              <!-- Injecté par JS -->
+            </div>
+          </div>
+          <button id="btn-close-modal" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Corps défilant du Bottom Sheet -->
+        <div class="p-5 overflow-y-auto space-y-4">
+
+          <!-- MODE A : RÉSUMÉ SI DÉJÀ RÉSERVÉ / OPTION / REPOS -->
+          <div id="modal-view-details" class="hidden space-y-4">
+            <div id="details-card" class="p-4 rounded-2xl border space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Maréchal demandeur</span>
+                  <h4 id="detail-farrier" class="text-lg font-extrabold text-slate-900"></h4>
+                </div>
+                <a id="detail-call-btn" href="#" class="hidden items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                  </svg>
+                  <span>Appeler</span>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200/60">
+                  <span class="block text-[10px] font-bold uppercase text-slate-400">Créneau</span>
+                  <span id="detail-slot" class="font-bold text-slate-800"></span>
+                </div>
+                <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200/60">
+                  <span class="block text-[10px] font-bold uppercase text-slate-400">Secteur / Écurie</span>
+                  <span id="detail-sector" class="font-bold text-slate-800"></span>
+                </div>
+              </div>
+
+              <div id="detail-notes-box" class="bg-white/80 p-3 rounded-xl border border-slate-200/60 text-xs">
+                <span class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Notes & Travail prévu</span>
+                <p id="detail-notes" class="text-slate-700 font-medium whitespace-pre-line"></p>
+              </div>
+            </div>
+
+            <!-- Boutons d'action rapide -->
+            <div class="space-y-2 pt-1">
+              <button id="btn-confirm-option" type="button" class="hidden w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
+                Valider l'option en réservation confirmée
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-edit-booking" type="button" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition">
+                  Modifier les infos
+                </button>
+                <button id="btn-free-day" type="button" class="py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl transition">
+                  Libérer la journée
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE B : FORMULAIRE DE RÉSERVATION / ÉDITION -->
+          <form id="modal-form-booking" class="space-y-3.5">
+            <!-- Choix du statut en gros boutons tactiles -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Statut de la journée</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-status="booked" class="status-choice py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold flex flex-col items-center gap-1 transition">
+                  <span class="w-3 h-3 rounded-full bg-rose-600"></span>
+                  <span>Confirmée</span>
+                </button>
+                <button type="button" data-status="option" class="status-choice py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold flex flex-col items-center gap-1 transition">
+                  <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span>Option</span>
+                </button>
+                <button type="button" data-status="rest" class="status-choice py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold flex flex-col items-center gap-1 transition">
+                  <span class="w-3 h-3 rounded-full bg-slate-500"></span>
+                  <span>Repos Emma</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Champs spécifiques si Confirmée ou Option -->
+            <div id="booking-fields-wrapper" class="space-y-3.5">
+              <!-- Sélection rapide d'un maréchal enregistré -->
+              <div id="quick-farriers-container">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Sélection rapide d'un confrère</label>
+                <div id="quick-farriers-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                  <!-- Chips injectées par JS -->
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nom du maréchal *</label>
+                <input type="text" id="input-farrier" placeholder="Ex: Marc Lefèvre" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Téléphone</label>
+                  <input type="tel" id="input-phone" placeholder="06 00 00 00 00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Créneau</label>
+                  <select id="input-slot" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <option value="Journée complète">Journée complète</option>
+                    <option value="Matin">Matin</option>
+                    <option value="Après-midi">Après-midi</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Secteur / Écurie</label>
+                <input type="text" id="input-sector" placeholder="Ex: Écurie des Pins / Secteur Nord" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Notes (chevaux, ferrure, parage...)</label>
+              <textarea id="input-notes" rows="2" placeholder="Ex: 7 chevaux (5 ferrures complètes + 2 parages)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+            </div>
+
+            <div class="pt-1 flex gap-2">
+              <button type="submit" class="flex-1 py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md transition">
+                Enregistrer la journée
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= NOTIFICATION TOAST & CONFIRMATION INLINE ================= -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-200 max-w-[90vw]">
+      <span id="toast-icon" class="text-emerald-400">✓</span>
+      <span id="toast-message">Action effectuée</span>
+    </div>
+
+    <!-- Modale de confirmation personnalisée (remplace confirm() natif) -->
+    <div id="confirm-dialog" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/60">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-4">
+        <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Confirmation</h3>
+        <p id="confirm-text" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="confirm-cancel" type="button" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">Annuler</button>
+          <button id="confirm-ok" type="button" class="py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl">Confirmer</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= LOGIQUE JAVASCRIPT ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // --- CLÉS DE STOCKAGE LOCAL ---
+      const STORAGE_KEY_BOOKINGS = 'emma_renfort_bookings_v1';
+      const STORAGE_KEY_FARRIERS = 'emma_renfort_farriers_v1';
+      const STORAGE_KEY_INIT = 'emma_renfort_initialized_v1';
+
+      // --- ÉTAT DE L'APPLICATION ---
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      let state = {
+        currentYear: today.getFullYear(),
+        currentMonth: today.getMonth(), // 0-11
+        bookings: {}, // { "YYYY-MM-DD": { status: 'booked'|'option'|'rest', farrier, phone, sector, slot, notes, isDemo? } }
+        farriers: [], // [ { id, name, phone, sector, notes, isDemo? } ]
+        activeTab: 'calendar',
+        planningFilter: 'all',
+        selectedDateStr: null,
+        modalStatus: 'booked'
+      };
+
+      // --- UTILITAIRES DE DATES ---
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseISODate(isoStr) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatFullDateFR(isoStr) {
+        const d = parseISODate(isoStr);
+        return d.toLocaleDateString('fr-FR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      function formatShortDateFR(isoStr) {
+        const d = parseISODate(isoStr);
+        return d.toLocaleDateString('fr-FR', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short'
+        });
+      }
+
+      const TODAY_ISO = toISODate(today);
+
+      // --- DONNÉES D'EXEMPLE RÉALISTES ---
+      function seedInitialData() {
+        const alreadyInit = localStorage.getItem(STORAGE_KEY_INIT);
+        if (alreadyInit) {
+          try {
+            state.bookings = JSON.parse(localStorage.getItem(STORAGE_KEY_BOOKINGS) || '{}');
+            state.farriers = JSON.parse(localStorage.getItem(STORAGE_KEY_FARRIERS) || '[]');
+            return;
+          } catch (e) {
+            console.error('Erreur lecture localStorage:', e);
+          }
+        }
+
+        // Création de 2 maréchaux d'exemple
+        const demoFarriers = [
+          {
+            id: 'demo-f1',
+            name: 'Marc Lefèvre',
+            phone: '06 14 28 59 10',
+            sector: 'Écuries de Chantilly / Nord',
+            notes: 'Sport & CSO, forge dans le camion',
+            isDemo: true
+          },
+          {
+            id: 'demo-f2',
+            name: 'Julien Moreau',
+            phone: '06 72 41 09 33',
+            sector: 'Vallée de Chevreuse',
+            notes: 'Tournée élevage + chevaux de loisir',
+            isDemo: true
+          }
+        ];
+
+        // Création de 2 réservations d'exemple sur le mois en cours (à venir si possible)
+        const d1 = new Date(today.getFullYear(), today.getMonth(), Math.min(today.getDate() + 2, 27));
+        const d2 = new Date(today.getFullYear(), today.getMonth(), Math.min(today.getDate() + 5, 28));
+
+        const demoBookings = {};
+        demoBookings[toISODate(d1)] = {
+          status: 'booked',
+          farrier: 'Marc Lefèvre',
+          phone: '06 14 28 59 10',
+          sector: 'Haras des Cèdres',
+          slot: 'Journée complète',
+          notes: '6 chevaux (4 ferrures antérieures + 2 complètes). RDV 8h30 sur place.',
+          isDemo: true
+        };
+        demoBookings[toISODate(d2)] = {
+          status: 'option',
+          farrier: 'Julien Moreau',
+          phone: '06 72 41 09 33',
+          sector: 'Centre Équestre du Val',
+          slot: 'Journée complète',
+          notes: 'En attente confirmation proprio pour 5 parages + 2 ferrures.',
+          isDemo: true
+        };
+
+        state.farriers = demoFarriers;
+        state.bookings = demoBookings;
+        saveAll();
+        localStorage.setItem(STORAGE_KEY_INIT, 'true');
+      }
+
+      function saveAll() {
+        try {
+          localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(state.bookings));
+          localStorage.setItem(STORAGE_KEY_FARRIERS, JSON.stringify(state.farriers));
+        } catch (e) {
+          showToast('Erreur de sauvegarde locale', true);
+        }
+      }
+
+      // --- NOTIFICATIONS TOAST & CONFIRMATION ---
+      let toastTimeout = null;
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toast-icon');
+        const text = document.getElementById('toast-message');
+        text.textContent = msg;
+        icon.textContent = isError ? '!' : '✓';
+        icon.className = isError ? 'text-rose-400 font-extrabold' : 'text-emerald-400 font-extrabold';
+
+        toast.classList.remove('opacity-0', 'pointer-events-none');
+        toast.classList.add('opacity-100');
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0', 'pointer-events-none');
+          toast.classList.remove('opacity-100');
+        }, 2600);
+      }
+
+      function askConfirm(title, text) {
+        return new Promise((resolve) => {
+          const dialog = document.getElementById('confirm-dialog');
+          document.getElementById('confirm-title').textContent = title;
+          document.getElementById('confirm-text').textContent = text;
+          dialog.classList.remove('hidden');
+          dialog.classList.add('flex');
+
+          const btnCancel = document.getElementById('confirm-cancel');
+          const btnOk = document.getElementById('confirm-ok');
+
+          const cleanup = (result) => {
+            dialog.classList.add('hidden');
+            dialog.classList.remove('flex');
+            btnCancel.onclick = null;
+            btnOk.onclick = null;
+            resolve(result);
+          };
+
+          btnCancel.onclick = () => cleanup(false);
+          btnOk.onclick = () => cleanup(true);
+        });
+      }
+
+      // --- CALCUL DES DISPONIBILITÉS ---
+      function getUpcomingFreeDays(limit = 6) {
+        const freeDays = [];
+        const cursor = new Date(today);
+        // On cherche sur les 60 prochains jours
+        for (let i = 0; i < 60 && freeDays.length < limit; i++) {
+          const iso = toISODate(cursor);
+          const entry = state.bookings[iso];
+          // Par défaut, les dimanches ne sont pas proposés en priorité sauf si besoin,
+          // mais ici tout jour sans réservation/repos est considéré libre (on exclut dimanche des propositions SMS auto pour plus de réalisme)
+          const dayOfWeek = cursor.getDay(); // 0 = Dimanche
+          if (!entry && dayOfWeek !== 0) {
+            freeDays.push(iso);
+          }
+          cursor.setDate(cursor.getDate() + 1);
+        }
+        return freeDays;
+      }
+
+      // --- MISE À JOUR DE L'EN-TÊTE ---
+      function renderHeader() {
+        document.getElementById('header-today-date').textContent = today.toLocaleDateString('fr-FR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        });
+
+        const todayEntry = state.bookings[TODAY_ISO];
+        const statusBadge = document.getElementById('today-status-badge');
+
+        if (!todayEntry) {
+          statusBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Libre aujourd'hui</span>`;
+        } else if (todayEntry.status === 'booked') {
+          statusBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-400"></span>${escapeHTML(todayEntry.farrier)}</span>`;
+        } else if (todayEntry.status === 'option') {
+          statusBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Option : ${escapeHTML(todayEntry.farrier)}</span>`;
+        } else {
+          statusBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 text-slate-300"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Repos Emma</span>`;
+        }
+
+        const freeDays = getUpcomingFreeDays(1);
+        const nextFreeLabel = document.getElementById('next-free-label');
+        const jumpBtn = document.getElementById('btn-jump-next-free');
+        if (freeDays.length > 0) {
+          const nextIso = freeDays[0];
+          nextFreeLabel.textContent = nextIso === TODAY_ISO ? "Aujourd'hui" : formatShortDateFR(nextIso);
+          jumpBtn.dataset.date = nextIso;
+        } else {
+          nextFreeLabel.textContent = 'Aucune sous 60j';
+          jumpBtn.dataset.date = '';
+        }
+      }
+
+      // --- RENDU DU CALENDRIER MENSUEL ---
+      function renderCalendar() {
+        const monthDate = new Date(state.currentYear, state.currentMonth, 1);
+        document.getElementById('calendar-month-title').textContent = monthDate.toLocaleDateString('fr-FR', {
+          month: 'long',
+          year: 'numeric'
+        });
+
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+
+        // Premier jour du mois (0=Dim -> on convertit pour Lundi=0 ... Dimanche=6)
+        const firstDayIndex = (monthDate.getDay() + 6) % 7;
+        const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+
+        // Cases vides avant le 1er du mois
+        for (let i = 0; i < firstDayIndex; i++) {
+          const emptyCell = document.createElement('div');
+          emptyCell.className = 'h-16 sm:h-20 rounded-xl bg-slate-50/60';
+          grid.appendChild(emptyCell);
+        }
+
+        // Cases des jours du mois
+        for (let day = 1; day <= daysInMonth; day++) {
+          const cellDate = new Date(state.currentYear, state.currentMonth, day);
+          const iso = toISODate(cellDate);
+          const entry = state.bookings[iso];
+          const isToday = iso === TODAY_ISO;
+          const isPast = cellDate < today;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.date = iso;
+
+          // Couleurs selon le statut
+          let bgClass = 'bg-emerald-50/90 border-emerald-200 hover:bg-emerald-100 text-emerald-950';
+          let dotClass = 'bg-emerald-500';
+          let subText = 'Libre';
+          let subTextClass = 'text-emerald-700/80';
+
+          if (entry) {
+            if (entry.status === 'booked') {
+              bgClass = 'bg-rose-600 border-rose-700 hover:bg-rose-700 text-white shadow-sm';
+              dotClass = 'bg-white';
+              subText = entry.farrier || 'Réservée';
+              subTextClass = 'text-rose-100 font-bold';
+            } else if (entry.status === 'option') {
+              bgClass = 'bg-amber-400 border-amber-500 hover:bg-amber-500 text-slate-950 shadow-sm';
+              dotClass = 'bg-slate-900';
+              subText = entry.farrier || 'Option';
+              subTextClass = 'text-slate-900 font-bold';
+            } else if (entry.status === 'rest') {
+              bgClass = 'bg-slate-200 border-slate-300 hover:bg-slate-300 text-slate-700';
+              dotClass = 'bg-slate-500';
+              subText = 'Repos';
+              subTextClass = 'text-slate-600 font-semibold';
+            }
+          }
+
+          if (isPast && !entry) {
+            bgClass = 'bg-slate-100/80 border-slate-200/70 text-slate-400';
+            dotClass = 'bg-slate-300';
+            subText = '—';
+            subTextClass = 'text-slate-400';
+          } else if (isPast && entry) {
+            bgClass += ' opacity-75';
+          }
+
+          const todayRing = isToday ? 'ring-2 ring-offset-1 ring-slate-900' : '';
+
+          btn.className = `h-16 sm:h-20 p-1.5 rounded-xl border flex flex-col justify-between text-left transition active:scale-95 overflow-hidden ${bgClass} ${todayRing}`;
+
+          btn.innerHTML = `
+            <div class="w-full flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-extrabold leading-none">${day}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+            </div>
+            <div class="w-full">
+              <span class="block text-[10px] leading-tight truncate ${subTextClass}">${escapeHTML(subText)}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => openDayModal(iso));
+          grid.appendChild(btn);
+        }
+      }
+
+      // --- RENDU DE LA VUE PLANNING ---
+      function renderPlanning() {
+        const listEl = document.getElementById('planning-list');
+        const countEl = document.getElementById('planning-count');
+
+        // Récupérer toutes les dates >= aujourd'hui ayant une réservation ou option
+        const entries = Object.entries(state.bookings)
+          .filter(([iso, data]) => {
+            if (iso < TODAY_ISO) return false;
+            if (data.status === 'rest') return false;
+            if (state.planningFilter !== 'all' && data.status !== state.planningFilter) return false;
+            return true;
+          })
+          .sort(([a], [b]) => a.localeCompare(b));
+
+        countEl.textContent = entries.length;
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-700">Aucune journée planifiée</p>
+              <p class="text-xs text-slate-500">Appuyez sur une date libre dans le calendrier pour bloquer un renfort.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = entries.map(([iso, item]) => {
+          const isOption = item.status === 'option';
+          const badgeClass = isOption
+            ? 'bg-amber-100 text-amber-800 border-amber-300'
+            : 'bg-rose-100 text-rose-800 border-rose-300';
+          const badgeText = isOption ? 'Option en attente' : 'Confirmée';
+          const borderLeft = isOption ? 'border-l-4 border-l-amber-500' : 'border-l-4 border-l-rose-600';
+
+          return `
+            <div data-date="${iso}" class="planning-card bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm ${borderLeft} cursor-pointer active:scale-[0.99] transition">
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <span class="text-xs font-extrabold text-slate-900 capitalize">${formatFullDateFR(iso)}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeClass} shrink-0">${badgeText}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-extrabold text-slate-800">${escapeHTML(item.farrier)}</p>
+                  <p class="text-xs text-slate-500 font-medium">
+                    ${escapeHTML(item.slot || 'Journée complète')}${item.sector ? ' • ' + escapeHTML(item.sector) : ''}
+                  </p>
+                </div>
+                ${item.phone ? `
+                  <a href="tel:${escapeHTML(item.phone)}" onclick="event.stopPropagation()" class="w-10 h-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0" aria-label="Appeler ${escapeHTML(item.farrier)}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                    </svg>
+                  </a>
+                ` : ''}
+              </div>
+              ${item.notes ? `<p class="mt-2 text-xs text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100">${escapeHTML(item.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.planning-card').forEach((card) => {
+          card.addEventListener('click', () => openDayModal(card.dataset.date));
+        });
+      }
+
+      // --- RENDU DU RÉPERTOIRE DES MARÉCHAUX ---
+      function renderFarriers() {
+        const listEl = document.getElementById('farriers-list');
+
+        if (state.farriers.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-700">Aucun maréchal enregistré</p>
+              <p class="text-xs text-slate-500">Ajoutez les confrères qui font régulièrement appel à Emma.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = state.farriers.map((f) => `
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">${escapeHTML(f.name)}</h3>
+                ${f.sector ? `<p class="text-xs font-medium text-slate-500">${escapeHTML(f.sector)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${f.phone ? `
+                  <a href="tel:${escapeHTML(f.phone)}" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center" title="Appeler">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                    </svg>
+                  </a>
+                ` : ''}
+                <button type="button" data-edit-farrier="${f.id}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center" title="Modifier">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button type="button" data-del-farrier="${f.id}" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="Supprimer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            ${f.notes ? `<p class="text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl">${escapeHTML(f.notes)}</p>` : ''}
+            <button type="button" data-book-farrier="${f.id}" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+              Planifier un renfort avec ${escapeHTML(f.name.split(' ')[0])}
+            </button>
+          </div>
+        `).join('');
+
+        // Événements sur les cartes maréchaux
+        listEl.querySelectorAll('[data-edit-farrier]').forEach((btn) => {
+          btn.addEventListener('click', () => editFarrier(btn.dataset.editFarrier));
+        });
+        listEl.querySelectorAll('[data-del-farrier]').forEach((btn) => {
+          btn.addEventListener('click', () => deleteFarrier(btn.dataset.delFarrier));
+        });
+        listEl.querySelectorAll('[data-book-farrier]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const f = state.farriers.find((x) => x.id === btn.dataset.bookFarrier);
+            if (!f) return;
+            const freeDays = getUpcomingFreeDays(1);
+            const targetDate = freeDays[0] || TODAY_ISO;
+            switchTab('calendar');
+            openDayModal(targetDate, true, f);
+          });
+        });
+      }
+
+      // --- RENDU STATISTIQUES ONGLET DONNÉES ---
+      function renderDataStats() {
+        const values = Object.values(state.bookings);
+        const bookedCount = values.filter((b) => b.status === 'booked').length;
+        const optionCount = values.filter((b) => b.status === 'option').length;
+
+        document.getElementById('stat-booked').textContent = bookedCount;
+        document.getElementById('stat-options').textContent = optionCount;
+        document.getElementById('stat-farriers').textContent = state.farriers.length;
+      }
+
+      // --- BOTTOM SHEET (MODALE DU JOUR) ---
+      function openDayModal(isoStr, forceEdit = false, prefillFarrier = null) {
+        state.selectedDateStr = isoStr;
+        const entry = state.bookings[isoStr];
+
+        document.getElementById('modal-date-label').textContent = formatFullDateFR(isoStr);
+
+        const pill = document.getElementById('modal-status-pill');
+        const detailsView = document.getElementById('modal-view-details');
+        const formView = document.getElementById('modal-form-booking');
+
+        // Mise à jour du badge de statut en haut du Bottom Sheet
+        if (!entry) {
+          pill.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600"></span> Journée libre';
+        } else if (entry.status === 'booked') {
+          pill.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span> Réservée (Confirmée)';
+        } else if (entry.status === 'option') {
+          pill.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Option en attente';
+        } else {
+          pill.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span> Repos / Indisponible';
+        }
+
+        // Afficher soit les détails (si déjà occupé et pas en mode édition), soit le formulaire
+        if (entry && !forceEdit) {
+          detailsView.classList.remove('hidden');
+          formView.classList.add('hidden');
+
+          const detailsCard = document.getElementById('details-card');
+          if (entry.status === 'booked') {
+            detailsCard.className = 'p-4 rounded-2xl border border-rose-200 bg-rose-50/60 space-y-3';
+          } else if (entry.status === 'option') {
+            detailsCard.className = 'p-4 rounded-2xl border border-amber-200 bg-amber-50/70 space-y-3';
+          } else {
+            detailsCard.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-100 space-y-3';
+          }
+
+          document.getElementById('detail-farrier').textContent =
+            entry.status === 'rest' ? 'Repos / Indisponible perso' : (entry.farrier || 'Non précisé');
+          document.getElementById('detail-slot').textContent =
+            entry.status === 'rest' ? 'Toute la journée' : (entry.slot || 'Journée complète');
+          document.getElementById('detail-sector').textContent =
+            entry.sector || 'Non précisé';
+
+          const notesBox = document.getElementById('detail-notes-box');
+          if (entry.notes) {
+            notesBox.classList.remove('hidden');
+            document.getElementById('detail-notes').textContent = entry.notes;
+          } else {
+            notesBox.classList.add('hidden');
+          }
+
+          const callBtn = document.getElementById('detail-call-btn');
+          if (entry.phone && entry.status !== 'rest') {
+            callBtn.href = `tel:${entry.phone}`;
+            callBtn.classList.remove('hidden');
+            callBtn.classList.add('inline-flex');
+          } else {
+            callBtn.classList.add('hidden');
+            callBtn.classList.remove('inline-flex');
+          }
+
+          const confirmOptBtn = document.getElementById('btn-confirm-option');
+          if (entry.status === 'option') {
+            confirmOptBtn.classList.remove('hidden');
+          } else {
+            confirmOptBtn.classList.add('hidden');
+          }
+        } else {
+          // Mode formulaire
+          detailsView.classList.add('hidden');
+          formView.classList.remove('hidden');
+
+          const initialStatus = entry ? entry.status : 'booked';
+          setModalStatusChoice(initialStatus);
+
+          // Peupler les chips de sélection rapide des maréchaux
+          renderQuickFarrierChips();
+
+          document.getElementById('input-farrier').value = prefillFarrier
+            ? prefillFarrier.name
+            : (entry ? (entry.farrier || '') : '');
+          document.getElementById('input-phone').value = prefillFarrier
+            ? (prefillFarrier.phone || '')
+            : (entry ? (entry.phone || '') : '');
+          document.getElementById('input-sector').value = prefillFarrier
+            ? (prefillFarrier.sector || '')
+            : (entry ? (entry.sector || '') : '');
+          document.getElementById('input-slot').value = entry ? (entry.slot || 'Journée complète') : 'Journée complète';
+          document.getElementById('input-notes').value = entry ? (entry.notes || '') : '';
+        }
+
+        // Ouverture animée
+        const modal = document.getElementById('day-modal');
+        const backdrop = document.getElementById('modal-backdrop');
+        const panel = document.getElementById('modal-panel');
+
+        modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          backdrop.classList.remove('opacity-0');
+          backdrop.classList.add('opacity-100');
+          panel.classList.remove('translate-y-full');
+          panel.classList.add('translate-y-0');
+        });
+      }
+
+      function closeDayModal() {
+        const modal = document.getElementById('day-modal');
+        const backdrop = document.getElementById('modal-backdrop');
+        const panel = document.getElementById('modal-panel');
+
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('translate-y-0');
+        panel.classList.add('translate-y-full');
+
+        setTimeout(() => {
+          modal.classList.add('hidden');
+        }, 280);
+      }
+
+      function setModalStatusChoice(status) {
+        state.modalStatus = status;
+        document.querySelectorAll('.status-choice').forEach((btn) => {
+          const isSelected = btn.dataset.status === status;
+          btn.className = 'status-choice py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold flex flex-col items-center gap-1 transition ';
+          if (isSelected) {
+            if (status === 'booked') {
+              btn.className += 'border-rose-600 bg-rose-50 text-rose-900';
+            } else if (status === 'option') {
+              btn.className += 'border-amber-500 bg-amber-50 text-amber-900';
+            } else {
+              btn.className += 'border-slate-700 bg-slate-100 text-slate-900';
+            }
+          } else {
+            btn.className += 'border-slate-200 bg-white text-slate-500';
+          }
+        });
+
+        const wrapper = document.getElementById('booking-fields-wrapper');
+        if (status === 'rest') {
+          wrapper.classList.add('hidden');
+        } else {
+          wrapper.classList.remove('hidden');
+        }
+      }
+
+      function renderQuickFarrierChips() {
+        const container = document.getElementById('quick-farriers-container');
+        const chipsEl = document.getElementById('quick-farriers-chips');
+
+        if (state.farriers.length === 0) {
+          container.classList.add('hidden');
+          return;
+        }
+        container.classList.remove('hidden');
+
+        chipsEl.innerHTML = state.farriers.map((f) => `
+          <button type="button" data-chip-id="${f.id}" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 transition">
+            ${escapeHTML(f.name)}
+          </button>
+        `).join('');
+
+        chipsEl.querySelectorAll('[data-chip-id]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const f = state.farriers.find((x) => x.id === chip.dataset.chipId);
+            if (!f) return;
+            document.getElementById('input-farrier').value = f.name;
+            document.getElementById('input-phone').value = f.phone || '';
+            if (f.sector) document.getElementById('input-sector').value = f.sector;
+          });
+        });
+      }
+
+      // --- ACTIONS SUR LES RÉSERVATIONS ---
+      document.getElementById('modal-form-booking').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const iso = state.selectedDateStr;
+        if (!iso) return;
+
+        const status = state.modalStatus;
+        const farrier = document.getElementById('input-farrier').value.trim();
+        const phone = document.getElementById('input-phone').value.trim();
+        const sector = document.getElementById('input-sector').value.trim();
+        const slot = document.getElementById('input-slot').value;
+        const notes = document.getElementById('input-notes').value.trim();
+
+        if (status !== 'rest' && !farrier) {
+          showToast('Indiquez le nom du maréchal', true);
+          document.getElementById('input-farrier').focus();
+          return;
+        }
+
+        state.bookings[iso] = {
+          status,
+          farrier: status === 'rest' ? 'Repos Emma' : farrier,
+          phone: status === 'rest' ? '' : phone,
+          sector: status === 'rest' ? '' : sector,
+          slot: status === 'rest' ? 'Journée complète' : slot,
+          notes
+        };
+
+        saveAll();
+        refreshAllViews();
+        closeDayModal();
+        showToast(status === 'rest' ? 'Repos enregistré' : 'Journée enregistrée');
+      });
+
+      document.getElementById('btn-confirm-option').addEventListener('click', () => {
+        const iso = state.selectedDateStr;
+        if (!iso || !state.bookings[iso]) return;
+        state.bookings[iso].status = 'booked';
+        saveAll();
+        refreshAllViews();
+        openDayModal(iso, false);
+        showToast('Option validée en réservation confirmée');
+      });
+
+      document.getElementById('btn-edit-booking').addEventListener('click', () => {
+        if (!state.selectedDateStr) return;
+        openDayModal(state.selectedDateStr, true);
+      });
+
+      document.getElementById('btn-free-day').addEventListener('click', async () => {
+        const iso = state.selectedDateStr;
+        if (!iso) return;
+        const ok = await askConfirm(
+          'Libérer cette journée ?',
+          `Emma redeviendra disponible le ${formatFullDateFR(iso)}.`
+        );
+        if (!ok) return;
+
+        delete state.bookings[iso];
+        saveAll();
+        refreshAllViews();
+        closeDayModal();
+        showToast('Journée libérée');
+      });
+
+      // --- COPIE RAPIDE DES DISPOS POUR SMS / WHATSAPP ---
+      document.getElementById('btn-copy-dispos').addEventListener('click', () => {
+        const freeDays = getUpcomingFreeDays(6);
+        let text = '';
+        if (freeDays.length === 0) {
+          text = "Salut, Emma est complète sur les prochaines semaines. Je te redis dès qu'un créneau se libère !";
+        } else {
+          const lines = freeDays.map((iso) => `• ${formatFullDateFR(iso)}`);
+          text = `Salut ! Voici les prochaines disponibilités d'Emma pour un renfort :\n${lines.join('\n')}\nDis-moi quelle journée t'arrange pour que je te la bloque.`;
+        }
+
+        // Utilisation d'un textarea temporaire + execCommand('copy') pour compatibilité mobile & iframe
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.focus();
+        tempInput.select();
+
+        try {
+          document.execCommand('copy');
+          showToast('Dispos copiées ! Prêt à coller dans SMS / WhatsApp');
+        } catch (err) {
+          showToast('Impossible de copier automatiquement', true);
+        } finally {
+          document.body.removeChild(tempInput);
+        }
+      });
+
+      // --- GESTION RÉPERTOIRE MARÉCHAUX ---
+      const formFarrier = document.getElementById('form-farrier');
+
+      document.getElementById('btn-open-add-farrier').addEventListener('click', () => {
+        document.getElementById('form-farrier-title').textContent = 'Nouveau confrère';
+        document.getElementById('farrier-id').value = '';
+        document.getElementById('farrier-name').value = '';
+        document.getElementById('farrier-phone').value = '';
+        document.getElementById('farrier-sector').value = '';
+        document.getElementById('farrier-notes').value = '';
+        formFarrier.classList.remove('hidden');
+        document.getElementById('farrier-name').focus();
+      });
+
+      document.getElementById('btn-cancel-farrier').addEventListener('click', () => {
+        formFarrier.classList.add('hidden');
+      });
+
+      formFarrier.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('farrier-id').value;
+        const name = document.getElementById('farrier-name').value.trim();
+        const phone = document.getElementById('farrier-phone').value.trim();
+        const sector = document.getElementById('farrier-sector').value.trim();
+        const notes = document.getElementById('farrier-notes').value.trim();
+
+        if (!name) return;
+
+        if (id) {
+          const idx = state.farriers.findIndex((f) => f.id === id);
+          if (idx !== -1) {
+            state.farriers[idx] = { ...state.farriers[idx], name, phone, sector, notes, isDemo: false };
+          }
+        } else {
+          state.farriers.unshift({
+            id: 'f-' + Date.now(),
+            name,
+            phone,
+            sector,
+            notes
+          });
+        }
+
+        saveAll();
+        formFarrier.classList.add('hidden');
+        refreshAllViews();
+        showToast('Confrère enregistré');
+      });
+
+      function editFarrier(id) {
+        const f = state.farriers.find((x) => x.id === id);
+        if (!f) return;
+        document.getElementById('form-farrier-title').textContent = 'Modifier le confrère';
+        document.getElementById('farrier-id').value = f.id;
+        document.getElementById('farrier-name').value = f.name;
+        document.getElementById('farrier-phone').value = f.phone || '';
+        document.getElementById('farrier-sector').value = f.sector || '';
+        document.getElementById('farrier-notes').value = f.notes || '';
+        formFarrier.classList.remove('hidden');
+        formFarrier.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      async function deleteFarrier(id) {
+        const f = state.farriers.find((x) => x.id === id);
+        if (!f) return;
+        const ok = await askConfirm('Supprimer ce contact ?', `Retirer ${f.name} du répertoire ?`);
+        if (!ok) return;
+        state.farriers = state.farriers.filter((x) => x.id !== id);
+        saveAll();
+        refreshAllViews();
+        showToast('Contact supprimé');
+      }
+
+      // --- EXPORT / IMPORT JSON & NETTOYAGE ---
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          app: 'Planning Renfort Emma',
+          exportedAt: new Date().toISOString(),
+          bookings: state.bookings,
+          farriers: state.farriers
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `planning-emma-${TODAY_ISO}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Sauvegarde JSON téléchargée');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && typeof parsed.bookings === 'object' && Array.isArray(parsed.farriers)) {
+              state.bookings = parsed.bookings;
+              state.farriers = parsed.farriers;
+              saveAll();
+              refreshAllViews();
+              showToast('Planning importé avec succès');
+            } else {
+              showToast('Format de fichier invalide', true);
+            }
+          } catch (err) {
+            showToast('Impossible de lire le fichier JSON', true);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-clear-demo').addEventListener('click', async () => {
+        const ok = await askConfirm(
+          'Effacer les exemples ?',
+          'Les réservations et contacts d’exemple seront retirés. Vos propres ajouts seront conservés.'
+        );
+        if (!ok) return;
+
+        Object.keys(state.bookings).forEach((iso) => {
+          if (state.bookings[iso].isDemo) {
+            delete state.bookings[iso];
+          }
+        });
+        state.farriers = state.farriers.filter((f) => !f.isDemo);
+        saveAll();
+        refreshAllViews();
+        showToast('Données d’exemple supprimées');
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', async () => {
+        const ok = await askConfirm(
+          'Tout effacer ?',
+          'Attention : toutes les réservations et tous les maréchaux enregistrés seront définitivement supprimés.'
+        );
+        if (!ok) return;
+
+        state.bookings = {};
+        state.farriers = [];
+        saveAll();
+        refreshAllViews();
+        showToast('Toutes les données ont été effacées');
+      });
+
+      // --- NAVIGATION & INTERACTIONS DIVERSES ---
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        ['calendar', 'planning', 'farriers', 'data'].forEach((t) => {
+          const sec = document.getElementById(`view-${t}`);
+          if (t === tabName) {
+            sec.classList.remove('hidden');
+          } else {
+            sec.classList.add('hidden');
+          }
+        });
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-900 bg-slate-100 font-bold transition'
+            : 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 font-semibold transition';
+        });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        state.currentMonth--;
+        if (state.currentMonth < 0) {
+          state.currentMonth = 11;
+          state.currentYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        state.currentMonth++;
+        if (state.currentMonth > 11) {
+          state.currentMonth = 0;
+          state.currentYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-today').addEventListener('click', () => {
+        state.currentYear = today.getFullYear();
+        state.currentMonth = today.getMonth();
+        renderCalendar();
+      });
+
+      document.getElementById('btn-jump-next-free').addEventListener('click', (e) => {
+        const iso = e.currentTarget.dataset.date;
+        if (!iso) return;
+        const d = parseISODate(iso);
+        state.currentYear = d.getFullYear();
+        state.currentMonth = d.getMonth();
+        switchTab('calendar');
+        renderCalendar();
+        openDayModal(iso);
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.planningFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const isSel = b.dataset.filter === state.planningFilter;
+            b.className = isSel
+              ? 'filter-btn py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition'
+              : 'filter-btn py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+          });
+          renderPlanning();
+        });
+      });
+
+      document.querySelectorAll('.status-choice').forEach((btn) => {
+        btn.addEventListener('click', () => setModalStatusChoice(btn.dataset.status));
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeDayModal);
+      document.getElementById('modal-backdrop').addEventListener('click', closeDayModal);
+
+      // Balayage tactile (swipe) gauche/droite sur le calendrier pour changer de mois
+      let touchStartX = 0;
+      const calSection = document.getElementById('view-calendar');
+      calSection.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      calSection.addEventListener('touchend', (e) => {
+        const diffX = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diffX) > 65) {
+          if (diffX < 0) {
+            document.getElementById('btn-next-month').click();
+          } else {
+            document.getElementById('btn-prev-month').click();
+          }
+        }
+      }, { passive: true });
+
+      function escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function refreshAllViews() {
+        renderHeader();
+        renderCalendar();
+        renderPlanning();
+        renderFarriers();
+        renderDataStats();
+      }
+
+      // --- INITIALISATION ---
+      seedInitialData();
+      refreshAllViews();
+    })();
+  </script>
+</body>
+</html>
