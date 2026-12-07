@@ -54,7 +54,6 @@
     .ring-bell {
       animation: bellRing 0.65s ease-in-out;
     }
-    /* Barre de défilement discrète */
     ::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -82,7 +81,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Planning Renfort</h1>
-              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Sauvegarde locale"></span>
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" title="Connexion Firebase en cours..."></span>
             </div>
             <p id="header-role-subtitle" class="text-[11px] font-semibold text-slate-500 truncate">Vue Visiteur • Disponibilités</p>
           </div>
@@ -313,11 +312,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="settings-emma-id" class="block text-xs font-bold text-slate-700 mb-1">Identifiant Emma</label>
-              <input id="settings-emma-id" type="text" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+              <input id="settings-emma-id" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
             </div>
             <div>
               <label for="settings-emma-pass" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe Emma</label>
-              <input id="settings-emma-pass" type="text" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
+              <input id="settings-emma-pass" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" required class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-amber-500 outline-none" />
             </div>
           </div>
 
@@ -352,20 +351,20 @@
         </form>
       </div>
 
-      <!-- Synchronisation multi-téléphones -->
+      <!-- Synchronisation Cloud Firebase -->
       <div class="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Synchronisation automatique</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Base de données Cloud temps réel</h3>
             <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              Le planning se met à jour automatiquement à chaque visite pour Emma, les confrères et les visiteurs, sans aucune manipulation.
+              Synchronisation instantanée entre tous les téléphones et visiteurs via Firebase Firestore, sans aucune manipulation.
             </p>
           </div>
-          <span id="cloud-sync-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Actif</span>
+          <span id="cloud-sync-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">Connexion...</span>
         </div>
 
         <button id="btn-force-sync-settings" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-xs transition">
-          Actualiser le planning maintenant
+          Vérifier et actualiser maintenant
         </button>
       </div>
 
@@ -386,7 +385,7 @@
           <div id="robin-accounts-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Encart Export & Maintenance ( Robin ) fidèle à la capture -->
+        <!-- Encart Export & Maintenance ( Robin ) -->
         <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3.5">
           <h3 class="text-base font-extrabold text-slate-900">Export & Maintenance ( Robin )</h3>
 
@@ -408,15 +407,15 @@
           <div class="rounded-2xl bg-slate-950 text-slate-300 p-3.5 text-[11px] font-mono space-y-1">
             <div class="flex justify-between">
               <span class="text-slate-400">Version appli :</span>
-              <span id="diag-app-version" class="text-amber-400">Version 1.3.0</span>
+              <span id="diag-app-version" class="text-amber-400">Version 2.0.0</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-400">Stockage local :</span>
+              <span class="text-slate-400">Cache local :</span>
               <span id="diag-ls-status" class="text-emerald-400">OK</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-400">Synchro distante :</span>
-              <span id="diag-fs-status" class="text-amber-400">Initialisation...</span>
+              <span class="text-slate-400">Base Cloud :</span>
+              <span id="diag-fs-status" class="text-amber-400">Connexion...</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Journées / Confrères :</span>
@@ -431,7 +430,7 @@
   <!-- PIED DE PAGE / NUMÉRO DE VERSION -->
   <footer class="max-w-lg mx-auto px-4 pb-10 pt-1 text-center">
     <span id="app-version-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-bold">
-      Version 1.4.0
+      Version 2.0.0
     </span>
   </footer>
 
@@ -750,44 +749,30 @@
   <!-- ================= SCRIPT PRINCIPAL ================= -->
   <script>
     // --- VERSION DE L'APPLICATION ---
-    const APP_VERSION = 'Version 1.4.2';
+    const APP_VERSION = 'Version 2.0.0';
+
+    // --- CONFIGURATION FIREBASE FIRESTORE (PROJET PLANNING-RENFORT-EMMA) ---
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDGliPP9WlmBH5TvZFIW2tD_qnAf09jt2g",
+      authDomain: "planning-renfort-emma.firebaseapp.com",
+      projectId: "planning-renfort-emma",
+      storageBucket: "planning-renfort-emma.firebasestorage.app",
+      messagingSenderId: "713441042942",
+      appId: "1:713441042942:web:e6f7749f8bac97c8a460af"
+    };
 
     // --- IDENTIFIANTS PAR DÉFAUT ---
     const DEFAULT_EMMA_CREDS = { username: 'emma', password: 'marechal2026' };
     const ROBIN_CREDS = { username: 'robin', password: 'robin2026' };
 
-    // --- CLÉS STOCKAGE ---
-    const LS_BOOKINGS = 'emma_renfort_v5_bookings';
-    const LS_DELETED_BOOKINGS = 'emma_renfort_v5_deleted_bookings';
-    const LS_CONFRERES = 'emma_renfort_v5_confreres';
-    const LS_INVITES = 'emma_renfort_v5_invites';
-    const LS_NOTIFS = 'emma_renfort_v5_notifs';
-    const LS_SETTINGS = 'emma_renfort_v5_settings';
-    const LS_SEEDED = 'emma_renfort_v5_seeded';
-    const LS_AUTH_SESSION = 'emma_renfort_v5_session';
-    const LS_SYNC_ID = 'emma_renfort_v5_sync_id';
-    const NTFY_SYNC_BASE = 'https://ntfy.sh';
-
-    // --- CANAL GLOBAL DÉTERMINISTE (MÊME BASE POUR TOUS LES VISITEURS DU SITE) ---
-    function getGlobalSyncTopic() {
-      const originKey = (window.location.hostname + window.location.pathname)
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_|_$/g, '');
-      const base = originKey || 'emma_renfort_local';
-      let h1 = 0x811c9dc5;
-      let h2 = 0x1b873593;
-      for (let i = 0; i < base.length; i++) {
-        const ch = base.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 0x01000193);
-        h2 ^= (ch + i);
-        h2 = Math.imul(h2, 0x85ebca6b);
-      }
-      const hashStr = (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
-      return 'emma_renfort_v7_' + base.slice(0, 24) + '_' + hashStr;
-    }
+    // --- CLÉS CACHE LOCAL ---
+    const LS_BOOKINGS = 'emma_renfort_v6_bookings';
+    const LS_CONFRERES = 'emma_renfort_v6_confreres';
+    const LS_INVITES = 'emma_renfort_v6_invites';
+    const LS_NOTIFS = 'emma_renfort_v6_notifs';
+    const LS_SETTINGS = 'emma_renfort_v6_settings';
+    const LS_SEEDED = 'emma_renfort_v6_seeded';
+    const LS_AUTH_SESSION = 'emma_renfort_v6_session';
 
     // --- ÉTAT GLOBAL ---
     const now = new Date();
@@ -800,17 +785,15 @@
       rememberMe: true,
       selectedDate: null,
       activeInvitePayload: null,
-      syncBlobId: '',
-      cloudSyncReady: false,
       isSyncing: false,
       bookings: {},
-      deletedBookings: {},
       confreres: [],
       invitations: [],
       notifications: [],
       knownNotifIds: new Set(),
       initialNotifsLoaded: false,
       firestoreReady: false,
+      firestoreError: '',
       settings: {
         ntfyTopic: '',
         emmaPhone: '',
@@ -868,6 +851,21 @@
     function getCurrentConfrere() {
       if (state.role !== 'confrere' || !state.confrereId) return null;
       return state.confreres.find(function (c) { return c.id === state.confrereId; }) || null;
+    }
+
+    function cleanForFirestore(obj) {
+      if (obj === null || typeof obj !== 'object') return obj;
+      if (Array.isArray(obj)) {
+        return obj.map(cleanForFirestore);
+      }
+      const res = {};
+      Object.keys(obj).forEach(function (k) {
+        const val = obj[k];
+        if (val !== undefined) {
+          res[k] = cleanForFirestore(val);
+        }
+      });
+      return res;
     }
 
     // --- POP-UP CENTRÉE ---
@@ -980,24 +978,11 @@
           if (parsed && parsed.token) return parsed;
         } catch (e) {}
       }
-      return { token: rawToken, name: '', phone: '', emmaPhone: '', syncId: '' };
+      return { token: rawToken, name: '', phone: '', emmaPhone: '' };
     }
 
     function buildInviteUrl(encodedToken) {
-      let url = getBaseAppUrl() + '?invite=' + encodeURIComponent(encodedToken);
-      if (state.syncBlobId) {
-        url += '&blob=' + encodeURIComponent(state.syncBlobId);
-      }
-      return url;
-    }
-
-    function readBlobIdFromUrl() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const qBlob = params.get('blob') || params.get('sync');
-        if (qBlob && qBlob.trim()) return qBlob.trim();
-      } catch (e) {}
-      return null;
+      return getBaseAppUrl() + '?invite=' + encodeURIComponent(encodedToken);
     }
 
     function readInviteTokenFromUrl() {
@@ -1022,16 +1007,11 @@
       } catch (e) {}
     }
 
-    // --- STOCKAGE LOCAL & SESSION PERSISTANTE ---
+    // --- CACHE LOCAL & SESSION PERSISTANTE ---
     function loadFromLocalStorage() {
       try {
         const rawB = safeStorageGet(localStorage, LS_BOOKINGS);
         if (rawB) state.bookings = JSON.parse(rawB) || {};
-      } catch (e) {}
-
-      try {
-        const rawDb = safeStorageGet(localStorage, LS_DELETED_BOOKINGS);
-        if (rawDb) state.deletedBookings = JSON.parse(rawDb) || {};
       } catch (e) {}
 
       try {
@@ -1058,15 +1038,6 @@
         const rawS = safeStorageGet(localStorage, LS_SETTINGS);
         if (rawS) state.settings = Object.assign({}, state.settings, JSON.parse(rawS));
       } catch (e) {}
-
-      const urlBlobId = readBlobIdFromUrl();
-      const savedBlobId = safeStorageGet(localStorage, LS_SYNC_ID);
-      if (urlBlobId && urlBlobId.indexOf(':') === -1) {
-        state.syncBlobId = urlBlobId;
-        safeStorageSet(localStorage, LS_SYNC_ID, urlBlobId);
-      } else if (savedBlobId && savedBlobId.indexOf(':') === -1) {
-        state.syncBlobId = savedBlobId;
-      }
 
       try {
         const rawSess = safeStorageGet(sessionStorage, LS_AUTH_SESSION) || safeStorageGet(localStorage, LS_AUTH_SESSION);
@@ -1108,90 +1079,18 @@
 
     function saveToLocalStorage() {
       safeStorageSet(localStorage, LS_BOOKINGS, JSON.stringify(state.bookings));
-      safeStorageSet(localStorage, LS_DELETED_BOOKINGS, JSON.stringify(state.deletedBookings || {}));
       safeStorageSet(localStorage, LS_CONFRERES, JSON.stringify(state.confreres));
       safeStorageSet(localStorage, LS_INVITES, JSON.stringify(state.invitations));
       safeStorageSet(localStorage, LS_NOTIFS, JSON.stringify(state.notifications));
       safeStorageSet(localStorage, LS_SETTINGS, JSON.stringify(state.settings));
-      if (state.syncBlobId) {
-        safeStorageSet(localStorage, LS_SYNC_ID, state.syncBlobId);
-      }
 
       const diagLs = document.getElementById('diag-ls-status');
       if (diagLs) diagLs.textContent = 'OK (' + Object.keys(state.bookings).length + ' j.)';
     }
 
-    function seedDemoDataIfEmpty() {
-      if (safeStorageGet(localStorage, LS_SEEDED) === '1') return;
-      if (Object.keys(state.bookings).length > 0 || state.confreres.length > 0) {
-        safeStorageSet(localStorage, LS_SEEDED, '1');
-        return;
-      }
-
-      const base = new Date();
-      const dPlus2 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 2);
-      const dPlus5 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 5);
-      const dPlus8 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 8);
-
-      const s2 = toDateStr(dPlus2.getFullYear(), dPlus2.getMonth(), dPlus2.getDate());
-      const s5 = toDateStr(dPlus5.getFullYear(), dPlus5.getMonth(), dPlus5.getDate());
-      const s8 = toDateStr(dPlus8.getFullYear(), dPlus8.getMonth(), dPlus8.getDate());
-
-      state.confreres = [
-        {
-          id: 'conf_demo_1',
-          name: 'Julien Moreau',
-          phone: '06 45 12 89 30',
-          username: 'julien',
-          password: '123',
-          createdAt: Date.now(),
-          isDemo: true
-        }
-      ];
-
-      state.bookings[s2] = {
-        status: 'reserved',
-        farrierName: 'Julien Moreau',
-        farrierPhone: '06 45 12 89 30',
-        confrereId: 'conf_demo_1',
-        slot: 'Journée complète',
-        sector: 'Secteur Vallée',
-        horses: 7,
-        notes: '08h30 aux Écuries du Chêne',
-        isDemo: true
-      };
-
-      state.bookings[s5] = {
-        status: 'option',
-        farrierName: 'Julien Moreau',
-        farrierPhone: '06 45 12 89 30',
-        confrereId: 'conf_demo_1',
-        slot: 'Matin',
-        sector: 'Haras des Pins',
-        horses: 4,
-        notes: '09h00 entrée cour principale',
-        isDemo: true
-      };
-
-      state.bookings[s8] = {
-        status: 'indispo',
-        partialAvailable: true,
-        fromHour: '08h00',
-        toHour: '12h30',
-        reason: 'Disponible matinée uniquement',
-        isDemo: true
-      };
-
-      safeStorageSet(localStorage, LS_SEEDED, '1');
-      saveToLocalStorage();
-    }
-
-    // --- SYNCHRONISATION MULTI-TÉLÉPHONES (CLOUD JSON + FIRESTORE OPTIONNEL) ---
+    // --- BASE DE DONNÉES TEMPS RÉEL FIREBASE FIRESTORE ---
     let db = null;
-    let fbFirestore = null;
-    let pollTimer = null;
-    const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'emma-marechalerie';
-    const basePath = 'artifacts/' + appId + '/public/data';
+    let fsApi = null;
 
     function setSyncIndicator(mode) {
       const dot = document.getElementById('sync-dot');
@@ -1202,13 +1101,13 @@
       if (dot) {
         if (mode === 'syncing') {
           dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-          dot.title = 'Synchronisation en cours...';
+          dot.title = 'Synchronisation Firebase...';
         } else if (mode === 'connected') {
           dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-          dot.title = 'Synchronisé entre téléphones';
+          dot.title = 'Base Cloud Firebase temps réel active';
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
-          dot.title = 'Sauvegarde locale';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          dot.title = 'Hors-ligne / Erreur Firebase';
         }
       }
 
@@ -1219,632 +1118,417 @@
 
       if (cloudBadge) {
         if (mode === 'connected') {
-          cloudBadge.textContent = 'Synchronisé';
+          cloudBadge.textContent = 'Temps réel actif';
           cloudBadge.className = 'shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
         } else if (mode === 'syncing') {
-          cloudBadge.textContent = 'Synchro...';
+          cloudBadge.textContent = 'Connexion...';
           cloudBadge.className = 'shrink-0 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold';
         } else {
-          cloudBadge.textContent = 'Mode local';
-          cloudBadge.className = 'shrink-0 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-[11px] font-extrabold';
+          cloudBadge.textContent = 'Hors-ligne';
+          cloudBadge.className = 'shrink-0 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold';
         }
       }
 
       if (diagFs) {
         if (state.firestoreReady) {
-          diagFs.textContent = 'Firestore Cloud actif';
+          diagFs.textContent = 'Firebase Firestore (temps réel)';
           diagFs.className = 'text-emerald-400';
-        } else if (state.cloudSyncReady) {
-          diagFs.textContent = 'Sync Globale active';
-          diagFs.className = 'text-emerald-400';
+        } else if (state.firestoreError) {
+          diagFs.textContent = state.firestoreError;
+          diagFs.className = 'text-rose-400';
         } else {
-          diagFs.textContent = 'Mode local (hors-ligne)';
+          diagFs.textContent = 'Initialisation...';
           diagFs.className = 'text-amber-400';
         }
       }
     }
 
-    function getUtf8ByteLength(str) {
+    async function seedDemoDataIfFirestoreEmpty() {
+      if (!db || !fsApi) return;
+      if (safeStorageGet(localStorage, LS_SEEDED) === '1') return;
+
       try {
-        return new TextEncoder().encode(str).length;
-      } catch (e) {
-        return unescape(encodeURIComponent(str)).length;
-      }
+        const [bSnap, cSnap] = await Promise.all([
+          fsApi.getDocs(fsApi.collection(db, 'bookings')),
+          fsApi.getDocs(fsApi.collection(db, 'confreres'))
+        ]);
+
+        if (!bSnap.empty || !cSnap.empty) {
+          safeStorageSet(localStorage, LS_SEEDED, '1');
+          return;
+        }
+
+        const base = new Date();
+        const dPlus2 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 2);
+        const dPlus5 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 5);
+        const dPlus8 = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 8);
+
+        const s2 = toDateStr(dPlus2.getFullYear(), dPlus2.getMonth(), dPlus2.getDate());
+        const s5 = toDateStr(dPlus5.getFullYear(), dPlus5.getMonth(), dPlus5.getDate());
+        const s8 = toDateStr(dPlus8.getFullYear(), dPlus8.getMonth(), dPlus8.getDate());
+
+        await Promise.all([
+          fsApi.setDoc(fsApi.doc(db, 'confreres', 'conf_demo_1'), {
+            id: 'conf_demo_1',
+            name: 'Julien Moreau',
+            phone: '06 45 12 89 30',
+            username: 'julien',
+            password: '123',
+            createdAt: Date.now(),
+            isDemo: true
+          }),
+          fsApi.setDoc(fsApi.doc(db, 'bookings', s2), {
+            status: 'reserved',
+            farrierName: 'Julien Moreau',
+            farrierPhone: '06 45 12 89 30',
+            confrereId: 'conf_demo_1',
+            slot: 'Journée complète',
+            sector: 'Secteur Vallée',
+            horses: 7,
+            notes: '08h30 aux Écuries du Chêne',
+            isDemo: true,
+            updatedAt: Date.now()
+          }),
+          fsApi.setDoc(fsApi.doc(db, 'bookings', s5), {
+            status: 'option',
+            farrierName: 'Julien Moreau',
+            farrierPhone: '06 45 12 89 30',
+            confrereId: 'conf_demo_1',
+            slot: 'Matin',
+            sector: 'Haras des Pins',
+            horses: 4,
+            notes: '09h00 entrée cour principale',
+            isDemo: true,
+            updatedAt: Date.now()
+          }),
+          fsApi.setDoc(fsApi.doc(db, 'bookings', s8), {
+            status: 'indispo',
+            partialAvailable: true,
+            fromHour: '08h00',
+            toHour: '12h30',
+            reason: 'Disponible matinée uniquement',
+            isDemo: true,
+            updatedAt: Date.now()
+          })
+        ]);
+
+        safeStorageSet(localStorage, LS_SEEDED, '1');
+      } catch (e) {}
     }
 
-    // --- FORMAT COMPACT POUR SYNCHRONISATION CLOUD FIABLE ---
-    function packSnapshotForCloud(snapshot) {
-      const bMap = {};
-      const srcBookings = snapshot.bookings || {};
-      Object.keys(srcBookings).forEach(function (ds) {
-        const b = srcBookings[ds];
-        if (!b) return;
-        bMap[ds] = {
-          s: b.status || 'option',
-          n: b.farrierName || '',
-          p: b.farrierPhone || '',
-          cid: b.confrereId || '',
-          sl: b.slot || '',
-          sec: b.sector || '',
-          h: b.horses || null,
-          nt: b.notes || '',
-          pa: b.partialAvailable ? 1 : 0,
-          fh: b.fromHour || '',
-          th: b.toHour || '',
-          r: b.reason || '',
-          d: b.isDemo ? 1 : 0,
-          u: b.updatedAt || 0
-        };
-      });
-
-      const cList = (snapshot.confreres || []).map(function (c) {
-        return {
-          id: c.id,
-          n: c.name || '',
-          p: c.phone || '',
-          u: c.username || '',
-          w: c.password || '',
-          it: c.inviteToken || '',
-          ca: c.createdAt || 0,
-          d: c.isDemo ? 1 : 0
-        };
-      });
-
-      const iList = (snapshot.invitations || []).slice(-15).map(function (inv) {
-        return {
-          t: inv.token,
-          tn: inv.targetName || '',
-          tp: inv.targetPhone || '',
-          ca: inv.createdAt || 0,
-          u: inv.used ? 1 : 0,
-          ub: inv.usedBy || '',
-          ua: inv.usedAt || 0
-        };
-      });
-
-      const nList = (snapshot.notifications || []).slice(0, 8).map(function (nt) {
-        return {
-          id: nt.id,
-          t: nt.title || '',
-          b: nt.body || '',
-          ca: nt.createdAt || 0,
-          r: nt.read ? 1 : 0
-        };
-      });
-
-      const st = snapshot.settings || {};
-      return {
-        v: 2,
-        t: snapshot.updatedAt || Date.now(),
-        b: bMap,
-        db: snapshot.deletedBookings || {},
-        c: cList,
-        i: iList,
-        n: nList,
-        s: {
-          nt: st.ntfyTopic || '',
-          ep: st.emmaPhone || '',
-          eu: st.emmaUsername || DEFAULT_EMMA_CREDS.username,
-          ew: st.emmaPassword || DEFAULT_EMMA_CREDS.password
-        }
-      };
-    }
-
-    function unpackSnapshotFromCloud(raw) {
-      if (!raw || typeof raw !== 'object') return null;
-      if (raw.v !== 2) return raw;
-
-      const bookings = {};
-      if (raw.b && typeof raw.b === 'object') {
-        Object.keys(raw.b).forEach(function (ds) {
-          const x = raw.b[ds];
-          if (!x) return;
-          bookings[ds] = {
-            status: x.s || 'option',
-            farrierName: x.n || '',
-            farrierPhone: x.p || '',
-            confrereId: x.cid || '',
-            slot: x.sl || 'Journée complète',
-            sector: x.sec || '',
-            horses: x.h || null,
-            notes: x.nt || '',
-            partialAvailable: Boolean(x.pa),
-            fromHour: x.fh || '',
-            toHour: x.th || '',
-            reason: x.r || '',
-            isDemo: Boolean(x.d),
-            updatedAt: x.u || raw.t || 0
-          };
-        });
-      }
-
-      const confreres = Array.isArray(raw.c) ? raw.c.map(function (x) {
-        return {
-          id: x.id,
-          name: x.n || '',
-          phone: x.p || '',
-          username: x.u || '',
-          password: x.w || '',
-          inviteToken: x.it || '',
-          createdAt: x.ca || 0,
-          isDemo: Boolean(x.d)
-        };
-      }) : [];
-
-      const invitations = Array.isArray(raw.i) ? raw.i.map(function (x) {
-        return {
-          token: x.t,
-          targetName: x.tn || '',
-          targetPhone: x.tp || '',
-          createdAt: x.ca || 0,
-          used: Boolean(x.u),
-          usedBy: x.ub || '',
-          usedAt: x.ua || 0
-        };
-      }) : [];
-
-      const notifications = Array.isArray(raw.n) ? raw.n.map(function (x) {
-        return {
-          id: x.id,
-          title: x.t || '',
-          body: x.b || '',
-          createdAt: x.ca || 0,
-          read: Boolean(x.r)
-        };
-      }) : [];
-
-      const sRaw = raw.s || {};
-      return {
-        updatedAt: raw.t || 0,
-        bookings: bookings,
-        deletedBookings: (raw.db && typeof raw.db === 'object') ? raw.db : {},
-        confreres: confreres,
-        invitations: invitations,
-        notifications: notifications,
-        settings: {
-          ntfyTopic: sRaw.nt || '',
-          emmaPhone: sRaw.ep || '',
-          emmaUsername: sRaw.eu || DEFAULT_EMMA_CREDS.username,
-          emmaPassword: sRaw.ew || DEFAULT_EMMA_CREDS.password
-        }
-      };
-    }
-
-    function buildCloudSnapshot() {
-      return {
-        updatedAt: Date.now(),
-        bookings: state.bookings || {},
-        deletedBookings: state.deletedBookings || {},
-        confreres: state.confreres || [],
-        invitations: state.invitations || [],
-        notifications: state.notifications || [],
-        settings: Object.assign({}, state.settings)
-      };
-    }
-
-    function applyCloudSnapshot(snap, silent) {
-      if (!snap || typeof snap !== 'object') return;
-      if (snap.bookings && typeof snap.bookings === 'object') {
-        state.bookings = snap.bookings;
-      }
-      if (snap.deletedBookings && typeof snap.deletedBookings === 'object') {
-        state.deletedBookings = snap.deletedBookings;
-      }
-      if (Array.isArray(snap.confreres)) {
-        state.confreres = snap.confreres;
-      }
-      if (Array.isArray(snap.invitations)) {
-        state.invitations = snap.invitations;
-      }
-      if (Array.isArray(snap.notifications)) {
-        let hasBrandNew = false;
-        snap.notifications.forEach(function (n) {
-          if (n && n.id && !state.knownNotifIds.has(n.id)) {
-            state.knownNotifIds.add(n.id);
-            if (!n.read) hasBrandNew = true;
-          }
-        });
-        state.notifications = snap.notifications;
-        if (!silent && state.initialNotifsLoaded && hasBrandNew && isAdminRole()) {
-          playNotificationChime();
-          ringBellIcon();
-        }
-      }
-      if (snap.settings && typeof snap.settings === 'object') {
-        state.settings = Object.assign({}, state.settings, snap.settings);
-      }
-
-      saveToLocalStorage();
-      applyRoleUI();
-    }
-
-    function mergeSnapshots(localSnap, remoteSnap) {
-      if (!remoteSnap || typeof remoteSnap !== 'object') return localSnap;
-      if (!localSnap || typeof localSnap !== 'object') return remoteSnap;
-
-      const remoteIsNewer = (remoteSnap.updatedAt || 0) >= (localSnap.updatedAt || 0);
-
-      // Fusion des suppressions de journées par dateStr
-      const mergedDeleted = {};
-      const allDelDates = new Set([
-        ...Object.keys(localSnap.deletedBookings || {}),
-        ...Object.keys(remoteSnap.deletedBookings || {})
-      ]);
-      allDelDates.forEach(function (ds) {
-        mergedDeleted[ds] = Math.max(
-          (localSnap.deletedBookings && localSnap.deletedBookings[ds]) || 0,
-          (remoteSnap.deletedBookings && remoteSnap.deletedBookings[ds]) || 0
-        );
-      });
-
-      // Fusion des réservations par dateStr en comparant l'horodatage de chaque journée
-      const mergedBookings = {};
-      const allBookingDates = new Set([
-        ...Object.keys(localSnap.bookings || {}),
-        ...Object.keys(remoteSnap.bookings || {})
-      ]);
-      allBookingDates.forEach(function (ds) {
-        const lb = localSnap.bookings ? localSnap.bookings[ds] : null;
-        const rb = remoteSnap.bookings ? remoteSnap.bookings[ds] : null;
-        const lTs = lb ? (lb.updatedAt || localSnap.updatedAt || 0) : 0;
-        const rTs = rb ? (rb.updatedAt || remoteSnap.updatedAt || 0) : 0;
-        const delTs = mergedDeleted[ds] || 0;
-
-        let winner = null;
-        let winTs = 0;
-        if (lb && rb) {
-          if (rTs >= lTs) { winner = rb; winTs = rTs; }
-          else { winner = lb; winTs = lTs; }
-        } else if (rb) {
-          winner = rb; winTs = rTs;
-        } else if (lb) {
-          winner = lb; winTs = lTs;
-        }
-
-        if (winner && winTs >= delTs) {
-          mergedBookings[ds] = winner;
-        }
-      });
-
-      // Fusion des confrères sans jamais perdre un compte nouvellement créé
-      const confMap = {};
-      (localSnap.confreres || []).forEach(function (c) {
-        if (c && c.id) confMap[c.id] = c;
-      });
-      (remoteSnap.confreres || []).forEach(function (c) {
-        if (c && c.id) confMap[c.id] = c;
-      });
-      const mergedConfreres = Object.keys(confMap).map(function (id) { return confMap[id]; });
-
-      // Fusion des invitations : si l'une est marquée used: true ou correspond à un confrère inscrit, elle est validée
-      const invMap = {};
-      (localSnap.invitations || []).forEach(function (inv) {
-        if (inv && inv.token) invMap[inv.token] = Object.assign({}, inv);
-      });
-      (remoteSnap.invitations || []).forEach(function (inv) {
-        if (inv && inv.token) {
-          const prev = invMap[inv.token];
-          if (prev) {
-            invMap[inv.token] = Object.assign({}, prev, inv, {
-              used: Boolean(prev.used || inv.used),
-              usedBy: inv.usedBy || prev.usedBy || '',
-              usedAt: inv.usedAt || prev.usedAt || 0
-            });
-          } else {
-            invMap[inv.token] = Object.assign({}, inv);
-          }
-        }
-      });
-      const mergedInvitations = Object.keys(invMap).map(function (t) {
-        const inv = invMap[t];
-        const matchedConf = mergedConfreres.find(function (c) {
+    async function reconcileInvitationsWithConfreres() {
+      if (!db || !fsApi) return;
+      const pending = state.invitations.filter(function (i) { return !i.used; });
+      for (let idx = 0; idx < pending.length; idx++) {
+        const inv = pending[idx];
+        const matched = state.confreres.find(function (c) {
           return (c.inviteToken && c.inviteToken === inv.token) ||
             (inv.targetName && c.name && c.name.trim().toLowerCase() === inv.targetName.trim().toLowerCase() && (c.createdAt || 0) >= (inv.createdAt || 0) - 60000);
         });
-        if (matchedConf && !inv.used) {
-          inv.used = true;
-          inv.usedBy = matchedConf.name;
-          inv.usedAt = matchedConf.createdAt || Date.now();
-        }
-        return inv;
-      });
-
-      // Fusion des notifications par ID
-      const notifMap = {};
-      (localSnap.notifications || []).forEach(function (n) {
-        if (n && n.id) notifMap[n.id] = Object.assign({}, n);
-      });
-      (remoteSnap.notifications || []).forEach(function (n) {
-        if (n && n.id) {
-          const prev = notifMap[n.id];
-          notifMap[n.id] = prev
-            ? Object.assign({}, prev, n, { read: Boolean(prev.read || n.read) })
-            : Object.assign({}, n);
-        }
-      });
-      const mergedNotifications = Object.keys(notifMap)
-        .map(function (id) { return notifMap[id]; })
-        .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })
-        .slice(0, 15);
-
-      const mergedSettings = remoteIsNewer
-        ? Object.assign({}, localSnap.settings || {}, remoteSnap.settings || {})
-        : Object.assign({}, remoteSnap.settings || {}, localSnap.settings || {});
-
-      return {
-        updatedAt: Math.max(localSnap.updatedAt || 0, remoteSnap.updatedAt || 0),
-        bookings: mergedBookings,
-        deletedBookings: mergedDeleted,
-        confreres: mergedConfreres,
-        invitations: mergedInvitations,
-        notifications: mergedNotifications,
-        settings: mergedSettings
-      };
-    }
-
-    async function fetchFromGlobalNtfy() {
-      const topic = getGlobalSyncTopic();
-      try {
-        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic) + '/json?poll=1&since=all&_t=' + Date.now(), {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (!res.ok) return null;
-        const rawText = await res.text();
-        const lines = rawText.trim().split('\n').filter(Boolean);
-        let combined = null;
-
-        for (let i = 0; i < lines.length; i++) {
+        if (matched) {
           try {
-            const env = JSON.parse(lines[i]);
-            if (!env || env.event !== 'message') continue;
-
-            let rawPayloadStr = env.message || '';
-            // Si ntfy a basculé le payload en pièce jointe (attachment), on le télécharge aussi
-            if ((!rawPayloadStr || rawPayloadStr.trim().charAt(0) !== '{') && env.attachment && env.attachment.url) {
-              try {
-                const attRes = await fetch(env.attachment.url, { cache: 'no-store' });
-                if (attRes.ok) rawPayloadStr = await attRes.text();
-              } catch (eAtt) {}
-            }
-
-            if (rawPayloadStr && rawPayloadStr.trim().charAt(0) === '{') {
-              const rawPayload = JSON.parse(rawPayloadStr);
-              const payload = unpackSnapshotFromCloud(rawPayload);
-              if (payload && typeof payload === 'object') {
-                combined = combined ? mergeSnapshots(combined, payload) : payload;
-              }
-            }
-          } catch (e2) {}
+            await fsApi.setDoc(fsApi.doc(db, 'invitations', inv.token), cleanForFirestore({
+              used: true,
+              usedBy: matched.name,
+              usedAt: matched.createdAt || Date.now()
+            }), { merge: true });
+          } catch (e) {}
         }
-        return combined;
-      } catch (e) {
-        return null;
       }
     }
 
-    async function publishToGlobalNtfy(snapshot) {
-      const topic = getGlobalSyncTopic();
-      try {
-        const packed = packSnapshotForCloud(snapshot);
-        let bodyStr = JSON.stringify(packed);
-
-        // Réduction progressive sous 3500 octets UTF-8 pour garantir le stockage direct dans env.message
-        while (getUtf8ByteLength(bodyStr) > 3500 && packed.n.length > 1) {
-          packed.n.pop();
-          bodyStr = JSON.stringify(packed);
-        }
-        while (getUtf8ByteLength(bodyStr) > 3500 && packed.i.length > 2) {
-          packed.i.shift();
-          bodyStr = JSON.stringify(packed);
-        }
-        if (getUtf8ByteLength(bodyStr) > 3500) {
-          const pastCutoff = getTodayDateStr();
-          Object.keys(packed.b).sort().forEach(function (ds) {
-            if (ds < pastCutoff && getUtf8ByteLength(JSON.stringify(packed)) > 3500) {
-              delete packed.b[ds];
-            }
-          });
-          bodyStr = JSON.stringify(packed);
-        }
-
-        const res = await fetch(NTFY_SYNC_BASE + '/' + encodeURIComponent(topic), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          body: bodyStr
-        });
-        return res.ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function fetchLatestRemoteSnapshot() {
-      return await fetchFromGlobalNtfy();
-    }
-
-    async function pushSnapshotEverywhere(snapshot) {
-      return await publishToGlobalNtfy(snapshot);
-    }
-
-    async function pullCloudState(silent, showFeedbackToast) {
-      if (state.isSyncing) return false;
-      state.isSyncing = true;
+    async function initFirestoreRealtime() {
       setSyncIndicator('syncing');
       try {
-        const remote = await fetchLatestRemoteSnapshot();
-        if (remote) {
-          state.cloudSyncReady = true;
-          const merged = mergeSnapshots(buildCloudSnapshot(), remote);
-          applyCloudSnapshot(merged, silent);
+        const dynamicImport = new Function('u', 'return import(u)');
+        const fbAppMod = await dynamicImport('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        fsApi = await dynamicImport('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+        const app = fbAppMod.initializeApp(FIREBASE_CONFIG);
+        db = fsApi.getFirestore(app);
+
+        await seedDemoDataIfFirestoreEmpty();
+
+        // 1. Écoute temps réel des réservations / disponibilités
+        fsApi.onSnapshot(fsApi.collection(db, 'bookings'), function (snapshot) {
+          const nextBookings = {};
+          snapshot.forEach(function (docSnap) {
+            nextBookings[docSnap.id] = docSnap.data();
+          });
+          state.bookings = nextBookings;
+          state.firestoreReady = true;
+          state.firestoreError = '';
           setSyncIndicator('connected');
-          if (showFeedbackToast) showToast('Planning synchronisé !');
-          return true;
-        } else {
-          // Aucune donnée distante encore publiée : publie l'état initial
-          const snap = buildCloudSnapshot();
-          const ok = await pushSnapshotEverywhere(snap);
-          state.cloudSyncReady = ok;
-          setSyncIndicator(ok ? 'connected' : 'local');
-          if (showFeedbackToast) {
-            showToast(ok ? 'Planning synchronisé !' : 'Mode hors-ligne : vérifiez votre connexion.', !ok);
+          saveToLocalStorage();
+          refreshAllViews();
+        }, function (err) {
+          state.firestoreError = err && err.message ? err.message : 'Erreur lecture bookings';
+          setSyncIndicator('error');
+        });
+
+        // 2. Écoute temps réel des confrères inscrits
+        fsApi.onSnapshot(fsApi.collection(db, 'confreres'), function (snapshot) {
+          const nextConfreres = [];
+          snapshot.forEach(function (docSnap) {
+            const data = docSnap.data();
+            if (data) nextConfreres.push(Object.assign({ id: docSnap.id }, data));
+          });
+          nextConfreres.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+          state.confreres = nextConfreres;
+          state.firestoreReady = true;
+          setSyncIndicator('connected');
+          saveToLocalStorage();
+          applyRoleUI();
+          reconcileInvitationsWithConfreres();
+        });
+
+        // 3. Écoute temps réel des invitations SMS
+        fsApi.onSnapshot(fsApi.collection(db, 'invitations'), function (snapshot) {
+          const nextInvites = [];
+          snapshot.forEach(function (docSnap) {
+            const data = docSnap.data();
+            if (data) nextInvites.push(Object.assign({ token: docSnap.id }, data));
+          });
+          nextInvites.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          state.invitations = nextInvites;
+          saveToLocalStorage();
+          renderConfreresView();
+          reconcileInvitationsWithConfreres();
+        });
+
+        // 4. Écoute temps réel des notifications Emma
+        fsApi.onSnapshot(fsApi.collection(db, 'notifications'), function (snapshot) {
+          const nextNotifs = [];
+          let hasBrandNew = false;
+
+          snapshot.forEach(function (docSnap) {
+            const data = docSnap.data();
+            if (!data) return;
+            const n = Object.assign({ id: docSnap.id }, data);
+            nextNotifs.push(n);
+
+            if (!state.knownNotifIds.has(n.id)) {
+              state.knownNotifIds.add(n.id);
+              if (!n.read) hasBrandNew = true;
+            }
+          });
+
+          nextNotifs.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          state.notifications = nextNotifs.slice(0, 30);
+
+          if (state.initialNotifsLoaded && hasBrandNew && isAdminRole()) {
+            playNotificationChime();
+            ringBellIcon();
+            if (state.notifications[0]) {
+              triggerDeviceNotification(state.notifications[0].title, state.notifications[0].body);
+            }
           }
-          return ok;
+          state.initialNotifsLoaded = true;
+
+          saveToLocalStorage();
+          renderNotificationsUI();
+        });
+
+        // 5. Écoute temps réel des réglages d'Emma
+        fsApi.onSnapshot(fsApi.doc(db, 'settings', 'main'), function (docSnap) {
+          if (docSnap.exists()) {
+            state.settings = Object.assign({}, state.settings, docSnap.data());
+            saveToLocalStorage();
+            renderSettingsUI();
+          } else {
+            fsApi.setDoc(fsApi.doc(db, 'settings', 'main'), cleanForFirestore(state.settings), { merge: true }).catch(function () {});
+          }
+        });
+      } catch (err) {
+        state.firestoreReady = false;
+        state.firestoreError = err && err.message ? err.message : 'Erreur init Firebase';
+        setSyncIndicator('error');
+      }
+    }
+
+    async function forceFetchAllFromFirestore(showFeedbackToast) {
+      if (!db || !fsApi) {
+        await initFirestoreRealtime();
+        if (showFeedbackToast) {
+          showToast(state.firestoreReady ? 'Connecté à Firebase !' : 'Impossible de joindre Firebase.', !state.firestoreReady);
         }
+        return state.firestoreReady;
+      }
+
+      if (state.isSyncing) return true;
+      state.isSyncing = true;
+      setSyncIndicator('syncing');
+
+      try {
+        const [bSnap, cSnap, iSnap, nSnap, sSnap] = await Promise.all([
+          fsApi.getDocs(fsApi.collection(db, 'bookings')),
+          fsApi.getDocs(fsApi.collection(db, 'confreres')),
+          fsApi.getDocs(fsApi.collection(db, 'invitations')),
+          fsApi.getDocs(fsApi.collection(db, 'notifications')),
+          fsApi.getDoc(fsApi.doc(db, 'settings', 'main'))
+        ]);
+
+        const nextBookings = {};
+        bSnap.forEach(function (d) { nextBookings[d.id] = d.data(); });
+        state.bookings = nextBookings;
+
+        const nextConfreres = [];
+        cSnap.forEach(function (d) { nextConfreres.push(Object.assign({ id: d.id }, d.data())); });
+        nextConfreres.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+        state.confreres = nextConfreres;
+
+        const nextInvites = [];
+        iSnap.forEach(function (d) { nextInvites.push(Object.assign({ token: d.id }, d.data())); });
+        nextInvites.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        state.invitations = nextInvites;
+
+        const nextNotifs = [];
+        nSnap.forEach(function (d) { nextNotifs.push(Object.assign({ id: d.id }, d.data())); });
+        nextNotifs.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        state.notifications = nextNotifs.slice(0, 30);
+
+        if (sSnap.exists()) {
+          state.settings = Object.assign({}, state.settings, sSnap.data());
+        }
+
+        state.firestoreReady = true;
+        saveToLocalStorage();
+        applyRoleUI();
+        setSyncIndicator('connected');
+        if (showFeedbackToast) showToast('Planning à jour (Firebase temps réel) !');
+        return true;
       } catch (e) {
-        setSyncIndicator('local');
-        if (showFeedbackToast) showToast('Impossible de joindre le serveur de synchro.', true);
+        setSyncIndicator('error');
+        if (showFeedbackToast) showToast('Erreur de connexion à Firebase.', true);
         return false;
       } finally {
         state.isSyncing = false;
       }
     }
 
-    async function mutateAndPushCloudState(mutatorFn) {
-      mutatorFn(state);
+    // --- PERSISTANCE MÉTIER DANS FIRESTORE ---
+    async function persistBooking(dateStr, data) {
+      const enriched = cleanForFirestore(Object.assign({}, data, { updatedAt: Date.now() }));
+      state.bookings[dateStr] = enriched;
       saveToLocalStorage();
       refreshAllViews();
 
-      setSyncIndicator('syncing');
-      try {
-        const remote = await fetchLatestRemoteSnapshot();
-        let baseSnapshot = buildCloudSnapshot();
-        if (remote && typeof remote === 'object') {
-          baseSnapshot = mergeSnapshots(baseSnapshot, remote);
-          mutatorFn(baseSnapshot);
-        }
-
-        baseSnapshot.updatedAt = Date.now();
-        const pushed = await pushSnapshotEverywhere(baseSnapshot);
-        if (pushed) {
-          state.cloudSyncReady = true;
-          applyCloudSnapshot(baseSnapshot, true);
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.setDoc(fsApi.doc(db, 'bookings', dateStr), enriched);
           setSyncIndicator('connected');
-        } else {
-          setSyncIndicator('local');
+        } catch (e) {
+          setSyncIndicator('error');
+          showToast('Erreur d\'enregistrement dans Firebase.', true);
         }
-      } catch (e) {
-        setSyncIndicator('local');
       }
-    }
-
-    let lastAutoPullTs = 0;
-    function startCloudAutoPolling() {
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(function () {
-        if (!document.hidden) {
-          lastAutoPullTs = Date.now();
-          pullCloudState(false, false);
-        }
-      }, 15000);
-
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && (Date.now() - lastAutoPullTs > 4000)) {
-          lastAutoPullTs = Date.now();
-          pullCloudState(false, false);
-        }
-      });
-
-      window.addEventListener('focus', function () {
-        if (Date.now() - lastAutoPullTs > 4000) {
-          lastAutoPullTs = Date.now();
-          pullCloudState(false, false);
-        }
-      });
-    }
-
-    async function initStorage() {
-      const pulled = await pullCloudState(true, false);
-      if (!pulled) {
-        seedDemoDataIfEmpty();
-      } else {
-        safeStorageSet(localStorage, LS_SEEDED, '1');
-      }
-
-      state.initialNotifsLoaded = true;
-      startCloudAutoPolling();
-
-      try {
-        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) return;
-        const firebaseConfig = typeof window.__firebase_config === 'string'
-          ? JSON.parse(window.__firebase_config)
-          : window.__firebase_config;
-        if (!firebaseConfig || !firebaseConfig.apiKey) return;
-
-        const dynamicImport = new Function('u', 'return import(u)');
-        const fbAppMod = await dynamicImport('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-        const fbAuthMod = await dynamicImport('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
-        fbFirestore = await dynamicImport('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-
-        const app = fbAppMod.initializeApp(firebaseConfig);
-        const auth = fbAuthMod.getAuth(app);
-        db = fbFirestore.getFirestore(app);
-
-        if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
-          await fbAuthMod.signInWithCustomToken(auth, window.__initial_auth_token);
-        } else {
-          await fbAuthMod.signInAnonymously(auth);
-        }
-
-        state.firestoreReady = true;
-        setSyncIndicator('connected');
-      } catch (err) {
-        state.firestoreReady = false;
-      }
-    }
-
-    // --- PERSISTANCE MÉTIER ---
-    async function persistBooking(dateStr, data) {
-      const enriched = Object.assign({}, data, { updatedAt: Date.now() });
-      await mutateAndPushCloudState(function (target) {
-        target.bookings[dateStr] = enriched;
-        if (target.deletedBookings && target.deletedBookings[dateStr]) {
-          delete target.deletedBookings[dateStr];
-        }
-      });
     }
 
     async function removeBooking(dateStr) {
-      const delTs = Date.now();
-      await mutateAndPushCloudState(function (target) {
-        delete target.bookings[dateStr];
-        if (!target.deletedBookings) target.deletedBookings = {};
-        target.deletedBookings[dateStr] = delTs;
-      });
+      delete state.bookings[dateStr];
+      saveToLocalStorage();
+      refreshAllViews();
+
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.deleteDoc(fsApi.doc(db, 'bookings', dateStr));
+          setSyncIndicator('connected');
+        } catch (e) {
+          setSyncIndicator('error');
+          showToast('Erreur de suppression dans Firebase.', true);
+        }
+      }
     }
 
     async function persistConfrere(obj) {
-      await mutateAndPushCloudState(function (target) {
-        const idx = target.confreres.findIndex(function (c) { return c.id === obj.id; });
-        if (idx >= 0) target.confreres[idx] = obj;
-        else target.confreres.push(obj);
-      });
+      const cleaned = cleanForFirestore(obj);
+      const idx = state.confreres.findIndex(function (c) { return c.id === cleaned.id; });
+      if (idx >= 0) state.confreres[idx] = cleaned;
+      else state.confreres.push(cleaned);
+      saveToLocalStorage();
+      refreshAllViews();
+
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.setDoc(fsApi.doc(db, 'confreres', cleaned.id), cleaned);
+          setSyncIndicator('connected');
+        } catch (e) {
+          setSyncIndicator('error');
+          showToast('Erreur sauvegarde compte dans Firebase.', true);
+        }
+      }
     }
 
     async function removeConfrere(id) {
-      await mutateAndPushCloudState(function (target) {
-        target.confreres = target.confreres.filter(function (c) { return c.id !== id; });
-      });
+      state.confreres = state.confreres.filter(function (c) { return c.id !== id; });
+      saveToLocalStorage();
+      refreshAllViews();
+
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.deleteDoc(fsApi.doc(db, 'confreres', id));
+          setSyncIndicator('connected');
+        } catch (e) {
+          setSyncIndicator('error');
+        }
+      }
     }
 
     async function persistInvitation(invObj) {
-      await mutateAndPushCloudState(function (target) {
-        const idx = target.invitations.findIndex(function (i) { return i.token === invObj.token; });
-        if (idx >= 0) target.invitations[idx] = invObj;
-        else target.invitations.push(invObj);
-      });
+      const cleaned = cleanForFirestore(invObj);
+      const idx = state.invitations.findIndex(function (i) { return i.token === cleaned.token; });
+      if (idx >= 0) state.invitations[idx] = cleaned;
+      else state.invitations.unshift(cleaned);
+      saveToLocalStorage();
+      renderConfreresView();
+
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.setDoc(fsApi.doc(db, 'invitations', cleaned.token), cleaned, { merge: true });
+          setSyncIndicator('connected');
+        } catch (e) {
+          setSyncIndicator('error');
+          showToast('Erreur création invitation Firebase.', true);
+        }
+      }
     }
 
     async function removeInvitation(token) {
-      await mutateAndPushCloudState(function (target) {
-        target.invitations = target.invitations.filter(function (i) { return i.token !== token; });
-      });
+      state.invitations = state.invitations.filter(function (i) { return i.token !== token; });
+      saveToLocalStorage();
+      renderConfreresView();
+
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.deleteDoc(fsApi.doc(db, 'invitations', token));
+          setSyncIndicator('connected');
+        } catch (e) {
+          setSyncIndicator('error');
+        }
+      }
     }
 
     async function persistSettings(newSettings) {
-      await mutateAndPushCloudState(function (target) {
-        target.settings = Object.assign({}, target.settings, newSettings);
-      });
+      state.settings = cleanForFirestore(Object.assign({}, state.settings, newSettings));
+      saveToLocalStorage();
+      renderSettingsUI();
+
+      if (db && fsApi) {
+        setSyncIndicator('syncing');
+        try {
+          await fsApi.setDoc(fsApi.doc(db, 'settings', 'main'), state.settings, { merge: true });
+          setSyncIndicator('connected');
+        } catch (e) {
+          setSyncIndicator('error');
+          showToast('Erreur sauvegarde réglages Firebase.', true);
+        }
+      }
     }
 
     // --- NOTIFICATIONS ---
@@ -1892,8 +1576,11 @@
         ? payload.farrierName + ' a créé son compte via votre invitation.'
         : payload.farrierName + ' demande le ' + formatShortDateFR(payload.dateStr) + ' (' + (payload.slot || 'Journée complète') + ' • ' + (payload.sector || '') + ').';
 
-      const notifObj = { id: id, title: title, body: body, createdAt: Date.now(), read: false };
+      const notifObj = cleanForFirestore({ id: id, title: title, body: body, createdAt: Date.now(), read: false });
       state.knownNotifIds.add(id);
+      state.notifications.unshift(notifObj);
+      saveToLocalStorage();
+      renderNotificationsUI();
 
       if (isAdminRole()) {
         playNotificationChime();
@@ -1911,17 +1598,26 @@
         } catch (e) {}
       }
 
-      await mutateAndPushCloudState(function (target) {
-        if (!target.notifications.some(function (n) { return n.id === id; })) {
-          target.notifications.unshift(notifObj);
-        }
-      });
+      if (db && fsApi) {
+        try {
+          await fsApi.setDoc(fsApi.doc(db, 'notifications', id), notifObj);
+        } catch (e) {}
+      }
     }
 
     async function markAllNotificationsRead() {
-      await mutateAndPushCloudState(function (target) {
-        target.notifications.forEach(function (n) { n.read = true; });
-      });
+      const unreadIds = state.notifications.filter(function (n) { return !n.read; }).map(function (n) { return n.id; });
+      state.notifications.forEach(function (n) { n.read = true; });
+      saveToLocalStorage();
+      renderNotificationsUI();
+
+      if (db && fsApi && unreadIds.length > 0) {
+        try {
+          await Promise.all(unreadIds.map(function (nid) {
+            return fsApi.setDoc(fsApi.doc(db, 'notifications', nid), { read: true }, { merge: true });
+          }));
+        } catch (e) {}
+      }
     }
 
     // --- GESTION DES RÔLES & ONGLETS ---
@@ -2056,7 +1752,7 @@
       monthTitle.textContent = firstDay.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
       const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-      const startWeekday = (firstDay.getDay() + 6) % 7; // Lundi = 0 ... Dimanche = 6
+      const startWeekday = (firstDay.getDay() + 6) % 7;
       const todayStr = getTodayDateStr();
 
       let countLibre = 0;
@@ -2087,7 +1783,6 @@
       if (elRes) elRes.textContent = String(countReserved);
       if (elInd) elInd.textContent = String(countIndispo);
 
-      // Construction des cellules par semaines de 7 jours
       const cells = [];
       for (let i = 0; i < startWeekday; i++) {
         const prevDate = new Date(state.viewYear, state.viewMonth, 1 - (startWeekday - i));
@@ -2367,7 +2062,6 @@
         (booking.farrierName && booking.farrierName.toLowerCase() === currentConf.name.toLowerCase())
       );
 
-      // Cas 1 : Jour passé sans réservation
       if (past && !booking) {
         readonlyBox.classList.remove('hidden');
         readonlyStatus.textContent = 'Journée passée';
@@ -2376,7 +2070,6 @@
         return;
       }
 
-      // Cas 2 : Visiteur non connecté
       if (state.role === 'visitor') {
         readonlyBox.classList.remove('hidden');
         if (!booking) {
@@ -2403,7 +2096,6 @@
         return;
       }
 
-      // Cas 3 : Confrère connecté
       if (state.role === 'confrere') {
         if (!booking) {
           openBookingFormForDate(dateStr, null);
@@ -2417,7 +2109,6 @@
           return;
         }
 
-        // Réservé / À valider / Indispo par un autre confrère ou Emma
         readonlyBox.classList.remove('hidden');
         if (booking.status === 'reserved') {
           readonlyStatus.textContent = 'Réservé par ' + (booking.farrierName || 'un confrère');
@@ -2438,7 +2129,6 @@
         return;
       }
 
-      // Cas 4 : Emma ou Robin
       if (isAdminRole()) {
         if (!booking) {
           openBookingFormForDate(dateStr, null);
@@ -2776,8 +2466,7 @@
           username: state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username,
           password: state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password,
           phone: state.settings.emmaPhone || 'Non renseigné',
-          createdAt: null,
-          inviteToken: '—'
+          createdAt: null
         },
         {
           roleLabel: 'Robin (Développeur)',
@@ -2785,8 +2474,7 @@
           username: ROBIN_CREDS.username,
           password: ROBIN_CREDS.password,
           phone: '—',
-          createdAt: null,
-          inviteToken: '—'
+          createdAt: null
         }
       ];
 
@@ -2797,8 +2485,7 @@
           username: c.username,
           password: c.password,
           phone: c.phone || 'Non renseigné',
-          createdAt: c.createdAt || null,
-          inviteToken: c.inviteToken || '—'
+          createdAt: c.createdAt || null
         });
       });
 
@@ -2848,21 +2535,16 @@
       const decoded = decodeInvitePayload(rawToken);
       if (!decoded || !decoded.token) return;
 
-      if (decoded.blobId && !state.syncBlobId) {
-        state.syncBlobId = decoded.blobId;
-        safeStorageSet(localStorage, LS_SYNC_ID, decoded.blobId);
-      }
-
       if (decoded.emmaPhone && !state.settings.emmaPhone) {
         state.settings.emmaPhone = decoded.emmaPhone;
         saveToLocalStorage();
       }
 
-      // Vérifie si le jeton a déjà été utilisé
       const existingInv = state.invitations.find(function (i) { return i.token === decoded.token; });
       const alreadyUsedByConfrere = state.confreres.some(function (c) { return c.inviteToken === decoded.token; });
       if ((existingInv && existingInv.used) || alreadyUsedByConfrere) {
         clearInviteFromUrl();
+        document.getElementById('modal-invite-register').classList.add('hidden');
         showToast('Ce lien d\'invitation a déjà été utilisé. Connectez-vous avec vos identifiants.', true);
         document.getElementById('modal-auth').classList.remove('hidden');
         return;
@@ -2882,7 +2564,6 @@
 
     // --- ÉVÉNEMENTS ---
     function bindEvents() {
-      // Fermeture générique des modales
       document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           const targetId = btn.getAttribute('data-close-modal');
@@ -2892,16 +2573,14 @@
         });
       });
 
-      // Actualisation manuelle
       onById('btn-manual-sync', 'click', function () {
-        pullCloudState(false, true);
+        forceFetchAllFromFirestore(true);
       });
 
       onById('btn-force-sync-settings', 'click', function () {
-        pullCloudState(false, true);
+        forceFetchAllFromFirestore(true);
       });
 
-      // Navigation mois calendrier
       onById('btn-prev-month', 'click', function () {
         state.viewMonth--;
         if (state.viewMonth < 0) {
@@ -2927,14 +2606,12 @@
         renderCalendar();
       });
 
-      // Onglets Admin
       document.querySelectorAll('.nav-tab').forEach(function (tabBtn) {
         tabBtn.addEventListener('click', function () {
           switchTab(tabBtn.getAttribute('data-tab'));
         });
       });
 
-      // Ouverture Modale Connexion
       onById('btn-open-auth', 'click', function () {
         const err = document.getElementById('login-error-msg');
         if (err) err.classList.add('hidden');
@@ -2946,7 +2623,6 @@
         document.getElementById('modal-auth').classList.remove('hidden');
       });
 
-      // Afficher / Masquer mot de passe
       onById('btn-toggle-login-pass', 'click', function () {
         const inp = document.getElementById('login-password');
         if (!inp) return;
@@ -2961,8 +2637,9 @@
         const remember = document.getElementById('login-remember').checked;
         const err = document.getElementById('login-error-msg');
 
-        // Synchronise avant de vérifier si un nouveau compte confrère vient d'être créé
-        await pullCloudState(true, false);
+        if (!state.firestoreReady || state.confreres.length === 0) {
+          await forceFetchAllFromFirestore(false);
+        }
 
         const emmaUser = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
         const emmaPass = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
@@ -3060,7 +2737,6 @@
           name: targetName,
           phone: targetPhone,
           emmaPhone: getEmmaCleanPhone(),
-          blobId: state.syncBlobId || '',
           createdAt: Date.now()
         });
         const inviteUrl = buildInviteUrl(encodedToken);
@@ -3096,7 +2772,6 @@
           name: targetName,
           phone: targetPhone,
           emmaPhone: getEmmaCleanPhone(),
-          blobId: state.syncBlobId || '',
           createdAt: Date.now()
         });
         const inviteUrl = buildInviteUrl(encodedToken);
@@ -3136,8 +2811,6 @@
           return;
         }
 
-        await pullCloudState(true, false);
-
         const emmaUser = (state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username).toLowerCase();
         const taken = state.confreres.some(function (c) {
           return c.username && c.username.toLowerCase() === username.toLowerCase();
@@ -3163,27 +2836,20 @@
           createdAt: Date.now()
         };
 
-        await mutateAndPushCloudState(function (target) {
-          if (!target.confreres.some(function (c) { return c.id === newConfId; })) {
-            target.confreres.push(newConf);
-          }
-          const invIdx = target.invitations.findIndex(function (i) { return i.token === invPayload.token; });
-          if (invIdx >= 0) {
-            target.invitations[invIdx].used = true;
-            target.invitations[invIdx].usedBy = name;
-            target.invitations[invIdx].usedAt = Date.now();
-          } else {
-            target.invitations.push({
-              token: invPayload.token,
-              targetName: name,
-              targetPhone: phone,
-              createdAt: invPayload.createdAt || Date.now(),
-              used: true,
-              usedBy: name,
-              usedAt: Date.now()
-            });
-          }
-        });
+        await persistConfrere(newConf);
+
+        // Marque l'invitation comme utilisée dans Firestore
+        const existingInv = state.invitations.find(function (i) { return i.token === invPayload.token; });
+        await persistInvitation(Object.assign({}, existingInv || {
+          token: invPayload.token,
+          targetName: name,
+          targetPhone: phone,
+          createdAt: invPayload.createdAt || Date.now()
+        }, {
+          used: true,
+          usedBy: name,
+          usedAt: Date.now()
+        }));
 
         await dispatchNotificationToEmma({
           type: 'invite_accepted',
@@ -3386,7 +3052,14 @@
       onById('robin-search-accounts', 'input', renderRobinAccountsListing);
 
       onById('btn-export-json', 'click', function () {
-        const blob = new Blob([JSON.stringify(buildCloudSnapshot(), null, 2)], { type: 'application/json' });
+        const snapshot = {
+          exportedAt: new Date().toISOString(),
+          bookings: state.bookings,
+          confreres: state.confreres,
+          invitations: state.invitations,
+          settings: state.settings
+        };
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -3405,13 +3078,27 @@
         reader.onload = async function (ev) {
           try {
             const parsed = JSON.parse(ev.target.result);
-            await mutateAndPushCloudState(function (target) {
-              if (parsed.bookings) target.bookings = parsed.bookings;
-              if (Array.isArray(parsed.confreres)) target.confreres = parsed.confreres;
-              if (Array.isArray(parsed.invitations)) target.invitations = parsed.invitations;
-              if (parsed.settings) target.settings = Object.assign({}, target.settings, parsed.settings);
-            });
-            showToast('Données JSON importées et synchronisées !');
+            const tasks = [];
+            if (parsed.bookings) {
+              Object.keys(parsed.bookings).forEach(function (ds) {
+                tasks.push(persistBooking(ds, parsed.bookings[ds]));
+              });
+            }
+            if (Array.isArray(parsed.confreres)) {
+              parsed.confreres.forEach(function (c) {
+                if (c && c.id) tasks.push(persistConfrere(c));
+              });
+            }
+            if (Array.isArray(parsed.invitations)) {
+              parsed.invitations.forEach(function (inv) {
+                if (inv && inv.token) tasks.push(persistInvitation(inv));
+              });
+            }
+            if (parsed.settings) {
+              tasks.push(persistSettings(parsed.settings));
+            }
+            await Promise.all(tasks);
+            showToast('Données JSON importées dans Firebase !');
           } catch (err) {
             showToast('Fichier JSON invalide.', true);
           }
@@ -3421,14 +3108,18 @@
       });
 
       onById('btn-clear-demo', 'click', async function () {
-        await mutateAndPushCloudState(function (target) {
-          Object.keys(target.bookings).forEach(function (ds) {
-            if (target.bookings[ds] && target.bookings[ds].isDemo) {
-              delete target.bookings[ds];
-            }
-          });
-          target.confreres = target.confreres.filter(function (c) { return !c.isDemo; });
+        const tasks = [];
+        Object.keys(state.bookings).forEach(function (ds) {
+          if (state.bookings[ds] && state.bookings[ds].isDemo) {
+            tasks.push(removeBooking(ds));
+          }
         });
+        state.confreres.forEach(function (c) {
+          if (c && c.isDemo) {
+            tasks.push(removeConfrere(c.id));
+          }
+        });
+        await Promise.all(tasks);
         showToast('Données de démonstration effacées.');
       });
     }
@@ -3442,7 +3133,7 @@
       bindEvents();
       applyRoleUI();
       checkAndOpenInviteModal();
-      await initStorage();
+      await initFirestoreRealtime();
       checkAndOpenInviteModal();
     }
 
