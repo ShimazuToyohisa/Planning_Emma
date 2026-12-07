@@ -441,7 +441,7 @@
           <div class="rounded-2xl bg-slate-950 text-slate-300 p-3.5 text-[11px] font-mono space-y-1">
             <div class="flex justify-between">
               <span class="text-slate-400">Version appli :</span>
-              <span id="diag-app-version" class="text-amber-400">Version 2.1.1</span>
+              <span id="diag-app-version" class="text-amber-400">Version 2.2.1</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Cache local :</span>
@@ -464,7 +464,7 @@
   <!-- PIED DE PAGE / NUMÉRO DE VERSION -->
   <footer class="max-w-lg mx-auto px-4 pb-10 pt-1 text-center">
     <span id="app-version-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-bold">
-      Version 2.1.1
+      Version 2.2.1
     </span>
   </footer>
 
@@ -818,6 +818,48 @@
     </div>
   </div>
 
+  <!-- ================= MODALE 7 : PRÉVENIR LE CONFRÈRE PAR SMS (VALIDATION / REFUS EMMA) ================= -->
+  <div id="modal-admin-sms-reply" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="admin-sms-decision-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">Réservation validée</span>
+          <h3 id="admin-sms-modal-title" class="text-lg font-extrabold text-slate-900 mt-1">Prévenir le confrère par SMS ?</h3>
+          <p id="admin-sms-modal-sub" class="text-xs text-slate-500 mt-0.5">Le numéro et le message sont pré-remplis. Vous pouvez ajuster le texte avant l'envoi.</p>
+        </div>
+        <button type="button" data-close-modal="modal-admin-sms-reply" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="admin-sms-phone" class="block text-xs font-bold text-slate-700 mb-1">Numéro du confrère</label>
+          <input id="admin-sms-phone" type="tel" placeholder="06 00 00 00 00" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:bg-white focus:border-amber-500 outline-none" />
+        </div>
+
+        <div>
+          <label for="admin-sms-message" class="block text-xs font-bold text-slate-700 mb-1">Message SMS pré-rempli</label>
+          <textarea id="admin-sms-message" rows="4" class="w-full py-2.5 px-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm leading-relaxed focus:bg-white focus:border-amber-500 outline-none"></textarea>
+        </div>
+
+        <button id="btn-admin-send-sms" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+          <span>Prévenir par SMS</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-admin-copy-sms" type="button" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+            Copier le message
+          </button>
+          <button type="button" data-close-modal="modal-admin-sms-reply" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+            Ne pas envoyer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= POP-UP CENTRÉE DE VALIDATION / ALERTE ================= -->
   <div id="toast-box" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-5">
     <div id="toast-inner" class="modal-pop max-w-xs w-full px-5 py-4 rounded-3xl bg-slate-900 text-white text-center text-sm font-extrabold shadow-2xl border border-white/15">
@@ -831,7 +873,7 @@
       'use strict';
 
       // --- VERSION DE L'APPLICATION ---
-      const APP_VERSION = 'Version 2.1.1';
+      const APP_VERSION = 'Version 2.2.1';
 
       // --- CONFIGURATION FIREBASE FIRESTORE (PROJET PLANNING-RENFORT-EMMA) ---
       const FIREBASE_CONFIG = {
@@ -983,6 +1025,18 @@
       function formatShortDateFr(key) {
         const d = parseDateKey(key);
         return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+      }
+
+      function formatDateTimeShort(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function formatDateDayMonthYear(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
       }
 
       function getISOWeekNumber(date) {
@@ -1256,7 +1310,7 @@
         renderAll();
         if (db) {
           try {
-            await db.collection('invitations').doc(clean.token).set(clean);
+            await db.collection('invitations').doc(clean.token).set(clean, { merge: true });
           } catch (e) {
             console.error('Firestore invite write error:', e);
           }
@@ -1596,7 +1650,6 @@
           upcomingCard.classList.toggle('hidden', !isAdmin);
         }
 
-        // Gestion des vues selon activeTab
         const vCal = document.getElementById('view-calendar');
         const vConf = document.getElementById('view-confreres');
         const vSet = document.getElementById('view-settings');
@@ -1628,15 +1681,12 @@
         const todayKey = getTodayKey();
         const isAdmin = isAdminRole();
 
-        // Début lundi de la première semaine affichée
         const startOffset = (firstOfMonth.getDay() + 6) % 7;
         const gridStart = new Date(state.viewYear, state.viewMonth, 1 - startOffset);
 
-        // Fin dimanche de la dernière semaine affichée
         const endOffset = (7 - ((lastOfMonth.getDay() + 6) % 7) - 1);
         const gridEnd = new Date(state.viewYear, state.viewMonth, lastOfMonth.getDate() + endOffset);
 
-        // Compteurs du mois (jours à venir ou aujourd'hui du mois courant)
         let cntLibre = 0;
         let cntOption = 0;
         let cntReserved = 0;
@@ -1662,7 +1712,6 @@
         if (elR) elR.textContent = String(cntReserved);
         if (elI) elI.textContent = String(cntIndispo);
 
-        // Construire semaine par semaine
         let html = '';
         const cursor = new Date(gridStart);
         while (cursor <= gridEnd) {
@@ -1714,7 +1763,6 @@
               cellClasses += 'ring-2 ring-amber-500 ring-offset-1 ';
             }
 
-            // Indicateur propriétaire pour le confrère connecté
             let ownDot = '';
             if (booking && state.role === 'confrere' && booking.confrereId && booking.confrereId === state.confrereId) {
               ownDot = '<span class="w-1.5 h-1.5 rounded-full bg-slate-900 inline-block" title="Votre demande"></span>';
@@ -1833,6 +1881,333 @@
         });
       }
 
+      // --- RENDU CONFRÈRES & INVITATIONS (EMMA / ROBIN) ---
+      function renderConfreresView() {
+        const pendingListEl = document.getElementById('pending-invites-list');
+        const pendingCountEl = document.getElementById('pending-invites-count');
+        const confListEl = document.getElementById('confreres-list');
+        const confCountEl = document.getElementById('confreres-count');
+
+        // Tokens déjà utilisés par un confrère inscrit
+        const usedTokensFromConfreres = new Set(
+          state.confreres.map(function (c) { return c.inviteToken; }).filter(Boolean)
+        );
+
+        const pendingInvites = state.invitations.filter(function (inv) {
+          return !inv.used && !usedTokensFromConfreres.has(inv.token);
+        });
+
+        if (pendingCountEl) pendingCountEl.textContent = String(pendingInvites.length);
+
+        if (pendingListEl) {
+          if (!pendingInvites.length) {
+            pendingListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Aucune invitation en attente.</p>';
+          } else {
+            pendingListEl.innerHTML = pendingInvites.map(function (inv) {
+              const title = inv.name ? inv.name : (inv.phone ? inv.phone : 'Confrère invité');
+              const dateTxt = inv.createdAt ? ('Envoyée le ' + formatDateDayMonthYear(inv.createdAt)) : 'En attente';
+              return (
+                '<div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-xs font-extrabold text-slate-900 truncate">' + escapeHtml(title) + '</p>' +
+                    '<p class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(dateTxt) + '</p>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<button type="button" data-copy-invite="' + escapeHtml(inv.token) + '" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px]">Copier lien</button>' +
+                    '<button type="button" data-cancel-invite="' + escapeHtml(inv.token) + '" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px]">Annuler</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+            pendingListEl.querySelectorAll('[data-copy-invite]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                const tok = btn.getAttribute('data-copy-invite');
+                const inv = state.invitations.find(function (i) { return i.token === tok; });
+                if (!inv) return;
+                const url = buildInviteUrl(inv);
+                const msg = 'Bonjour' + (inv.name ? (' ' + inv.name) : '') + ', voici ton lien personnel pour créer ton compte confrère et accéder à mon planning de renfort : ' + url;
+                copyTextToClipboard(msg, 'Message + lien copiés !');
+              });
+            });
+
+            pendingListEl.querySelectorAll('[data-cancel-invite]').forEach(function (btn) {
+              btn.addEventListener('click', async function () {
+                const tok = btn.getAttribute('data-cancel-invite');
+                if (confirm('Annuler cette invitation en attente ?')) {
+                  await deleteInvitation(tok);
+                  showToast('Invitation annulée.');
+                }
+              });
+            });
+          }
+        }
+
+        if (confCountEl) confCountEl.textContent = String(state.confreres.length);
+
+        if (confListEl) {
+          if (!state.confreres.length) {
+            confListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aucun confrère inscrit pour le moment.</p>';
+          } else {
+            confListEl.innerHTML = state.confreres.map(function (c) {
+              const cleanTel = (c.phone || '').replace(/[^\d+]/g, '');
+              const callBtn = cleanTel
+                ? ('<a href="tel:' + escapeHtml(cleanTel) + '" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-extrabold text-[11px]">Appeler</a>')
+                : '';
+              return (
+                '<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-xs font-extrabold text-slate-900 truncate">' + escapeHtml(c.name || 'Sans nom') + '</p>' +
+                    '<p class="text-[11px] text-slate-500 mt-0.5 truncate">' + escapeHtml(c.phone || 'Téléphone non renseigné') + '</p>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                    callBtn +
+                    '<button type="button" data-remove-confrere="' + escapeHtml(c.id) + '" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px]">Retirer</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+            confListEl.querySelectorAll('[data-remove-confrere]').forEach(function (btn) {
+              btn.addEventListener('click', async function () {
+                const cid = btn.getAttribute('data-remove-confrere');
+                const target = state.confreres.find(function (c) { return c.id === cid; });
+                if (confirm('Retirer le compte confrère de ' + (target ? target.name : 'cet utilisateur') + ' ?')) {
+                  await deleteConfrere(cid);
+                  showToast('Confrère retiré.');
+                }
+              });
+            });
+          }
+        }
+      }
+
+      // --- RENDU RÉGLAGES & ZONE DÉVELOPPEUR ROBIN ---
+      function setInputIfNotFocused(id, value) {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) {
+          el.value = value == null ? '' : String(value);
+        }
+      }
+
+      function renderSettingsUI() {
+        setInputIfNotFocused('settings-emma-phone', state.settings.emmaPhone || '');
+        setInputIfNotFocused('settings-emma-id', state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username);
+        setInputIfNotFocused('settings-emma-pass', state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password);
+        setInputIfNotFocused('settings-ntfy-topic', state.settings.ntfyTopic || '');
+        setInputIfNotFocused('settings-robin-id', state.settings.robinUsername || ROBIN_CREDS.username);
+        setInputIfNotFocused('settings-robin-pass', state.settings.robinPassword || ROBIN_CREDS.password);
+
+        const diagVer = document.getElementById('diag-app-version');
+        const footerVer = document.getElementById('app-version-label');
+        const diagBookings = document.getElementById('diag-bookings-count');
+        const diagConfs = document.getElementById('diag-confreres-count');
+
+        if (diagVer) diagVer.textContent = APP_VERSION;
+        if (footerVer) footerVer.textContent = APP_VERSION;
+        if (diagBookings) diagBookings.textContent = String(Object.keys(state.bookings).length);
+        if (diagConfs) diagConfs.textContent = String(state.confreres.length);
+
+        if (state.role === 'robin') {
+          renderRobinAccountsListing();
+        }
+      }
+
+      function renderRobinAccountsListing() {
+        const listEl = document.getElementById('robin-accounts-list');
+        const countEl = document.getElementById('robin-accounts-count');
+        const searchEl = document.getElementById('robin-search-accounts');
+        if (!listEl) return;
+
+        const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+        const accounts = [
+          {
+            type: 'emma',
+            id: 'emma',
+            roleLabel: 'Emma (Admin)',
+            badgeClass: 'bg-emerald-100 text-emerald-900',
+            name: 'Emma',
+            phone: state.settings.emmaPhone || '',
+            username: state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username,
+            password: state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password
+          },
+          {
+            type: 'robin',
+            id: 'robin',
+            roleLabel: 'Développeur',
+            badgeClass: 'bg-slate-900 text-amber-400',
+            name: 'Robin',
+            phone: '',
+            username: state.settings.robinUsername || ROBIN_CREDS.username,
+            password: state.settings.robinPassword || ROBIN_CREDS.password
+          }
+        ].concat(state.confreres.map(function (c) {
+          return {
+            type: 'confrere',
+            id: c.id,
+            roleLabel: 'Confrère',
+            badgeClass: 'bg-amber-100 text-amber-900',
+            name: c.name || 'Sans nom',
+            phone: c.phone || '',
+            username: c.username || '—',
+            password: c.password || '—'
+          };
+        }));
+
+        const filtered = query
+          ? accounts.filter(function (a) {
+              const hay = (a.name + ' ' + a.username + ' ' + a.phone + ' ' + a.roleLabel).toLowerCase();
+              return hay.indexOf(query) !== -1;
+            })
+          : accounts;
+
+        if (countEl) countEl.textContent = String(filtered.length);
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aucun compte ne correspond à la recherche.</p>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (a) {
+          return (
+            '<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + a.badgeClass + '">' + escapeHtml(a.roleLabel) + '</span>' +
+                    '<p class="text-xs font-extrabold text-slate-900 truncate">' + escapeHtml(a.name) + '</p>' +
+                  '</div>' +
+                  (a.phone ? ('<p class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(a.phone) + '</p>') : '') +
+                '</div>' +
+                '<button type="button" data-robin-edit-type="' + escapeHtml(a.type) + '" data-robin-edit-id="' + escapeHtml(a.id) + '" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-[11px]">Modifier ID/MDP</button>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2 text-[11px] bg-white rounded-xl p-2 border border-slate-200/70 font-mono">' +
+                '<div class="truncate"><span class="text-slate-400">ID:</span> <strong class="text-slate-900">' + escapeHtml(a.username) + '</strong></div>' +
+                '<div class="truncate"><span class="text-slate-400">MDP:</span> <strong class="text-slate-900">' + escapeHtml(a.password) + '</strong></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('[data-robin-edit-type]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openRobinEditAccountModal(
+              btn.getAttribute('data-robin-edit-type'),
+              btn.getAttribute('data-robin-edit-id')
+            );
+          });
+        });
+      }
+
+      function openRobinEditAccountModal(targetType, targetId) {
+        const modal = document.getElementById('modal-robin-edit-account');
+        const badge = document.getElementById('robin-edit-role-badge');
+        const title = document.getElementById('robin-edit-modal-title');
+        const nameWrap = document.getElementById('robin-edit-name-wrapper');
+        const phoneWrap = document.getElementById('robin-edit-phone-wrapper');
+        const nameIn = document.getElementById('robin-edit-name');
+        const phoneIn = document.getElementById('robin-edit-phone');
+        const userIn = document.getElementById('robin-edit-username');
+        const passIn = document.getElementById('robin-edit-password');
+        const errEl = document.getElementById('robin-edit-error');
+
+        if (!modal) return;
+        if (errEl) errEl.classList.add('hidden');
+
+        document.getElementById('robin-edit-target-type').value = targetType;
+        document.getElementById('robin-edit-target-id').value = targetId;
+
+        if (targetType === 'emma') {
+          if (badge) badge.textContent = 'Admin Emma';
+          if (title) title.textContent = 'Accès de Emma';
+          if (nameWrap) nameWrap.classList.add('hidden');
+          if (phoneWrap) phoneWrap.classList.remove('hidden');
+          if (nameIn) nameIn.value = 'Emma';
+          if (phoneIn) phoneIn.value = state.settings.emmaPhone || '';
+          if (userIn) userIn.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
+          if (passIn) passIn.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
+        } else if (targetType === 'robin') {
+          if (badge) badge.textContent = 'Développeur';
+          if (title) title.textContent = 'Accès de Robin';
+          if (nameWrap) nameWrap.classList.add('hidden');
+          if (phoneWrap) phoneWrap.classList.add('hidden');
+          if (nameIn) nameIn.value = 'Robin';
+          if (phoneIn) phoneIn.value = '';
+          if (userIn) userIn.value = state.settings.robinUsername || ROBIN_CREDS.username;
+          if (passIn) passIn.value = state.settings.robinPassword || ROBIN_CREDS.password;
+        } else {
+          const conf = state.confreres.find(function (c) { return c.id === targetId; });
+          if (!conf) return;
+          if (badge) badge.textContent = 'Confrère';
+          if (title) title.textContent = 'Accès de ' + (conf.name || 'Confrère');
+          if (nameWrap) nameWrap.classList.remove('hidden');
+          if (phoneWrap) phoneWrap.classList.remove('hidden');
+          if (nameIn) nameIn.value = conf.name || '';
+          if (phoneIn) phoneIn.value = conf.phone || '';
+          if (userIn) userIn.value = conf.username || '';
+          if (passIn) passIn.value = conf.password || '';
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      // --- RENDU NOTIFICATIONS ---
+      function renderNotificationsUI() {
+        const badge = document.getElementById('notif-badge');
+        const listEl = document.getElementById('notifs-list');
+        const unreadCount = state.notifications.filter(function (n) { return !n.read; }).length;
+
+        if (badge) {
+          badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+          badge.classList.toggle('hidden', unreadCount === 0);
+        }
+
+        if (!listEl) return;
+        if (!state.notifications.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aucune notification pour le moment.</p>';
+          return;
+        }
+
+        listEl.innerHTML = state.notifications.map(function (n) {
+          const cardClass = n.read
+            ? 'bg-slate-50 border-slate-200/80'
+            : 'bg-amber-50 border-amber-300';
+          return (
+            '<div data-notif-date="' + escapeHtml(n.dateKey || '') + '" class="p-3.5 rounded-2xl border ' + cardClass + (n.dateKey ? ' cursor-pointer hover:border-amber-500' : '') + '">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<p class="text-xs font-extrabold text-slate-900">' + escapeHtml(n.title || 'Notification') + '</p>' +
+                '<span class="text-[10px] font-bold text-slate-400 shrink-0">' + escapeHtml(formatDateTimeShort(n.createdAt)) + '</span>' +
+              '</div>' +
+              '<p class="text-xs text-slate-600 mt-1 leading-relaxed">' + escapeHtml(n.body || '') + '</p>' +
+            '</div>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('[data-notif-date]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            const dk = el.getAttribute('data-notif-date');
+            if (!dk) return;
+            document.getElementById('modal-notifs').classList.add('hidden');
+            const d = parseDateKey(dk);
+            state.viewYear = d.getFullYear();
+            state.viewMonth = d.getMonth();
+            state.activeTab = 'calendar';
+            renderAll();
+            openDayModal(dk);
+          });
+        });
+      }
+
+      function renderAll() {
+        renderHeaderAndRole();
+        renderCalendar();
+        renderUpcomingList();
+        renderConfreresView();
+        renderSettingsUI();
+        renderNotificationsUI();
+      }
+
       // --- MODALE JOURNÉE ---
       function openDayModal(dateKey) {
         state.selectedDate = dateKey;
@@ -1867,7 +2242,6 @@
           if (isAdmin || isOwnerConfrere) {
             showDetailDay(booking, isAdmin, isOwnerConfrere);
           } else {
-            // Visiteur ou autre confrère : infos confidentielles masquées
             if (booking.status === 'indispo') {
               const desc = booking.partialAvailable
                 ? ('Emma est disponible uniquement de ' + (booking.fromHour || '?') + ' à ' + (booking.toHour || '?') + '.')
@@ -1938,10 +2312,11 @@
           farrierRow.classList.remove('hidden');
           farrierEl.textContent = booking.farrierName || '—';
 
-          if (booking.farrierPhone) {
+          const resolvedPhone = resolveBookingPhone(booking);
+          if (resolvedPhone) {
             phoneRow.classList.remove('hidden');
-            phoneLink.textContent = booking.farrierPhone;
-            phoneLink.href = 'tel:' + booking.farrierPhone.replace(/[^\d+]/g, '');
+            phoneLink.textContent = resolvedPhone;
+            phoneLink.href = 'tel:' + resolvedPhone.replace(/[^\d+]/g, '');
           } else {
             phoneRow.classList.add('hidden');
           }
@@ -1971,24 +2346,28 @@
           btnSmsEmma.classList.toggle('hidden', !isOwnerConfrere);
         }
         if (btnSmsConfrere) {
-          const showSmsConf = isAdmin && booking.status !== 'indispo' && !!booking.farrierPhone;
+          const resolvedPhone = resolveBookingPhone(booking);
+          const showSmsConf = isAdmin && booking.status !== 'indispo' && !!resolvedPhone;
           btnSmsConfrere.classList.toggle('hidden', !showSmsConf);
           if (showSmsConf) {
             const msg = 'Bonjour ' + (booking.farrierName || '') + ', concernant le renfort du ' + formatLongDateFr(booking.date) + ' (' + (booking.sector || '') + ').';
-            btnSmsConfrere.href = buildSmsHref(booking.farrierPhone, msg);
+            btnSmsConfrere.href = buildSmsHref(resolvedPhone, msg);
           }
         }
 
         if (box) box.classList.remove('hidden');
       }
 
-      function toggleBookingFormFields() {
+      function syncBookingFormFields() {
+        const isAdmin = isAdminRole();
         const statusSel = document.getElementById('booking-status');
+        const statusVal = isAdmin && statusSel ? statusSel.value : 'option';
+        const isIndispo = isAdmin && statusVal === 'indispo';
+
         const indispoBox = document.getElementById('booking-indispo-fields');
         const farrierBox = document.getElementById('booking-farrier-fields');
         const partialToggle = document.getElementById('booking-partial-toggle');
         const partialHours = document.getElementById('booking-partial-hours');
-        const isIndispo = statusSel && statusSel.value === 'indispo';
 
         if (indispoBox) indispoBox.classList.toggle('hidden', !isIndispo);
         if (farrierBox) farrierBox.classList.toggle('hidden', isIndispo);
@@ -1997,122 +2376,133 @@
         }
       }
 
-      function openBookingForm(dateKey, existing) {
-        const detailBox = document.getElementById('day-owner-detail-box');
+      function openBookingForm(dateKey, existingBooking) {
         const readonlyBox = document.getElementById('day-readonly-box');
+        const detailBox = document.getElementById('day-owner-detail-box');
         const formEl = document.getElementById('form-booking');
         const statusWrap = document.getElementById('booking-status-wrapper');
         const statusSel = document.getElementById('booking-status');
-        const partialToggle = document.getElementById('booking-partial-toggle');
-        const fromHour = document.getElementById('booking-from-hour');
-        const toHour = document.getElementById('booking-to-hour');
-        const reasonInput = document.getElementById('booking-indispo-reason');
-        const nameInput = document.getElementById('booking-farrier-name');
-        const phoneInput = document.getElementById('booking-farrier-phone');
-        const slotInput = document.getElementById('booking-slot');
-        const sectorInput = document.getElementById('booking-sector');
-        const horsesInput = document.getElementById('booking-horses');
-        const notesInput = document.getElementById('booking-notes');
-        const btnSubmit = document.getElementById('btn-submit-booking');
-        const btnSubmitSms = document.getElementById('btn-submit-booking-sms');
+        const submitBtn = document.getElementById('btn-submit-booking');
+        const submitSmsBtn = document.getElementById('btn-submit-booking-sms');
 
-        if (detailBox) detailBox.classList.add('hidden');
         if (readonlyBox) readonlyBox.classList.add('hidden');
+        if (detailBox) detailBox.classList.add('hidden');
+        if (formEl) formEl.classList.remove('hidden');
 
         const isAdmin = isAdminRole();
         const conf = getCurrentConfrere();
 
         if (statusWrap) statusWrap.classList.toggle('hidden', !isAdmin);
-        if (statusSel) statusSel.value = existing ? existing.status : (isAdmin ? 'reserved' : 'option');
-
-        if (partialToggle) partialToggle.checked = !!(existing && existing.partialAvailable);
-        if (fromHour) fromHour.value = (existing && existing.fromHour) || '';
-        if (toHour) toHour.value = (existing && existing.toHour) || '';
-        if (reasonInput) reasonInput.value = (existing && existing.reason) || '';
-
-        if (nameInput) nameInput.value = existing ? (existing.farrierName || '') : (conf ? conf.name : '');
-        if (phoneInput) phoneInput.value = existing ? (existing.farrierPhone || '') : (conf ? conf.phone : '');
-        if (slotInput) slotInput.value = (existing && existing.slot) || 'Journée complète';
-        if (sectorInput) sectorInput.value = (existing && existing.sector) || '';
-        if (horsesInput) horsesInput.value = (existing && existing.horses) || '';
-        if (notesInput) notesInput.value = (existing && existing.notes) || '';
-
-        if (btnSubmit) {
-          btnSubmit.textContent = isAdmin ? 'Enregistrer sur le planning' : 'Envoyer la demande de renfort';
-        }
-        if (btnSubmitSms) {
-          btnSubmitSms.classList.toggle('hidden', isAdmin);
+        if (statusSel) {
+          statusSel.value = existingBooking ? (existingBooking.status || 'option') : (isAdmin ? 'reserved' : 'option');
         }
 
-        toggleBookingFormFields();
-        if (formEl) formEl.classList.remove('hidden');
+        document.getElementById('booking-partial-toggle').checked = existingBooking ? !!existingBooking.partialAvailable : false;
+        document.getElementById('booking-from-hour').value = existingBooking ? (existingBooking.fromHour || '') : '';
+        document.getElementById('booking-to-hour').value = existingBooking ? (existingBooking.toHour || '') : '';
+        document.getElementById('booking-indispo-reason').value = existingBooking ? (existingBooking.reason || '') : '';
+
+        document.getElementById('booking-farrier-name').value = existingBooking
+          ? (existingBooking.farrierName || '')
+          : (conf ? (conf.name || '') : '');
+        document.getElementById('booking-farrier-phone').value = existingBooking
+          ? (existingBooking.farrierPhone || '')
+          : (conf ? (conf.phone || '') : '');
+        document.getElementById('booking-slot').value = existingBooking
+          ? (existingBooking.slot || 'Journée complète')
+          : 'Journée complète';
+        document.getElementById('booking-sector').value = existingBooking ? (existingBooking.sector || '') : '';
+        document.getElementById('booking-horses').value = existingBooking && existingBooking.horses ? String(existingBooking.horses) : '';
+        document.getElementById('booking-notes').value = existingBooking ? (existingBooking.notes || '') : '';
+
+        if (submitBtn) {
+          submitBtn.textContent = isAdmin
+            ? (existingBooking ? 'Enregistrer les modifications' : 'Enregistrer sur le planning')
+            : (existingBooking ? 'Mettre à jour ma demande' : 'Envoyer ma demande de renfort');
+        }
+        if (submitSmsBtn) {
+          submitSmsBtn.classList.toggle('hidden', isAdmin);
+        }
+
+        syncBookingFormFields();
       }
 
-      async function saveBookingFromForm(triggerSmsAfter) {
+      async function handleBookingFormSubmit(alsoSendSms) {
+        if (!state.selectedDate) return;
         const dateKey = state.selectedDate;
-        if (!dateKey) return;
-
+        const existing = state.bookings[dateKey] || null;
         const isAdmin = isAdminRole();
-        const conf = getCurrentConfrere();
-        const statusVal = isAdmin ? document.getElementById('booking-status').value : 'option';
-        const existing = state.bookings[dateKey];
+        const statusVal = isAdmin
+          ? document.getElementById('booking-status').value
+          : (existing && existing.status === 'reserved' ? 'reserved' : 'option');
 
-        let bookingObj = null;
+        if (isAdmin && statusVal === 'indispo') {
+          const partialAvailable = document.getElementById('booking-partial-toggle').checked;
+          const fromHour = document.getElementById('booking-from-hour').value.trim();
+          const toHour = document.getElementById('booking-to-hour').value.trim();
+          const reason = document.getElementById('booking-indispo-reason').value.trim();
 
-        if (statusVal === 'indispo') {
-          const partial = document.getElementById('booking-partial-toggle').checked;
-          bookingObj = {
+          await persistBooking(dateKey, {
             date: dateKey,
             status: 'indispo',
-            partialAvailable: partial,
-            fromHour: partial ? document.getElementById('booking-from-hour').value.trim() : '',
-            toHour: partial ? document.getElementById('booking-to-hour').value.trim() : '',
-            reason: document.getElementById('booking-indispo-reason').value.trim()
-          };
-        } else {
-          const farrierName = document.getElementById('booking-farrier-name').value.trim();
-          const farrierPhone = document.getElementById('booking-farrier-phone').value.trim();
-          const slot = document.getElementById('booking-slot').value;
-          const sector = document.getElementById('booking-sector').value.trim();
-          const horses = document.getElementById('booking-horses').value.trim();
-          const notes = document.getElementById('booking-notes').value.trim();
+            partialAvailable: partialAvailable,
+            fromHour: partialAvailable ? fromHour : '',
+            toHour: partialAvailable ? toHour : '',
+            reason: reason
+          });
 
-          if (!farrierName || !sector) {
-            showToast('Merci d\'indiquer votre nom et le secteur de la tournée.', true);
-            return;
-          }
-
-          bookingObj = {
-            date: dateKey,
-            status: statusVal,
-            farrierName: farrierName,
-            farrierPhone: farrierPhone,
-            slot: slot,
-            sector: sector,
-            horses: horses ? Number(horses) : null,
-            notes: notes,
-            confrereId: existing && existing.confrereId ? existing.confrereId : (conf ? conf.id : null)
-          };
+          document.getElementById('modal-day').classList.add('hidden');
+          showToast(partialAvailable ? 'Disponibilité partielle enregistrée.' : 'Journée marquée indisponible.');
+          return;
         }
 
+        const farrierName = document.getElementById('booking-farrier-name').value.trim();
+        const farrierPhone = document.getElementById('booking-farrier-phone').value.trim();
+        const slot = document.getElementById('booking-slot').value;
+        const sector = document.getElementById('booking-sector').value.trim();
+        const horsesRaw = document.getElementById('booking-horses').value.trim();
+        const notes = document.getElementById('booking-notes').value.trim();
+
+        if (!farrierName) {
+          showToast('Veuillez indiquer le Nom / Prénom.', true);
+          return;
+        }
+        if (!sector) {
+          showToast('Veuillez indiquer le secteur de la tournée.', true);
+          return;
+        }
+
+        const bookingObj = {
+          date: dateKey,
+          status: statusVal,
+          farrierName: farrierName,
+          farrierPhone: farrierPhone,
+          slot: slot,
+          sector: sector,
+          horses: horsesRaw ? Number(horsesRaw) : '',
+          notes: notes,
+          confrereId: !isAdmin ? state.confrereId : (existing ? (existing.confrereId || null) : null)
+        };
+
         await persistBooking(dateKey, bookingObj);
-        document.getElementById('modal-day').classList.add('hidden');
 
         if (!isAdmin) {
           await pushNotification(
-            'Nouvelle demande de renfort',
-            bookingObj.farrierName + ' demande le ' + formatShortDateFr(dateKey) + ' (' + bookingObj.sector + ').',
+            'Demande de renfort',
+            farrierName + ' demande le ' + formatShortDateFr(dateKey) + ' (' + slot + ' • ' + sector + ').',
             dateKey
           );
-          if (triggerSmsAfter) {
-            openSmsToEmmaForBooking(bookingObj);
-          }
-          showToast('Demande envoyée à Emma !');
-        } else {
-          showToast('Journée enregistrée !');
+        }
+
+        document.getElementById('modal-day').classList.add('hidden');
+        showToast(isAdmin ? 'Planning mis à jour !' : 'Demande envoyée à Emma !');
+
+        if (alsoSendSms) {
+          openSmsToEmmaForBooking(bookingObj);
         }
       }
 
+      // --- SMS CONFRÈRE → EMMA ---
       function openSmsToEmmaForBooking(booking) {
         const msg = 'Bonjour Emma, je viens de poser une demande de renfort sur le planning pour le ' +
           formatLongDateFr(booking.date) +
@@ -2123,349 +2513,131 @@
         window.location.href = buildSmsHref(state.settings.emmaPhone || '', msg);
       }
 
+      // --- SMS EMMA → CONFRÈRE (VALIDATION / REFUS) ---
+      function resolveBookingPhone(booking) {
+        if (!booking) return '';
+        if (booking.farrierPhone && String(booking.farrierPhone).trim()) {
+          return String(booking.farrierPhone).trim();
+        }
+        if (booking.confrereId) {
+          const conf = state.confreres.find(function (c) { return c.id === booking.confrereId; });
+          if (conf && conf.phone) return String(conf.phone).trim();
+        }
+        return '';
+      }
+
+      function buildAdminDecisionSmsText(booking, decision) {
+        const namePart = booking.farrierName ? (' ' + booking.farrierName) : '';
+        const dateLabel = formatLongDateFr(booking.date);
+        const slotPart = booking.slot || 'Journée complète';
+        const sectorPart = booking.sector ? (', secteur : ' + booking.sector) : '';
+
+        if (decision === 'accepted') {
+          return 'Bonjour' + namePart + ', je confirme ma disponibilité pour le renfort du ' +
+            dateLabel + ' (' + slotPart + sectorPart + '). À très vite ! — Emma';
+        }
+        return 'Bonjour' + namePart + ', je ne suis malheureusement pas disponible pour le renfort du ' +
+          dateLabel + (booking.sector ? (' (' + booking.sector + ')') : '') +
+          '. N\'hésite pas à regarder une autre date sur le planning ! — Emma';
+      }
+
+      function openAdminSmsReplyModal(booking, decision) {
+        const modal = document.getElementById('modal-admin-sms-reply');
+        const badge = document.getElementById('admin-sms-decision-badge');
+        const title = document.getElementById('admin-sms-modal-title');
+        const sub = document.getElementById('admin-sms-modal-sub');
+        const phoneInput = document.getElementById('admin-sms-phone');
+        const msgInput = document.getElementById('admin-sms-message');
+        if (!modal || !booking) return;
+
+        const isAccepted = decision === 'accepted';
+        const confrereName = booking.farrierName || 'le confrère';
+        const resolvedPhone = resolveBookingPhone(booking);
+
+        if (badge) {
+          badge.textContent = isAccepted ? 'Réservation validée' : 'Demande refusée';
+          badge.className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ' +
+            (isAccepted ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+        }
+        if (title) {
+          title.textContent = 'Prévenir ' + confrereName + ' par SMS ?';
+        }
+        if (sub) {
+          sub.textContent = resolvedPhone
+            ? 'Le numéro et le message sont pré-remplis. Vous pouvez modifier le texte avant l\'envoi.'
+            : 'Aucun numéro n\'était enregistré : saisissez son téléphone ou copiez le message.';
+        }
+        if (phoneInput) phoneInput.value = resolvedPhone;
+        if (msgInput) msgInput.value = buildAdminDecisionSmsText(booking, decision);
+
+        modal.classList.remove('hidden');
+      }
+
       async function validateBookingByDate(dateKey) {
         const b = state.bookings[dateKey];
         if (!b) return;
-        await persistBooking(dateKey, Object.assign({}, b, { status: 'reserved' }));
+        const snapshot = Object.assign({}, b, { status: 'reserved' });
+        await persistBooking(dateKey, snapshot);
         document.getElementById('modal-day').classList.add('hidden');
         showToast('Réservation confirmée !');
+        openAdminSmsReplyModal(snapshot, 'accepted');
       }
 
       async function refuseBookingByDate(dateKey) {
         const b = state.bookings[dateKey];
         if (!b) return;
+        const snapshot = Object.assign({}, b);
         await deleteBooking(dateKey);
         document.getElementById('modal-day').classList.add('hidden');
         showToast('Demande refusée : journée libérée.');
+        openAdminSmsReplyModal(snapshot, 'refused');
       }
 
-      // --- RENDU CONFRÈRES & INVITATIONS ---
-      function renderConfreresView() {
-        const pendingList = document.getElementById('pending-invites-list');
-        const pendingCount = document.getElementById('pending-invites-count');
-        const confList = document.getElementById('confreres-list');
-        const confCount = document.getElementById('confreres-count');
-        if (!pendingList || !confList) return;
+      // --- INVITATIONS SMS ---
+      async function createAndSaveInviteFromForm() {
+        const nameEl = document.getElementById('invite-target-name');
+        const phoneEl = document.getElementById('invite-target-phone');
+        const name = nameEl ? nameEl.value.trim() : '';
+        const phone = phoneEl ? phoneEl.value.trim() : '';
 
-        const pendingInvites = state.invitations.filter(function (inv) { return !inv.used; });
-        if (pendingCount) pendingCount.textContent = String(pendingInvites.length);
+        const token = 'inv_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        const invObj = {
+          token: token,
+          name: name,
+          phone: phone,
+          used: false,
+          createdAt: Date.now()
+        };
 
-        if (!pendingInvites.length) {
-          pendingList.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Aucune invitation en attente.</p>';
-        } else {
-          pendingList.innerHTML = pendingInvites.map(function (inv) {
-            const label = inv.name || inv.phone || 'Invitation sans nom';
-            const dateStr = inv.createdAt ? new Date(inv.createdAt).toLocaleDateString('fr-FR') : '—';
-            return (
-              '<div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between gap-2">' +
-                '<div class="min-w-0">' +
-                  '<p class="text-xs font-extrabold text-slate-900 truncate">' + escapeHtml(label) + '</p>' +
-                  '<p class="text-[11px] text-slate-500">Envoyée le ' + escapeHtml(dateStr) + '</p>' +
-                '</div>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                  '<button type="button" data-copy-inv="' + escapeHtml(inv.token) + '" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-[11px] hover:bg-slate-50">Copier lien</button>' +
-                  '<button type="button" data-del-inv="' + escapeHtml(inv.token) + '" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-[11px] hover:bg-rose-200">Annuler</button>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join('');
-
-          pendingList.querySelectorAll('[data-copy-inv]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              const token = btn.getAttribute('data-copy-inv');
-              const inv = state.invitations.find(function (i) { return i.token === token; });
-              if (!inv) return;
-              const url = buildInviteUrl(inv);
-              copyTextToClipboard(url, 'Lien d\'invitation copié !');
-            });
-          });
-
-          pendingList.querySelectorAll('[data-del-inv]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              deleteInvitation(btn.getAttribute('data-del-inv'));
-              showToast('Invitation annulée.');
-            });
-          });
-        }
-
-        if (confCount) confCount.textContent = String(state.confreres.length);
-
-        if (!state.confreres.length) {
-          confList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Aucun confrère inscrit pour le moment.</p>';
-        } else {
-          confList.innerHTML = state.confreres.map(function (c) {
-            const cleanTel = (c.phone || '').replace(/[^\d+]/g, '');
-            const callBtn = cleanTel
-              ? '<a href="tel:' + escapeHtml(cleanTel) + '" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">Appeler</a>'
-              : '';
-            return (
-              '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">' +
-                '<div class="min-w-0">' +
-                  '<p class="text-xs font-extrabold text-slate-900 truncate">' + escapeHtml(c.name) + '</p>' +
-                  '<p class="text-[11px] text-slate-500 truncate">' + escapeHtml(c.phone || 'Téléphone non renseigné') + '</p>' +
-                '</div>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                  callBtn +
-                  '<button type="button" data-remove-confrere="' + escapeHtml(c.id) + '" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-[11px] hover:bg-rose-200">Retirer</button>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join('');
-
-          confList.querySelectorAll('[data-remove-confrere]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              const cid = btn.getAttribute('data-remove-confrere');
-              if (confirm('Retirer ce confrère du répertoire ?')) {
-                deleteConfrere(cid);
-                showToast('Confrère retiré.');
-              }
-            });
-          });
-        }
+        await persistInvitation(invObj);
+        if (nameEl) nameEl.value = '';
+        if (phoneEl) phoneEl.value = '';
+        return invObj;
       }
 
-      // --- RENDU NOTIFICATIONS ---
-      function renderNotificationsUI() {
-        const badge = document.getElementById('notif-badge');
-        const listEl = document.getElementById('notifs-list');
-        const unreadCount = state.notifications.filter(function (n) { return !n.read; }).length;
-
-        if (badge) {
-          badge.textContent = String(unreadCount);
-          badge.classList.toggle('hidden', unreadCount === 0);
-        }
-
-        if (!listEl) return;
-        if (!state.notifications.length) {
-          listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aucune notification pour le moment.</p>';
-          return;
-        }
-
-        listEl.innerHTML = state.notifications.map(function (n) {
-          const d = n.createdAt ? new Date(n.createdAt) : new Date();
-          const timeStr = pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-          const bgClass = n.read ? 'bg-slate-50 border-slate-200/80' : 'bg-amber-50 border-amber-300';
-          return (
-            '<div data-notif-date="' + escapeHtml(n.dateKey || '') + '" class="p-3.5 rounded-2xl border ' + bgClass + ' space-y-1 cursor-pointer">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<p class="text-xs font-extrabold text-slate-900">' + escapeHtml(n.title) + '</p>' +
-                '<span class="text-[10px] font-bold text-slate-500 shrink-0">' + escapeHtml(timeStr) + '</span>' +
-              '</div>' +
-              '<p class="text-xs text-slate-600">' + escapeHtml(n.body) + '</p>' +
-            '</div>'
-          );
-        }).join('');
-
-        listEl.querySelectorAll('[data-notif-date]').forEach(function (el) {
-          el.addEventListener('click', function () {
-            const dk = el.getAttribute('data-notif-date');
-            document.getElementById('modal-notifs').classList.add('hidden');
-            if (dk) {
-              const d = parseDateKey(dk);
-              state.viewYear = d.getFullYear();
-              state.viewMonth = d.getMonth();
-              state.activeTab = 'calendar';
-              renderAll();
-              openDayModal(dk);
-            }
-          });
-        });
-      }
-
-      // --- RÉGLAGES & LISTING DÉVELOPPEUR ROBIN ---
-      function renderSettingsUI() {
-        const phoneInput = document.getElementById('settings-emma-phone');
-        const idInput = document.getElementById('settings-emma-id');
-        const passInput = document.getElementById('settings-emma-pass');
-        const robinIdInput = document.getElementById('settings-robin-id');
-        const robinPassInput = document.getElementById('settings-robin-pass');
-        const ntfyInput = document.getElementById('settings-ntfy-topic');
-        const diagB = document.getElementById('diag-bookings-count');
-        const diagC = document.getElementById('diag-confreres-count');
-        const diagVer = document.getElementById('diag-app-version');
-        const footerVer = document.getElementById('app-version-label');
-
-        if (phoneInput && document.activeElement !== phoneInput) phoneInput.value = state.settings.emmaPhone || '';
-        if (idInput && document.activeElement !== idInput) idInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
-        if (passInput && document.activeElement !== passInput) passInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
-        if (robinIdInput && document.activeElement !== robinIdInput) robinIdInput.value = state.settings.robinUsername || ROBIN_CREDS.username;
-        if (robinPassInput && document.activeElement !== robinPassInput) robinPassInput.value = state.settings.robinPassword || ROBIN_CREDS.password;
-        if (ntfyInput && document.activeElement !== ntfyInput) ntfyInput.value = state.settings.ntfyTopic || '';
-        if (diagB) diagB.textContent = String(Object.keys(state.bookings).length);
-        if (diagC) diagC.textContent = String(state.confreres.length);
-        if (diagVer) diagVer.textContent = APP_VERSION;
-        if (footerVer) footerVer.textContent = APP_VERSION;
-
-        if (state.role === 'robin') {
-          renderRobinAccountsListing();
-        }
-      }
-
-      function openRobinEditAccountModal(targetType, targetId) {
-        const modal = document.getElementById('modal-robin-edit-account');
-        const badgeEl = document.getElementById('robin-edit-role-badge');
-        const titleEl = document.getElementById('robin-edit-modal-title');
-        const typeInput = document.getElementById('robin-edit-target-type');
-        const idInput = document.getElementById('robin-edit-target-id');
-        const nameWrap = document.getElementById('robin-edit-name-wrapper');
-        const phoneWrap = document.getElementById('robin-edit-phone-wrapper');
-        const nameInput = document.getElementById('robin-edit-name');
-        const phoneInput = document.getElementById('robin-edit-phone');
-        const userInput = document.getElementById('robin-edit-username');
-        const passInput = document.getElementById('robin-edit-password');
-        const errEl = document.getElementById('robin-edit-error');
-
-        if (!modal) return;
-        if (errEl) errEl.classList.add('hidden');
-        typeInput.value = targetType;
-        idInput.value = targetId || '';
-
-        if (targetType === 'emma') {
-          if (badgeEl) badgeEl.textContent = 'Emma (Admin)';
-          if (titleEl) titleEl.textContent = 'Modifier les accès d\'Emma';
-          nameWrap.classList.add('hidden');
-          phoneWrap.classList.remove('hidden');
-          nameInput.required = false;
-          phoneInput.value = state.settings.emmaPhone || '';
-          userInput.value = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
-          passInput.value = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
-        } else if (targetType === 'robin') {
-          if (badgeEl) badgeEl.textContent = 'Développeur Robin';
-          if (titleEl) titleEl.textContent = 'Modifier mes accès Robin';
-          nameWrap.classList.add('hidden');
-          phoneWrap.classList.add('hidden');
-          nameInput.required = false;
-          userInput.value = state.settings.robinUsername || ROBIN_CREDS.username;
-          passInput.value = state.settings.robinPassword || ROBIN_CREDS.password;
-        } else {
-          const conf = state.confreres.find(function (c) { return c.id === targetId; });
-          if (!conf) return;
-          if (badgeEl) badgeEl.textContent = 'Compte Confrère';
-          if (titleEl) titleEl.textContent = 'Modifier ' + conf.name;
-          nameWrap.classList.remove('hidden');
-          phoneWrap.classList.remove('hidden');
-          nameInput.required = true;
-          nameInput.value = conf.name || '';
-          phoneInput.value = conf.phone || '';
-          userInput.value = conf.username || '';
-          passInput.value = conf.password || '';
-        }
-
-        modal.classList.remove('hidden');
-      }
-
-      function renderRobinAccountsListing() {
-        const listEl = document.getElementById('robin-accounts-list');
-        const countEl = document.getElementById('robin-accounts-count');
-        const searchEl = document.getElementById('robin-search-accounts');
-        if (!listEl) return;
-
-        const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-        const allAccounts = [
-          {
-            targetType: 'emma',
-            targetId: 'emma',
-            roleLabel: 'Emma (Admin)',
-            name: 'Emma',
-            username: state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username,
-            password: state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password,
-            phone: state.settings.emmaPhone || 'Non renseigné',
-            createdAt: null
-          },
-          {
-            targetType: 'robin',
-            targetId: 'robin',
-            roleLabel: 'Robin (Développeur)',
-            name: 'Robin',
-            username: state.settings.robinUsername || ROBIN_CREDS.username,
-            password: state.settings.robinPassword || ROBIN_CREDS.password,
-            phone: '—',
-            createdAt: null
-          }
-        ];
-
-        state.confreres.forEach(function (c) {
-          allAccounts.push({
-            targetType: 'confrere',
-            targetId: c.id,
-            roleLabel: 'Confrère',
-            name: c.name,
-            username: c.username,
-            password: c.password,
-            phone: c.phone || 'Non renseigné',
-            createdAt: c.createdAt || null
-          });
-        });
-
-        const filtered = allAccounts.filter(function (acc) {
-          if (!query) return true;
-          return (
-            acc.name.toLowerCase().indexOf(query) !== -1 ||
-            acc.username.toLowerCase().indexOf(query) !== -1 ||
-            acc.phone.toLowerCase().indexOf(query) !== -1
-          );
-        });
-
-        if (countEl) countEl.textContent = String(filtered.length);
-
-        listEl.innerHTML = filtered.map(function (acc) {
-          const regDate = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString('fr-FR') : 'Compte système';
-          const subLine = acc.targetType === 'robin'
-            ? escapeHtml(regDate)
-            : ('Tél : ' + escapeHtml(acc.phone) + ' • ' + escapeHtml(regDate));
-          return (
-            '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<span class="font-extrabold text-slate-900">' + escapeHtml(acc.name) + '</span>' +
-                '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold">' + escapeHtml(acc.roleLabel) + '</span>' +
-              '</div>' +
-              '<div class="grid grid-cols-2 gap-1.5 p-2 rounded-xl bg-white border border-slate-200/80 font-mono text-[11px]">' +
-                '<div><span class="text-slate-400">ID:</span> <strong class="text-slate-900">' + escapeHtml(acc.username) + '</strong></div>' +
-                '<div><span class="text-slate-400">MDP:</span> <strong class="text-rose-700">' + escapeHtml(acc.password) + '</strong></div>' +
-              '</div>' +
-              '<div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 pt-0.5">' +
-                '<span class="truncate">' + subLine + '</span>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                  '<button type="button" data-edit-acc-type="' + escapeHtml(acc.targetType) + '" data-edit-acc-id="' + escapeHtml(acc.targetId) + '" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px]">Modifier ID/MDP</button>' +
-                  '<button type="button" data-copy-creds="' + escapeHtml(acc.username + ' / ' + acc.password) + '" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[10px]">Copier</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-
-        listEl.querySelectorAll('[data-edit-acc-type]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            openRobinEditAccountModal(btn.getAttribute('data-edit-acc-type'), btn.getAttribute('data-edit-acc-id'));
-          });
-        });
-
-        listEl.querySelectorAll('[data-copy-creds]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            copyTextToClipboard('Identifiant / Mot de passe : ' + btn.getAttribute('data-copy-creds'), 'Accès copiés !');
-          });
-        });
-      }
-
-      // --- OUVERTURE AUTOMATIQUE DU LIEN D'INVITATION SMS ---
       function checkInviteFromUrl() {
         try {
           const params = new URLSearchParams(window.location.search);
           const rawInvite = params.get('invite');
           if (!rawInvite) return;
-          const payload = decodeInvitePayload(rawInvite);
-          if (!payload) return;
+          const decoded = decodeInvitePayload(rawInvite);
+          if (!decoded || !decoded.token) return;
 
-          state.activeInvitePayload = payload;
-          const regName = document.getElementById('reg-name');
-          const regPhone = document.getElementById('reg-phone');
-          const regErr = document.getElementById('reg-error-msg');
-          if (regName && payload.name) regName.value = payload.name;
-          if (regPhone && payload.phone) regPhone.value = payload.phone;
-          if (regErr) regErr.classList.add('hidden');
+          state.activeInvitePayload = decoded;
+          const modal = document.getElementById('modal-invite-register');
+          if (!modal) return;
 
-          document.getElementById('modal-invite-register').classList.remove('hidden');
-        } catch (e) {}
+          document.getElementById('reg-name').value = decoded.name || '';
+          document.getElementById('reg-phone').value = decoded.phone || '';
+          document.getElementById('reg-username').value = '';
+          document.getElementById('reg-password').value = '';
+          const errEl = document.getElementById('reg-error-msg');
+          if (errEl) errEl.classList.add('hidden');
+
+          modal.classList.remove('hidden');
+        } catch (e) {
+          console.error('Invite URL parse error:', e);
+        }
       }
 
       function clearInviteParamFromUrl() {
@@ -2476,46 +2648,81 @@
         } catch (e) {}
       }
 
-      // --- RENDU COMPLET ---
-      function renderAll() {
-        renderHeaderAndRole();
-        renderCalendar();
-        renderUpcomingList();
-        renderConfreresView();
-        renderNotificationsUI();
-        renderSettingsUI();
+      // --- AUTHENTIFICATION ---
+      function tryLocalLogin(usernameRaw, passwordRaw) {
+        const u = String(usernameRaw || '').trim().toLowerCase();
+        const p = String(passwordRaw || '').trim();
+
+        const emmaU = (state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username).trim().toLowerCase();
+        const emmaP = (state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password).trim();
+        if (u === emmaU && p === emmaP) {
+          return { role: 'emma', confrereId: null };
+        }
+
+        const robinU = (state.settings.robinUsername || ROBIN_CREDS.username).trim().toLowerCase();
+        const robinP = (state.settings.robinPassword || ROBIN_CREDS.password).trim();
+        if (u === robinU && p === robinP) {
+          return { role: 'robin', confrereId: null };
+        }
+
+        const matchConf = state.confreres.find(function (c) {
+          return c.username && c.username.trim().toLowerCase() === u && String(c.password || '').trim() === p;
+        });
+        if (matchConf) {
+          return { role: 'confrere', confrereId: matchConf.id };
+        }
+
+        return null;
       }
 
-      // --- CRÉATION INVITATION ---
-      async function createAndSaveInviteFromForm() {
-        const name = document.getElementById('invite-target-name').value.trim();
-        const phone = document.getElementById('invite-target-phone').value.trim();
-        const token = 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        const invObj = {
-          token: token,
-          name: name,
-          phone: phone,
-          createdAt: Date.now(),
-          used: false
-        };
-        await persistInvitation(invObj);
-        document.getElementById('invite-target-name').value = '';
-        document.getElementById('invite-target-phone').value = '';
-        return invObj;
-      }
-
-      // --- ÉVÉNEMENTS INTERFACE ---
+      // --- BRANCHEMENT DES ÉVÉNEMENTS ---
       function bindEvents() {
-        // Fermeture modales
+        // Fermeture de toutes les modales
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const targetId = btn.getAttribute('data-close-modal');
-            const modal = document.getElementById(targetId);
-            if (modal) modal.classList.add('hidden');
+            const m = document.getElementById(targetId);
+            if (m) m.classList.add('hidden');
           });
         });
 
-        // Navigation mois
+        [
+          'modal-day',
+          'modal-auth',
+          'modal-invite-register',
+          'modal-confrere-account',
+          'modal-notifs',
+          'modal-robin-edit-account',
+          'modal-admin-sms-reply'
+        ].forEach(function (mid) {
+          const modalEl = document.getElementById(mid);
+          if (!modalEl) return;
+          modalEl.addEventListener('click', function (e) {
+            if (e.target === modalEl) {
+              modalEl.classList.add('hidden');
+            }
+          });
+        });
+
+        // Boutons Actualiser Cloud
+        onById('btn-manual-sync', 'click', function () {
+          forceRefreshFromFirestore(true);
+        });
+        onById('btn-force-sync-settings', 'click', function () {
+          forceRefreshFromFirestore(true);
+        });
+
+        // Navigation Onglets (Emma & Robin)
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTab = btn.getAttribute('data-tab') || 'calendar';
+            renderHeaderAndRole();
+            if (state.activeTab === 'confreres') renderConfreresView();
+            if (state.activeTab === 'settings') renderSettingsUI();
+          });
+        });
+
+        // Navigation Mois Calendrier
         onById('btn-prev-month', 'click', function () {
           state.viewMonth--;
           if (state.viewMonth < 0) {
@@ -2541,94 +2748,135 @@
           renderCalendar();
         });
 
-        // Onglets Emma / Robin
-        document.querySelectorAll('.nav-tab').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            state.activeTab = btn.getAttribute('data-tab');
-            renderAll();
-          });
-        });
+        // Ouverture Modale Connexion
+        function openAuthModal() {
+          const errEl = document.getElementById('login-error-msg');
+          if (errEl) errEl.classList.add('hidden');
+          const m = document.getElementById('modal-auth');
+          if (m) m.classList.remove('hidden');
+          const userIn = document.getElementById('login-username');
+          if (userIn) setTimeout(function () { userIn.focus(); }, 60);
+        }
 
-        // Actualisation manuelle
-        onById('btn-manual-sync', 'click', function () {
-          forceRefreshFromFirestore(true);
-        });
-        onById('btn-force-sync-settings', 'click', function () {
-          forceRefreshFromFirestore(true);
-        });
-
-        // Connexion / Déconnexion
-        onById('btn-open-auth', 'click', function () {
-          const err = document.getElementById('login-error-msg');
-          if (err) err.classList.add('hidden');
-          document.getElementById('modal-auth').classList.remove('hidden');
-        });
-
+        onById('btn-open-auth', 'click', openAuthModal);
         onById('day-readonly-login-btn', 'click', function () {
           document.getElementById('modal-day').classList.add('hidden');
-          document.getElementById('modal-auth').classList.remove('hidden');
+          openAuthModal();
         });
 
-        onById('btn-logout', 'click', function () {
-          setSession('visitor', null, false);
-          showToast('Déconnecté.');
-        });
-
+        // Afficher / masquer mot de passe connexion
         onById('btn-toggle-login-pass', 'click', function () {
-          const input = document.getElementById('login-password');
-          if (!input) return;
-          input.type = input.type === 'password' ? 'text' : 'password';
+          const passIn = document.getElementById('login-password');
+          if (!passIn) return;
+          passIn.type = passIn.type === 'password' ? 'text' : 'password';
         });
 
-        // Formulaire de connexion
+        // Soumission Connexion
         onById('form-login', 'submit', async function (e) {
           e.preventDefault();
-          const u = document.getElementById('login-username').value.trim();
-          const p = document.getElementById('login-password').value.trim();
+          const username = document.getElementById('login-username').value.trim();
+          const password = document.getElementById('login-password').value.trim();
           const remember = document.getElementById('login-remember').checked;
           const errEl = document.getElementById('login-error-msg');
-
           if (errEl) errEl.classList.add('hidden');
 
-          // S'assurer d'avoir les derniers comptes à jour depuis Firestore avant de vérifier
+          let match = tryLocalLogin(username, password);
+          if (!match && db) {
+            await forceRefreshFromFirestore(false);
+            match = tryLocalLogin(username, password);
+          }
+
+          if (!match) {
+            if (errEl) errEl.classList.remove('hidden');
+            return;
+          }
+
+          document.getElementById('login-password').value = '';
+          document.getElementById('modal-auth').classList.add('hidden');
+          setSession(match.role, match.confrereId, remember);
+
+          if (match.role === 'emma') showToast('Bienvenue Emma !');
+          else if (match.role === 'robin') showToast('Mode Développeur Robin activé.');
+          else {
+            const c = getCurrentConfrere();
+            showToast('Bonjour ' + (c ? c.name : '') + ' !');
+          }
+        });
+
+        // Déconnexion
+        onById('btn-logout', 'click', function () {
+          setSession('visitor', null, false);
+          showToast('Vous êtes déconnecté.');
+        });
+
+        // Inscription Confrère via lien SMS
+        onById('form-invite-register', 'submit', async function (e) {
+          e.preventDefault();
+          const name = document.getElementById('reg-name').value.trim();
+          const phone = document.getElementById('reg-phone').value.trim();
+          const username = document.getElementById('reg-username').value.trim();
+          const password = document.getElementById('reg-password').value.trim();
+          const errEl = document.getElementById('reg-error-msg');
+          if (errEl) errEl.classList.add('hidden');
+
+          if (!name || !phone || !username || !password) {
+            if (errEl) {
+              errEl.textContent = 'Merci de remplir tous les champs obligatoires.';
+              errEl.classList.remove('hidden');
+            }
+            return;
+          }
+
           if (db) {
             await forceRefreshFromFirestore(false);
           }
 
-          const emmaUser = state.settings.emmaUsername || DEFAULT_EMMA_CREDS.username;
-          const emmaPass = state.settings.emmaPassword || DEFAULT_EMMA_CREDS.password;
-          const robinUser = state.settings.robinUsername || ROBIN_CREDS.username;
-          const robinPass = state.settings.robinPassword || ROBIN_CREDS.password;
-
-          if (u.toLowerCase() === emmaUser.toLowerCase() && p === emmaPass) {
-            setSession('emma', null, remember);
-            document.getElementById('modal-auth').classList.add('hidden');
-            showToast('Bienvenue Emma !');
+          if (isUsernameTaken(username, null, null)) {
+            if (errEl) {
+              errEl.textContent = 'Cet identifiant est déjà pris. Merci d\'en choisir un autre.';
+              errEl.classList.remove('hidden');
+            }
             return;
           }
 
-          if (u.toLowerCase() === robinUser.toLowerCase() && p === robinPass) {
-            setSession('robin', null, remember);
-            document.getElementById('modal-auth').classList.add('hidden');
-            showToast('Accès développeur Robin activé.');
-            return;
-          }
+          const payload = state.activeInvitePayload || { token: 'inv_' + Date.now() };
+          const newConf = {
+            id: 'conf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+            name: name,
+            phone: phone,
+            username: username,
+            password: password,
+            inviteToken: payload.token,
+            createdAt: Date.now()
+          };
 
-          const matchedConf = state.confreres.find(function (c) {
-            return c.username && c.username.trim().toLowerCase() === u.toLowerCase() && c.password === p;
-          });
+          await persistConfrere(newConf);
 
-          if (matchedConf) {
-            setSession('confrere', matchedConf.id, remember);
-            document.getElementById('modal-auth').classList.add('hidden');
-            showToast('Bonjour ' + matchedConf.name + ' !');
-            return;
-          }
+          // Marque immédiatement l'invitation comme utilisée pour la retirer des invitations en attente
+          const existingInv = state.invitations.find(function (i) { return i.token === payload.token; });
+          await persistInvitation(Object.assign({}, existingInv || {}, {
+            token: payload.token,
+            name: (existingInv && existingInv.name) ? existingInv.name : name,
+            phone: (existingInv && existingInv.phone) ? existingInv.phone : phone,
+            used: true,
+            usedBy: newConf.id,
+            usedAt: Date.now()
+          }));
 
-          if (errEl) errEl.classList.remove('hidden');
+          await pushNotification(
+            'Nouveau confrère inscrit',
+            name + ' a créé son compte via votre invitation.',
+            null
+          );
+
+          state.activeInvitePayload = null;
+          clearInviteParamFromUrl();
+          document.getElementById('modal-invite-register').classList.add('hidden');
+          setSession('confrere', newConf.id, true);
+          showToast('Compte créé ! Bienvenue ' + name + ' !');
         });
 
-        // Mon compte confrère
+        // Mon compte Confrère
         onById('btn-open-confrere-account', 'click', function () {
           const conf = getCurrentConfrere();
           if (!conf) return;
@@ -2643,114 +2891,43 @@
           e.preventDefault();
           const conf = getCurrentConfrere();
           if (!conf) return;
-          const newName = document.getElementById('acc-name').value.trim();
-          const newPhone = document.getElementById('acc-phone').value.trim();
-          const newUsername = document.getElementById('acc-username').value.trim();
-          const newPassword = document.getElementById('acc-password').value.trim();
 
-          if (!newName || !newUsername || !newPassword) {
-            showToast('Veuillez remplir tous les champs obligatoires.', true);
+          const name = document.getElementById('acc-name').value.trim();
+          const phone = document.getElementById('acc-phone').value.trim();
+          const username = document.getElementById('acc-username').value.trim();
+          const password = document.getElementById('acc-password').value.trim();
+
+          if (!name || !phone || !username || !password) {
+            showToast('Tous les champs sont obligatoires.', true);
             return;
           }
-
-          if (isUsernameTaken(newUsername, 'confrere', conf.id)) {
+          if (isUsernameTaken(username, 'confrere', conf.id)) {
             showToast('Cet identifiant est déjà utilisé.', true);
             return;
           }
 
-          const updated = Object.assign({}, conf, {
-            name: newName,
-            phone: newPhone,
-            username: newUsername,
-            password: newPassword
-          });
-          await persistConfrere(updated);
-          document.getElementById('modal-confrere-account').classList.add('hidden');
-          showToast('Compte mis à jour !');
-        });
-
-        // Inscription confrère via lien SMS
-        onById('form-invite-register', 'submit', async function (e) {
-          e.preventDefault();
-          const name = document.getElementById('reg-name').value.trim();
-          const phone = document.getElementById('reg-phone').value.trim();
-          const username = document.getElementById('reg-username').value.trim();
-          const password = document.getElementById('reg-password').value.trim();
-          const errEl = document.getElementById('reg-error-msg');
-
-          if (errEl) errEl.classList.add('hidden');
-
-          if (!name || !phone || !username || !password) {
-            if (errEl) {
-              errEl.textContent = 'Veuillez remplir tous les champs.';
-              errEl.classList.remove('hidden');
-            }
-            return;
-          }
-
-          if (db) {
-            await forceRefreshFromFirestore(false);
-          }
-
-          if (isUsernameTaken(username, 'new_confrere', null)) {
-            if (errEl) {
-              errEl.textContent = 'Cet identifiant est déjà pris, choisissez-en un autre.';
-              errEl.classList.remove('hidden');
-            }
-            return;
-          }
-
-          const invPayload = state.activeInvitePayload || { token: 'inv_' + Date.now() };
-          const newConfrere = {
-            id: 'conf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          await persistConfrere(Object.assign({}, conf, {
             name: name,
             phone: phone,
             username: username,
-            password: password,
-            inviteToken: invPayload.token,
-            createdAt: Date.now()
-          };
+            password: password
+          }));
 
-          await persistConfrere(newConfrere);
-
-          // Marquer l'invitation comme utilisée dans Firestore (disparaît aussitôt des invitations en attente)
-          const existingInv = state.invitations.find(function (i) { return i.token === invPayload.token; });
-          const updatedInv = Object.assign({}, existingInv || {
-            token: invPayload.token,
-            name: name,
-            phone: phone,
-            createdAt: Date.now()
-          }, {
-            used: true,
-            usedBy: newConfrere.id,
-            usedAt: Date.now()
-          });
-          await persistInvitation(updatedInv);
-
-          await pushNotification(
-            'Nouveau confrère inscrit',
-            name + ' a créé son compte via votre invitation.',
-            null
-          );
-
-          clearInviteParamFromUrl();
-          state.activeInvitePayload = null;
-          document.getElementById('modal-invite-register').classList.add('hidden');
-          setSession('confrere', newConfrere.id, true);
-          showToast('Compte créé ! Bienvenue ' + name + '.');
+          document.getElementById('modal-confrere-account').classList.add('hidden');
+          showToast('Votre compte a été mis à jour !');
         });
 
-        // Formulaire Réservation Journée
-        onById('booking-status', 'change', toggleBookingFormFields);
-        onById('booking-partial-toggle', 'change', toggleBookingFormFields);
+        // Formulaire Réservation / Indispo
+        onById('booking-status', 'change', syncBookingFormFields);
+        onById('booking-partial-toggle', 'change', syncBookingFormFields);
 
         onById('form-booking', 'submit', function (e) {
           e.preventDefault();
-          saveBookingFromForm(false);
+          handleBookingFormSubmit(false);
         });
 
         onById('btn-submit-booking-sms', 'click', function () {
-          saveBookingFromForm(true);
+          handleBookingFormSubmit(true);
         });
 
         // Actions sur fiche journée
@@ -2760,6 +2937,24 @@
 
         onById('btn-refuse-booking', 'click', function () {
           if (state.selectedDate) refuseBookingByDate(state.selectedDate);
+        });
+
+        // Modale SMS de réponse Emma (validation / refus)
+        onById('btn-admin-send-sms', 'click', function () {
+          const phone = document.getElementById('admin-sms-phone').value.trim();
+          const message = document.getElementById('admin-sms-message').value.trim();
+          if (!message) {
+            showToast('Le message SMS est vide.', true);
+            return;
+          }
+          document.getElementById('modal-admin-sms-reply').classList.add('hidden');
+          window.location.href = buildSmsHref(phone, message);
+        });
+
+        onById('btn-admin-copy-sms', 'click', function () {
+          const message = document.getElementById('admin-sms-message').value.trim();
+          if (!message) return;
+          copyTextToClipboard(message, 'Message copié !');
         });
 
         onById('btn-sms-emma-detail', 'click', function () {
@@ -3002,7 +3197,6 @@
           if (!confirm('Supprimer le compte de démonstration (Julien Moreau) et les journées d\'exemple ?')) return;
           let removed = 0;
 
-          // Supprimer le compte démo Julien
           const demoConfs = state.confreres.filter(function (c) {
             return c.isDemo || c.id === 'demo_julien' || (c.username && c.username.toLowerCase() === 'julien' && (c.name || '').indexOf('Julien Moreau') !== -1);
           });
@@ -3011,7 +3205,6 @@
             removed++;
           }
 
-          // Supprimer les réservations démo
           const demoBookingKeys = Object.keys(state.bookings).filter(function (dk) {
             const b = state.bookings[dk];
             return b && (b.isDemo || b.confrereId === 'demo_julien' || (b.farrierName && b.farrierName.indexOf('Julien Moreau') !== -1));
