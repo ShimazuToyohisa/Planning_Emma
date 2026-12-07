@@ -72,6 +72,88 @@
       background: #cbd5e1;
       border-radius: 9999px;
     }
+
+    /* ================= MODE VUE PC (DÉVELOPPEUR ROBIN UNIQUEMENT) ================= */
+    body.pc-mode header > div,
+    body.pc-mode main,
+    body.pc-mode footer {
+      max-width: 74rem;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    body.pc-mode #admin-nav {
+      max-width: 28rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    @media (min-width: 640px) {
+      body.pc-mode #view-calendar {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+      body.pc-mode #view-calendar > * {
+        margin-top: 0 !important;
+      }
+      body.pc-mode #calendar-weeks-container button[data-date-key] {
+        height: 5.25rem;
+        padding: 0.5rem;
+      }
+      body.pc-mode #upcoming-card {
+        position: sticky;
+        top: 8.5rem;
+        max-height: calc(100vh - 10rem);
+        overflow-y: auto;
+      }
+      body.pc-mode #view-confreres {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        align-items: start;
+      }
+      body.pc-mode #view-confreres > * {
+        margin-top: 0 !important;
+      }
+      body.pc-mode #view-confreres > :first-child {
+        grid-column: 1 / -1;
+      }
+      body.pc-mode #view-settings {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        align-items: start;
+      }
+      body.pc-mode #view-settings > * {
+        margin-top: 0 !important;
+      }
+      body.pc-mode #view-settings > :nth-child(3) {
+        grid-column: 1 / -1;
+      }
+      body.pc-mode #robin-exclusive-zone {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        align-items: start;
+      }
+      body.pc-mode #robin-exclusive-zone > * {
+        margin-top: 0 !important;
+      }
+      body.pc-mode #robin-exclusive-zone > :nth-child(2) {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      body.pc-mode #robin-accounts-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        max-height: 28rem;
+      }
+      body.pc-mode #robin-accounts-list > * {
+        margin-top: 0 !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-950">
@@ -99,6 +181,14 @@
 
         <!-- Actions Droite -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Bouton Vue PC / Mobile (Développeur Robin uniquement) -->
+          <button id="btn-toggle-pc-mode" type="button" class="hidden h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-amber-400 font-extrabold text-[11px] flex items-center gap-1.5 transition shadow-xs" aria-label="Basculer entre la vue PC et la vue Mobile" title="Basculer entre la vue PC et la vue Mobile">
+            <svg id="pc-mode-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="pc-mode-label">Vue PC</span>
+          </button>
+
           <!-- Bouton Synchronisation / Actualiser -->
           <button id="btn-manual-sync" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 flex items-center justify-center transition" aria-label="Actualiser le planning" title="Actualiser le planning">
             <svg id="sync-refresh-icon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
@@ -441,7 +531,7 @@
           <div class="rounded-2xl bg-slate-950 text-slate-300 p-3.5 text-[11px] font-mono space-y-1">
             <div class="flex justify-between">
               <span class="text-slate-400">Version appli :</span>
-              <span id="diag-app-version" class="text-amber-400">Version 2.2.1</span>
+              <span id="diag-app-version" class="text-amber-400">Version 2.3.1</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-400">Cache local :</span>
@@ -464,7 +554,7 @@
   <!-- PIED DE PAGE / NUMÉRO DE VERSION -->
   <footer class="max-w-lg mx-auto px-4 pb-10 pt-1 text-center">
     <span id="app-version-label" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-bold">
-      Version 2.2.1
+      Version 2.3.1
     </span>
   </footer>
 
@@ -873,7 +963,7 @@
       'use strict';
 
       // --- VERSION DE L'APPLICATION ---
-      const APP_VERSION = 'Version 2.2.1';
+      const APP_VERSION = 'Version 2.3.1';
 
       // --- CONFIGURATION FIREBASE FIRESTORE (PROJET PLANNING-RENFORT-EMMA) ---
       const FIREBASE_CONFIG = {
@@ -896,6 +986,7 @@
       const LS_NOTIFS = 'emma_renfort_v5_notifs';
       const LS_SETTINGS = 'emma_renfort_v5_settings';
       const LS_AUTH_SESSION = 'emma_renfort_v5_session';
+      const LS_PC_MODE = 'emma_renfort_v5_pc_mode';
 
       // --- ÉTAT GLOBAL ---
       const now = new Date();
@@ -906,6 +997,7 @@
         role: 'visitor', // 'visitor' | 'confrere' | 'emma' | 'robin'
         confrereId: null,
         rememberMe: true,
+        pcMode: false,
         selectedDate: null,
         activeInvitePayload: null,
         firestoreReady: false,
@@ -1183,6 +1275,8 @@
             }
           }
         } catch (e) {}
+
+        state.pcMode = safeStorageGet(localStorage, LS_PC_MODE) === '1';
 
         const diagLs = document.getElementById('diag-ls-status');
         if (diagLs) {
@@ -1664,6 +1758,37 @@
           btn.className = 'nav-tab py-2 px-2 rounded-xl text-xs transition ' +
             (active ? 'font-extrabold bg-white text-slate-900 shadow-xs' : 'font-bold text-slate-600 hover:text-slate-900');
         });
+
+        applyPcModeUI();
+      }
+
+      // --- GESTION VUE PC / MOBILE (DÉVELOPPEUR ROBIN UNIQUEMENT) ---
+      function applyPcModeUI() {
+        const isRobin = state.role === 'robin';
+        const isPcActive = isRobin && !!state.pcMode;
+        document.body.classList.toggle('pc-mode', isPcActive);
+
+        const btn = document.getElementById('btn-toggle-pc-mode');
+        const label = document.getElementById('pc-mode-label');
+        const icon = document.getElementById('pc-mode-icon');
+        if (!btn) return;
+
+        btn.classList.toggle('hidden', !isRobin);
+        if (!isRobin) return;
+
+        if (isPcActive) {
+          btn.className = 'h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-[11px] flex items-center gap-1.5 transition shadow-xs';
+          if (label) label.textContent = 'Vue Mobile';
+          if (icon) {
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />';
+          }
+        } else {
+          btn.className = 'h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-amber-400 font-extrabold text-[11px] flex items-center gap-1.5 transition shadow-xs';
+          if (label) label.textContent = 'Vue PC';
+          if (icon) {
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />';
+          }
+        }
       }
 
       // --- RENDU CALENDRIER ---
@@ -2677,7 +2802,7 @@
 
       // --- BRANCHEMENT DES ÉVÉNEMENTS ---
       function bindEvents() {
-        // Fermeture de toutes les modales
+        // Fermeture de toutes les modales via bouton ✕
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const targetId = btn.getAttribute('data-close-modal');
@@ -2686,6 +2811,7 @@
           });
         });
 
+        // Fermeture des modales au clic sur le fond semi-transparent
         [
           'modal-day',
           'modal-auth',
@@ -2695,13 +2821,21 @@
           'modal-robin-edit-account',
           'modal-admin-sms-reply'
         ].forEach(function (mid) {
-          const modalEl = document.getElementById(mid);
-          if (!modalEl) return;
-          modalEl.addEventListener('click', function (e) {
-            if (e.target === modalEl) {
-              modalEl.classList.add('hidden');
-            }
-          });
+          const m = document.getElementById(mid);
+          if (m) {
+            m.addEventListener('click', function (e) {
+              if (e.target === m) m.classList.add('hidden');
+            });
+          }
+        });
+
+        // Bouton Bascule Vue PC / Mobile (Développeur Robin)
+        onById('btn-toggle-pc-mode', 'click', function () {
+          if (state.role !== 'robin') return;
+          state.pcMode = !state.pcMode;
+          safeStorageSet(localStorage, LS_PC_MODE, state.pcMode ? '1' : '0');
+          applyPcModeUI();
+          showToast(state.pcMode ? 'Affichage PC activé.' : 'Affichage Mobile rétabli.');
         });
 
         // Boutons Actualiser Cloud
